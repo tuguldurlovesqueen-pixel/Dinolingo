@@ -2075,7 +2075,8 @@ const account = (() => {
   };
   const $ = id => document.getElementById(id);
   const game = 'dinolingo-v1', section = 'dinolingo-section';
-  let user, sdk, auth, fs, ref, setup, database, rev = 0, pending, savedPayload, running, timer;
+  let user, sdk, auth, fs, ref, setup, database, rev = 0, pending, savedPayload, running, timer, incoming, unsubscribe;
+  let mounted = false, applying = false;
   const key = name => user ? name + ':google:' + user.uid : name;
   const read = name => localStorage.getItem(key(name));
   function put(name,value) {
@@ -2101,11 +2102,54 @@ const account = (() => {
     const s = raw && JSON.parse(raw).state;
     return JSON.stringify({live:s?.devBackup || s?.live || null,settings:s?.settings || null,section:sec || 's1'});
   }
+  function mergeProgress(preferred, other) {
+    const current = JSON.parse(preferred), previous = JSON.parse(other);
+    if (!current.live) return other;
+    if (!previous.live) return preferred;
+    const live = current.live;
+    const lessons = new Map((live.lessons || []).map(record => [record.lessonId + ':' + record.finishedAt, record]));
+    for (const record of previous.live.lessons || []) {
+      const id = record.lessonId + ':' + record.finishedAt;
+      if (!lessons.has(id)) lessons.set(id, record);
+    }
+    live.lessons = [...lessons.values()];
+    live.activity ||= {};
+    for (const [day, xp] of Object.entries(previous.live.activity || {})) {
+      live.activity[day] = Math.max(live.activity[day] || 0, xp);
+    }
+    return JSON.stringify(current);
+  }
   function apply(payload) {
     const p = JSON.parse(payload), state = {};
     if(p.live) state.live = p.live;
     if(p.settings) state.settings = p.settings;
-    put(game,JSON.stringify({version:1,state})); put(section,p.section);
+    if (!mounted) {
+      put(game,JSON.stringify({version:1,state})); put(section,p.section);
+      return;
+    }
+    applying = true;
+    try {
+      const store = __req('src/game').useGame;
+      if (store.getState().devBackup && state.live) {
+        store.setState({settings: state.settings || store.getState().settings, devBackup: state.live});
+      } else {
+        store.setState(state);
+      }
+      if (p.section && read(section) !== p.section) {
+        put(section,p.section);
+        dispatchEvent(new CustomEvent('dl-section',{detail:p.section}));
+      }
+    } finally { applying = false; }
+  }
+  function receive() {
+    if (!incoming || pending || running) return;
+    const remote = incoming;
+    incoming = null;
+    if (remote.rev <= rev) return;
+    rev = remote.rev;
+    savedPayload = remote.payload;
+    apply(remote.payload);
+    notice('Аккаунтын ахиц шинэчлэгдлээ ✓');
   }
   function saveJournal() {
     put('dl-pending',pending ? JSON.stringify({rev,payload:pending}) : null);
@@ -2124,11 +2168,14 @@ const account = (() => {
           return {rev:rev+1};
         });
         if ('conflict' in result) {
-          notice('Өөр төхөөрөмжийн ахиц шинэчлэгдсэн байна.');
-          if(!confirm('Өөр төхөөрөмж дээр ахиц өөрчлөгдсөн байна. OK дарвал энэ төхөөрөмжийн ахицаар солино. Cancel дарвал аккаунтын хадгалсан ахицыг ачаална.')) {
-            pending=null;saveJournal();location.reload();return;
+          const remote = result.conflict;
+          if (remote) {
+            pending = mergeProgress(pending,remote.payload);
+            apply(pending);
           }
-          rev=result.conflict?.rev || 0;saveJournal();continue;
+          rev=remote?.rev || 0;
+          saveJournal();
+          continue;
         }
         rev=result.rev;
         savedPayload=next;
@@ -2140,13 +2187,13 @@ const account = (() => {
       const reason = e.code === 'permission-denied' ? 'Firestore хадгалах эрхгүй байна.' : 'Серверт холбогдоход алдаа гарлаа.';
       notice(reason+' Ахиц энэ төхөөрөмжид хадгалагдсан.');
       throw e;
-    }).finally(()=>{running=null});
+    }).finally(()=>{running=null;receive();});
     return running;
   }
   function schedule() { clearTimeout(timer);timer=setTimeout(()=>flush().catch(()=>{}),450); }
   function change(name,value) {
     put(name,value);
-    if(!user) return;
+    if(!user || applying) return;
     const next=cloudPayload(read(game),read(section));
     if(next===pending || (!pending && next===savedPayload)) return;
     pending=next;
@@ -2163,16 +2210,22 @@ const account = (() => {
     if(journal) {rev=journal.rev;pending=journal.payload;apply(pending);await flush();}
     else {
       const guestData=localStorage.getItem(game);
-      const importNow=importGuest && guestData && confirm(remote ?
-        'Зочны ахицаар энэ аккаунтын ахицыг солих уу? Cancel дарвал аккаунтын ахицаар үргэлжилнэ.' :
-        'Энэ төхөөрөмжийн зочны ахицыг Google аккаунт руу хуулах уу?');
-      if(importNow) {pending=cloudPayload(guestData,localStorage.getItem(section));apply(pending);saveJournal();await flush();}
-      else if(remote) {
-        apply(remote.payload);
-        notice('Аккаунтын ахиц ачаалагдлаа ✓');
+      const importNow=importGuest && guestData && confirm('Энэ төхөөрөмжийн зочноор дуусгасан хичээлийн ахицыг аккаунтад нэмэх үү?');
+      if (remote) {
+        let payload = remote.payload;
+        const local = read(game);
+        if (local && !read('dl-cloud-migrated')) payload = mergeProgress(payload,cloudPayload(local,read(section)));
+        if (importNow) payload = mergeProgress(payload,cloudPayload(guestData,localStorage.getItem(section)));
+        apply(payload);
+        if (payload !== remote.payload) {
+          pending=payload;saveJournal();await flush();
+        } else notice('Аккаунтын ахиц ачаалагдлаа ✓');
+      } else if (importNow) {
+        pending=cloudPayload(guestData,localStorage.getItem(section));apply(pending);saveJournal();await flush();
       }
       else if(read(game)) {pending=cloudPayload(read(game),read(section));saveJournal();await flush();}
     }
+    put('dl-cloud-migrated','1');
   }
   function enter(mode) {
     sessionStorage.setItem('dl-mode',mode);$('login').hidden=true;
@@ -2181,6 +2234,14 @@ const account = (() => {
       change(game,JSON.stringify({version:1,state:appState}));
     }
     __req('src/main');
+    mounted = true;
+    if (mode==='google') {
+      unsubscribe = fs.onSnapshot(ref, snapshot => {
+        if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
+        incoming = snapshot.data();
+        receive();
+      }, () => notice('Аккаунтын ахицыг шинэчилж чадсангүй. Сүлжээгээ шалгана уу.'));
+    }
   }
   async function sign(restore=false) {
     $('guest').disabled=$('google').disabled=true;
@@ -2207,7 +2268,7 @@ const account = (() => {
     } finally { $('guest').disabled=$('google').disabled=false; }
   }
   return {read,change,get label(){return user?.displayName || user?.email || 'Зочин';},
-    async leave(){try {if(user){await flush();await sdk.signOut(auth);}sessionStorage.removeItem('dl-mode');location.hash='#/';location.reload();}
+    async leave(){try {if(user){await flush();await sdk.signOut(auth);unsubscribe?.();}sessionStorage.removeItem('dl-mode');location.hash='#/';location.reload();}
       catch{alert('Ахиц синк хийгдсэний дараа дахин оролдоорой.');}},
     start(){
       $('google').onclick=()=>sign();$('guest').onclick=()=>enter('guest');
