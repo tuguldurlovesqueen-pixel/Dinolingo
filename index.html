@@ -2075,7 +2075,7 @@ const account = (() => {
   };
   const $ = id => document.getElementById(id);
   const game = 'dinolingo-v1', section = 'dinolingo-section';
-  let user, sdk, auth, fs, ref, setup, rev = 0, pending, running, timer;
+  let user, sdk, auth, fs, ref, setup, database, rev = 0, pending, savedPayload, running, timer;
   const key = name => user ? name + ':google:' + user.uid : name;
   const read = name => localStorage.getItem(key(name));
   function put(name,value) {
@@ -2092,7 +2092,8 @@ const account = (() => {
       auth=sdk.getAuth(app);
       await sdk.setPersistence(auth,sdk.browserSessionPersistence);
       await auth.authStateReady();
-      return fs.getFirestore(app);
+      database = fs.getFirestore(app);
+      return database;
     })().catch(e=>{setup=null;throw e});
     return setup;
   }
@@ -2129,10 +2130,17 @@ const account = (() => {
           }
           rev=result.conflict?.rev || 0;saveJournal();continue;
         }
-        rev=result.rev;if(pending===next) pending=null;saveJournal();
+        rev=result.rev;
+        savedPayload=next;
+        if(pending===next) pending=null;
+        saveJournal();
       }
-      notice('');
-    })().catch(e=>{notice('Ахиц энэ төхөөрөмжид хадгалагдсан. Синк хүлээгдэж байна.');throw e}).finally(()=>{running=null});
+      notice('Ахиц аккаунтад хадгалагдлаа ✓');
+    })().catch(e=>{
+      const reason = e.code === 'permission-denied' ? 'Firestore хадгалах эрхгүй байна.' : 'Серверт холбогдоход алдаа гарлаа.';
+      notice(reason+' Ахиц энэ төхөөрөмжид хадгалагдсан.');
+      throw e;
+    }).finally(()=>{running=null});
     return running;
   }
   function schedule() { clearTimeout(timer);timer=setTimeout(()=>flush().catch(()=>{}),450); }
@@ -2140,12 +2148,17 @@ const account = (() => {
     put(name,value);
     if(!user) return;
     const next=cloudPayload(read(game),read(section));
-    pending=next;saveJournal();schedule();
+    if(next===pending || (!pending && next===savedPayload)) return;
+    pending=next;
+    saveJournal();
+    notice('Ахиц хадгалж байна…');
+    flush().catch(()=>{});
   }
   async function prepare(person,db,importGuest) {
     user=person;ref=fs.doc(db,'players',person.uid);
     const remote=(await fs.getDocFromServer(ref)).data();
     rev=remote?.rev || 0;
+    savedPayload=remote?.payload;
     const journal=JSON.parse(read('dl-pending') || 'null');
     if(journal) {rev=journal.rev;pending=journal.payload;apply(pending);await flush();}
     else {
@@ -2154,23 +2167,37 @@ const account = (() => {
         'Зочны ахицаар энэ аккаунтын ахицыг солих уу? Cancel дарвал аккаунтын ахицаар үргэлжилнэ.' :
         'Энэ төхөөрөмжийн зочны ахицыг Google аккаунт руу хуулах уу?');
       if(importNow) {pending=cloudPayload(guestData,localStorage.getItem(section));apply(pending);saveJournal();await flush();}
-      else if(remote) apply(remote.payload);
+      else if(remote) {
+        apply(remote.payload);
+        notice('Аккаунтын ахиц ачаалагдлаа ✓');
+      }
       else if(read(game)) {pending=cloudPayload(read(game),read(section));saveJournal();await flush();}
     }
   }
   function enter(mode) {
-    sessionStorage.setItem('dl-mode',mode);$('login').hidden=true;__req('src/main');
+    sessionStorage.setItem('dl-mode',mode);$('login').hidden=true;
+    if (mode==='google' && !savedPayload) {
+      const appState=__req('src/game').useGame.getState();
+      change(game,JSON.stringify({version:1,state:appState}));
+    }
+    __req('src/main');
   }
   async function sign(restore=false) {
     $('guest').disabled=$('google').disabled=true;
     $('login-status').textContent='Аккаунтын ахицыг ачаалж байна…';
     try {
-      const db=await connect();
-      const person=restore ? auth.currentUser : (await sdk.signInWithPopup(auth,new sdk.GoogleAuthProvider())).user;
+      if (!database) await connect();
+      const provider = new sdk.GoogleAuthProvider();
+      provider.setCustomParameters({prompt:'select_account'});
+      const person = restore ? auth.currentUser : (await sdk.signInWithPopup(auth,provider)).user;
       if(!person) {sessionStorage.removeItem('dl-mode');$('login-status').textContent='';return;}
-      await prepare(person,db,!restore);enter('google');
+      await prepare(person,database,!restore);enter('google');
     } catch(e) {
       user=null;pending=null;
+      if (e.code === 'auth/popup-blocked') {
+        $('login-status').textContent='Хөтөч Google-ийн цонхыг хаалаа. dinolingo.vercel.app-д pop-up зөвшөөрөөд Google-ээр нэвтрэх товчийг дахин дарна уу.';
+        return;
+      }
       $('login-status').textContent='Аккаунтыг нээж чадсангүй. Дахин оролдоно уу. ('+(e.code || 'network')+')';
     } finally { $('guest').disabled=$('google').disabled=false; }
   }
@@ -2183,7 +2210,14 @@ const account = (() => {
       setInterval(()=>{if(pending && !running)schedule()},30000);
       document.addEventListener('visibilitychange',()=>{if(document.hidden)flush().catch(()=>{})});
       const mode=sessionStorage.getItem('dl-mode');
-      if(mode==='guest')enter('guest');else if(mode==='google')sign(true);
+      if(mode==='guest')enter('guest');
+      else if(mode==='google')sign(true);
+      else {
+        $('google').disabled=true;
+        connect().catch(()=>{
+          $('login-status').textContent='Google нэвтрэлтийг бэлдэж чадсангүй. Дахин оролдоно уу.';
+        }).finally(()=>{$('google').disabled=false;});
+      }
     }};
 })();
 </script>
@@ -22353,7 +22387,41 @@ pop&&h(Pop,{id:pop,close:()=>setPop(null)}))}
 exports.Page=function(){const{id}=Rt.useParams(),loc=Rt.useLocation();return h(Session,{key:id+loc.key,id})};
 exports.title=title;
 function toggleDev(){const s=G.useGame.getState();if(s.devBackup){G.useGame.setState({live:s.devBackup,devBackup:null});location.hash="#/"}else G.useGame.setState({devBackup:JSON.parse(JSON.stringify(s.live)),demo:false,live:{...s.live,hearts:G.rules.maxHearts,sessions:{},lessons:[...s.live.lessons,...Ls.filter(l=>!s.live.lessons.some(r=>r.lessonId===l.id)).map(l=>({lessonId:l.id,finishedAt:"2000-01-01T00:00:00.000Z",accuracy:100,seconds:0,total:l.questionIds.length,correct:l.questionIds.length,reviewed:0}))]}})}
-addEventListener("keydown",e=>{if(e.ctrlKey&&e.altKey&&e.code==="Space"&&!e.repeat){e.preventDefault();toggleDev()}});
+const developerSequence = "956956162006TUGO";
+let developerPrefix = "";
+function resetDeveloperSequence() { developerPrefix = ""; }
+addEventListener("keydown", event => {
+  if (!event.ctrlKey || !event.altKey || event.metaKey) {
+    resetDeveloperSequence();
+    return;
+  }
+  if (event.code === "Space") {
+    resetDeveloperSequence();
+    if (!event.repeat && G.useGame.getState().devBackup) {
+      event.preventDefault();
+      toggleDev();
+    }
+    return;
+  }
+  if (["Control", "Alt", "Shift"].includes(event.key)) return;
+  const match = /^(?:Digit([0-9])|Numpad([0-9])|Key([A-Z]))$/.exec(event.code);
+  if (!match) { resetDeveloperSequence(); return; }
+  const character = match[1] || match[2] || match[3];
+  if (developerPrefix || character === developerSequence[0]) event.preventDefault();
+  if (event.repeat) return;
+  developerPrefix += character;
+  while (developerPrefix && !developerSequence.startsWith(developerPrefix)) {
+    developerPrefix = developerPrefix.slice(1);
+  }
+  if (developerPrefix === developerSequence) {
+    resetDeveloperSequence();
+    toggleDev();
+  }
+});
+addEventListener("keyup", event => {
+  if (!event.ctrlKey || !event.altKey) resetDeveloperSequence();
+});
+addEventListener("blur", resetDeveloperSequence);
 exports.DevBar=function(){const on=G.useGame(s=>!!s.devBackup);if(!on)return null;
 return h("div",{className:"devbar",role:"region","aria-label":"Хөгжүүлэгчийн горим"},h("b",null,"🛠 Хөгжүүлэгч"),h("div",{className:"devsecs"},require("src/sections").sections.map(x=>h("button",{type:"button",key:x.id,className:"dev-sec"+x.number,onClick:()=>{try{account.change("dinolingo-section",x.id)}catch(e){}location.hash="#/";dispatchEvent(new CustomEvent("dl-section",{detail:x.id}))}},"Х"+x.number))),h("button",{type:"button",className:"dev-gems",onClick:()=>G.useGame.setState(s=>({live:{...s.live,gems:s.live.gems+1000}}))},"+1000 ", h(require("src/Art").Art,{name:"gem",size:18})),h("button",{type:"button",className:"dev-exit",onClick:toggleDev},"Гарах"))};
 },
