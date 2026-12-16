@@ -1,0 +1,6 @@
+{
+ "name":"Dinolingo","short_name":"Dinolingo","lang":"mn","description":"Статистик ба судалгааны арга зүйг монгол хэлээр сураарай.",
+ "start_url":"./","id":"./","scope":"./","display":"standalone",
+ "theme_color":"#18312c","background_color":"#f5fbea","categories":["education"],
+ "icons":[{"src":"dinolingo-192.png","sizes":"192x192","type":"image/png"},{"src":"dinolingo-512.png","sizes":"512x512","type":"image/png"},{"src":"dinolingo-mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]
+}
