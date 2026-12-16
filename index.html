@@ -2574,7 +2574,30 @@ window.dinoPWA=(()=>{
  #login{min-height:100dvh}
 }
 </style>
-</head>
+<style>
+.mobile-instruction{display:none}
+body #syncinfo{bottom:auto;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(92%,420px);border-radius:14px;pointer-events:none}
+@media(max-width:767px){
+.bottomnav a{flex:1;min-width:0;align-content:center;gap:4px;padding:4px 0;font-size:clamp(9px,2.32vw,11px)}
+.bottomnav a.active{color:var(--ink);box-shadow:inset 0 0 0 1px var(--blue)}
+.quiz-page .ex:has(.quiz-answer-list){display:flex;flex-direction:column;flex:1}.quiz-page .ex:has(.quiz-answer-list) .quiz-prompt{margin-block:auto;padding-block:16px}.quiz-page .quiz-answer-list{padding-top:6px}.quiz-page .quiz-topic{color:var(--muted);font-size:13px;letter-spacing:.035em;margin:4px 0 7px;font-weight:850}
+.mobile-instruction:not(:empty){display:block;font-weight:850;font-size:clamp(19px,5.3vw,24px);line-height:1.23;letter-spacing:-.025em}
+.quiz-page .quiz-hint{display:none}
+.quiz-page .quiz-prompt{grid-template-columns:clamp(76px,24vw,118px) minmax(0,1fr);gap:12px;margin:clamp(10px,2.7dvh,30px) 0}
+.quiz-page .quiz-host{transform:scale(1.12)}
+.quiz-page .quiz-bubble{margin:0;font-size:clamp(16px,4.15vw,19px);line-height:1.4;font-weight:700;padding:12px;border-radius:19px;background:var(--surface)}
+.quiz-page .quiz-answer-list .opt{margin:0 0 11px;padding:5px 11px;min-height:54px;border-radius:16px;gap:11px;box-shadow:0 3px var(--line);font-size:16px}
+.quiz-page .quiz-answer-list .opt.on{box-shadow:0 3px var(--blue-shadow)}
+.quiz-page .quiz-answer-list .pick{min-width:27px;min-height:27px;width:27px;height:27px;padding:0;border:2px solid var(--line);border-radius:9px;font-size:13px;flex:none}
+.quiz-page .quiz-answer-list .opt:not(.on) .pick{background:transparent;color:var(--muted)}
+.quiz-page .quiz-answer-list .opt.on .pick{border-color:transparent}
+.quiz-page .lessonfoot{padding-top:12px}
+.quiz-page .lessonfoot .primary{min-height:50px;border-radius:16px}
+.quiz-page .quiz-term-list{font-size:14px;gap:9px}
+}
+@media(max-width:379px){.bottomnav a span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.quiz-page .quiz-prompt{grid-template-columns:68px minmax(0,1fr)}}
+@media(max-height:720px){.quiz-page .quiz-prompt{margin:10px 0}.quiz-page .quiz-answer-list .opt{min-height:47px;margin-bottom:8px}}
+</style></head>
 <body><dialog id="installDino" aria-labelledby="installHeading">
 <button class="iconbtn ix" aria-label="Хаах">×</button>
 <img alt="" src="./dinolingo-192.png">
@@ -2616,7 +2639,7 @@ const account = (() => {
     if (value == null) localStorage.removeItem(key(name));
     else localStorage.setItem(key(name),value);
   }
-  function notice(message) { $('syncinfo').textContent = message; $('syncinfo').hidden = !message; }
+  let noticeTimer; function notice(message) { clearTimeout(noticeTimer); if(message) noticeTimer=setTimeout(()=>notice(""),6000); $('syncinfo').textContent = message; $('syncinfo').hidden = !message; }
   async function connect() {
     if (!setup) setup = (async () => {
       const base = 'https://www.gstatic.com/firebasejs/11.10.0/';
@@ -2686,7 +2709,7 @@ const account = (() => {
     rev = remote.rev;
     savedPayload = remote.payload;
     apply(remote.payload);
-    notice('Аккаунтын ахиц шинэчлэгдлээ ✓');
+    notice('');
   }
   function saveJournal() {
     put('dl-pending',pending ? JSON.stringify({rev,payload:pending}) : null);
@@ -2719,7 +2742,7 @@ const account = (() => {
         if(pending===next) pending=null;
         saveJournal();
       }
-      notice('Ахиц аккаунтад хадгалагдлаа ✓');
+      notice('');
     })().catch(e=>{
       const reason = e.code === 'permission-denied' ? 'Firestore хадгалах эрхгүй байна.' : 'Серверт холбогдоход алдаа гарлаа.';
       notice(reason+' Ахиц энэ төхөөрөмжид хадгалагдсан.');
@@ -2735,7 +2758,7 @@ const account = (() => {
     if(next===pending || (!pending && next===savedPayload)) return;
     pending=next;
     saveJournal();
-    notice('Ахиц хадгалж байна…');
+    notice('');
     flush().catch(()=>{});
   }
   async function prepare(person,db,importGuest) {
@@ -2756,7 +2779,7 @@ const account = (() => {
         apply(payload);
         if (payload !== remote.payload) {
           pending=payload;saveJournal();await flush();
-        } else notice('Аккаунтын ахиц ачаалагдлаа ✓');
+        } else notice('');
       } else if (importNow) {
         pending=cloudPayload(guestData,localStorage.getItem(section));apply(pending);saveJournal();await flush();
       }
@@ -21816,8 +21839,8 @@ function Frame() {
       }),
       (0, jsx_runtime_1.jsx)("nav", {
         className: "bottomnav", "aria-label": mn_1.t.bottomNavLabel,
-        children: [0, 1, 2, 3, 5].map((i) => (0, jsx_runtime_1.jsxs)(router_1.NavLink, {
-          end: true, to: routes[i],
+        children: [0, 1, 2, 3, 4, 5].map((i) => (0, jsx_runtime_1.jsxs)(router_1.NavLink, {
+          end: true, to: routes[i], "aria-label":mn_1.t.nav[i],
           children: [(0, jsx_runtime_1.jsx)(Art_1.Art, { name: navIcons[i], size: 25 }), (0, jsx_runtime_1.jsx)("span", { children: mn_1.t.nav[i] })],
         }, i)),
       }),
@@ -23035,7 +23058,7 @@ body=h("div",{className:"quiz-answer-list"},
     view.o.map((x,index)=>row(x,a.includes(x.id),()=>pick(x.id),undefined,undefined,multi?"□":index+1))))}
 const ctxEl=q.context?h("div",{className:"qctx",role:"note"},T(q.context)):null;
 const chips=ids.filter(i=>!used.has(i));
-return h("div",{className:"ex"},h(QuizPrompt,{characterId,reaction},prompt),ctxEl,q.visual&&h(Visual,{v:q.visual,a,q}),body,q.learning_hint&&q.learning_hint!==q.context&&!done&&h(LHint,{key:q.id,text:q.learning_hint}),chips.length>0&&h("div",{className:"chips quiz-term-list","aria-label":"Нэр томьёоны тайлбар"},h("span",null,"Тайлбар"),chips.map(i=>h("button",{type:"button",key:i,className:"term","aria-haspopup":"dialog",onClick:()=>open(i)},Gl[i].term))))}
+return h("div",{className:"ex"},h("div",{className:"mobile-instruction"},({multiple_choice:"Зөв хариултуудыг сонгоорой",single_choice:"Зөв хариултыг сонгоорой",true_false:"Үнэн үү, худал уу?",fill_blank:"Хоосон зайг нөхөөрэй",matching:"Хосыг олоорой",ordering:"Зөв дараалалд оруулаарай"})[q.type]),h(QuizPrompt,{characterId,reaction},prompt),ctxEl,q.visual&&h(Visual,{v:q.visual,a,q}),body,q.learning_hint&&q.learning_hint!==q.context&&!done&&h(LHint,{key:q.id,text:q.learning_hint}),chips.length>0&&h("div",{className:"chips quiz-term-list","aria-label":"Нэр томьёоны тайлбар"},h("span",null,"Тайлбар"),chips.map(i=>h("button",{type:"button",key:i,className:"term","aria-haspopup":"dialog",onClick:()=>open(i)},Gl[i].term))))}
 const empty=q=>["matching","classification"].includes(q.type)?{}:q.type==="short_answer"?"":[];
 function Note({text,go,children}){return h("main",{className:"lessonmain"},h(CS,{characterId:"professor-sendee",context:"guidance",message:text,size:"md"}),children,h("button",{type:"button",className:"secondary",onClick:()=>go("/")},"Сургалтын зам руу буцах"))}
 function heartPracticeQueue(progress) {
