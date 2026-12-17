@@ -2622,7 +2622,17 @@ body #login #google{display:flex;justify-content:center;align-items:center;gap:1
 body #login #google:hover{background:#f3ffea}
 body #login #google:disabled{opacity:1;cursor:wait;background:#eff5ed}
 @media(max-width:370px){body #login article{padding:16px}body #login #google{padding-inline:4px;gap:5px}}
-</style><section id="login"><article><img class="welcome" src="./assets/e40a10548f82eb37c5f0.webp" alt=""><h1><img src="./assets/625e75feb2ead58de160.png" alt="Dinolingo"></h1><p>Статистик ба судалгааны арга зүй</p><button id="google"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09Z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.23 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.16v2.84A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.16a11 11 0 0 0 0 9.9Z"/><path fill="#EA4335" d="M12 5.36c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.55 10.55 0 0 0 12 1a11 11 0 0 0-9.84 6.05l3.68 2.84C6.71 7.29 9.14 5.36 12 5.36Z"/></svg>Gmail-ээр үргэлжлүүлэх</button><button id="guest">Зочноор үргэлжлүүлэх</button><p role="status" id="login-status"></p></article></section>
+#login:not([data-state="signedOut"]) article{display:none}
+#login[data-state="signedOut"] .restore{display:none}
+.restore{text-align:center;max-width:320px;font-weight:700}
+.restore img{width:158px;max-width:70vw}
+.restore i{display:block;width:20px;height:20px;border-radius:50%;border:3px solid #cde7b5;border-top-color:#58ae09;margin:20px auto;animation:dlspin .9s linear infinite}
+@keyframes dlspin{to{transform:rotate(360deg)}}
+#login:not([data-state="recoverableError"]) .restore button,#login[data-state="recoverableError"] .restore i{display:none}
+#login .restore button{color:#347412}
+#syncinfo{border-radius:12px;margin:12px;max-width:90vw}
+#syncinfo button{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer}
+</style><section id="login" data-state="initializing"><div class="restore" role="status"><img src="./assets/625e75feb2ead58de160.png" alt="Dinolingo"><i aria-hidden="true"></i><p id="restore-text"></p><button id="retry">Дахин оролдох</button><button id="offline-guest">Зочноор үргэлжлүүлэх</button></div><article><img class="welcome" src="./assets/e40a10548f82eb37c5f0.webp" alt=""><h1><img src="./assets/625e75feb2ead58de160.png" alt="Dinolingo"></h1><p>Статистик ба судалгааны арга зүй</p><button id="google"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09Z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.23 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.16v2.84A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.16a11 11 0 0 0 0 9.9Z"/><path fill="#EA4335" d="M12 5.36c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.55 10.55 0 0 0 12 1a11 11 0 0 0-9.84 6.05l3.68 2.84C6.71 7.29 9.14 5.36 12 5.36Z"/></svg>Gmail-ээр үргэлжлүүлэх</button><button id="guest">Зочноор үргэлжлүүлэх</button><p role="status" id="login-status"></p></article></section>
 <div role="status" id="syncinfo" hidden></div>
 <script>
 const account = (() => {
@@ -2641,7 +2651,29 @@ const account = (() => {
     if (value == null) localStorage.removeItem(key(name));
     else localStorage.setItem(key(name),value);
   }
-  let noticeTimer; function notice(message) { clearTimeout(noticeTimer); if(message) noticeTimer=setTimeout(()=>notice(""),6000); $('syncinfo').textContent = message; $('syncinfo').hidden = !message; }
+  let busy=false, leaving=false, watch, statusTimer;
+  const same=()=>!!user && auth?.currentUser?.uid===user.uid;
+  function check(){if(!same())throw Error('identity changed')}
+  function screen(state,message=''){
+    clearTimeout(statusTimer);
+    $('login').dataset.state=state;
+    $('restore-text').textContent=message;
+    $('offline-guest').hidden=true;
+    try{$('offline-guest').hidden=!!localStorage.getItem('dl-mode') || !!sessionStorage.getItem('dl-mode') || !!auth?.currentUser || !!sessionStorage.getItem('dl-google-redirect')}catch{}
+    $('offline-guest').style.display=$('offline-guest').hidden?'none':'';
+    if(!message && state!=='signedOut')statusTimer=setTimeout(()=>$('restore-text').textContent='Ачаалж байна...',900);
+  }
+  function notice(message,retry){
+    const box=$('syncinfo');box.textContent=message;box.hidden=!message;
+    if(message && retry){
+      const btn=document.createElement('button');btn.textContent='Дахин оролдох';
+      btn.onclick=retry;box.append(btn);
+    }
+  }
+  function limit(promise,ms){
+    let id;
+    return Promise.race([promise,new Promise((_,reject)=>{id=setTimeout(()=>reject({code:'timeout'}),ms)})]).finally(()=>clearTimeout(id));
+  }
   async function connect() {
     if (!setup) setup = (async () => {
       const base = 'https://www.gstatic.com/firebasejs/11.10.0/';
@@ -2649,8 +2681,8 @@ const account = (() => {
       sdk=a; fs=f;
       const app=appLib.getApps()[0] || appLib.initializeApp(config);
       auth=sdk.getAuth(app);
-      await sdk.setPersistence(auth,sdk.browserSessionPersistence);
       await auth.authStateReady();
+      await sdk.setPersistence(auth,sdk.browserLocalPersistence);
       database = fs.getFirestore(app);
       return database;
     })().catch(e=>{setup=null;throw e});
@@ -2662,22 +2694,13 @@ const account = (() => {
     if (nm) o.name = nm;
     return JSON.stringify(o);
   }
-  function mergeProgress(preferred, other) {
-    const current = JSON.parse(preferred), previous = JSON.parse(other);
-    if (!current.live) return other;
-    if (!previous.live) return preferred;
-    const live = current.live;
-    const lessons = new Map((live.lessons || []).map(record => [record.lessonId + ':' + record.finishedAt, record]));
-    for (const record of previous.live.lessons || []) {
-      const id = record.lessonId + ':' + record.finishedAt;
-      if (!lessons.has(id)) lessons.set(id, record);
-    }
-    live.lessons = [...lessons.values()];
-    live.activity ||= {};
-    for (const [day, xp] of Object.entries(previous.live.activity || {})) {
-      live.activity[day] = Math.max(live.activity[day] || 0, xp);
-    }
-    return JSON.stringify(current);
+  function valid(payload){
+    const obj=JSON.parse(payload);
+    if(!obj?.live || !Array.isArray(obj.live.lessons))throw Error('invalid save');
+    return payload;
+  }
+  function remember(){
+    if(savedPayload)put('dl-confirmed',JSON.stringify({rev,payload:savedPayload}));
   }
   function apply(payload) {
     const p = JSON.parse(payload), state = {};
@@ -2704,13 +2727,13 @@ const account = (() => {
     } finally { applying = false; }
   }
   function receive() {
-    if (!incoming || pending || running) return;
+    if (!same() || !incoming || pending || running) return;
     const remote = incoming;
     incoming = null;
     if (remote.rev <= rev) return;
     rev = remote.rev;
-    savedPayload = remote.payload;
-    apply(remote.payload);
+    savedPayload = valid(remote.payload);
+    apply(remote.payload);remember();
     notice('');
   }
   function saveJournal() {
@@ -2718,42 +2741,47 @@ const account = (() => {
   }
   async function flush() {
     if (!user || !pending) return;
+    check();
     if (running) return running;
     running=(async()=>{
       while(pending) {
         const next=pending;
         const result=await fs.runTransaction(ref.firestore,async tx=>{
           const remote=(await tx.get(ref)).data();
+          check();
+          if(remote)valid(remote.payload);
           if((remote?.rev || 0)!==rev && remote?.payload!==next) return {conflict:remote};
           if(remote?.payload===next) return {rev:remote.rev};
           tx.set(ref,{rev:rev+1,payload:next});
           return {rev:rev+1};
         });
+        check();
         if ('conflict' in result) {
-          const remote = result.conflict;
-          if (remote) {
-            pending = mergeProgress(pending,remote.payload);
-            apply(pending);
-          }
-          rev=remote?.rev || 0;
-          saveJournal();
-          continue;
+          // Never replay a stale full save over a newer version from another device.
+          const remote=result.conflict;
+          if(!remote)throw Error('missing remote');
+          put('dl-conflict-'+Date.now(),JSON.stringify({rev,payload:pending}));
+          pending=null;saveJournal();
+          rev=remote.rev||0;savedPayload=valid(remote.payload);
+          apply(savedPayload);remember();
+          notice('Өөр төхөөрөмжөөс шинэчилсэн ахицыг нээлээ. Орон нутгийн хуулбар хадгалагдсан.');
+          return;
         }
         rev=result.rev;
-        savedPayload=next;
+        savedPayload=next;remember();
         if(pending===next) pending=null;
         saveJournal();
       }
       notice('');
     })().catch(e=>{
-      const reason = e.code === 'permission-denied' ? 'Firestore хадгалах эрхгүй байна.' : 'Серверт холбогдоход алдаа гарлаа.';
-      notice(reason+' Ахиц энэ төхөөрөмжид хадгалагдсан.');
+      notice('Ахиц төхөөрөмжид хадгалагдлаа. Сервертэй холбогдож чадсангүй.',schedule);
       throw e;
     }).finally(()=>{running=null;receive();});
     return running;
   }
   function schedule() { clearTimeout(timer);timer=setTimeout(()=>flush().catch(()=>{}),450); }
   function change(name,value) {
+    if(user && (!same() || leaving))return;
     put(name,value);
     if(!user || applying) return;
     const next=cloudPayload(read(game),read(section),read('dl-name'));
@@ -2763,95 +2791,120 @@ const account = (() => {
     notice('');
     flush().catch(()=>{});
   }
-  async function prepare(person,db,importGuest) {
-    user=person;ref=fs.doc(db,'players',person.uid);
-    const remote=(await fs.getDocFromServer(ref)).data();
-    rev=remote?.rev || 0;
-    savedPayload=remote?.payload;
-    const journal=JSON.parse(read('dl-pending') || 'null');
-    if(journal) {rev=journal.rev;pending=journal.payload;apply(pending);await flush();}
-    else {
-      const guestData=localStorage.getItem(game);
-      const importNow=importGuest && guestData && confirm('Энэ төхөөрөмжийн зочноор дуусгасан хичээлийн ахицыг аккаунтад нэмэх үү?');
-      if (remote) {
-        let payload = remote.payload;
-        const local = read(game);
-        if (local && !read('dl-cloud-migrated')) payload = mergeProgress(payload,cloudPayload(local,read(section)));
-        if (importNow) payload = mergeProgress(payload,cloudPayload(guestData,localStorage.getItem(section)));
-        apply(payload);
-        if (payload !== remote.payload) {
-          pending=payload;saveJournal();await flush();
-        } else notice('');
-      } else if (importNow) {
-        pending=cloudPayload(guestData,localStorage.getItem(section));apply(pending);saveJournal();await flush();
-      }
-      else if(read(game)) {pending=cloudPayload(read(game),read(section));saveJournal();await flush();}
+  async function prepare(person,db) {
+    user=person;check();ref=fs.doc(db,'players',person.uid);
+    let remote;
+    const journal=JSON.parse(read('dl-pending')||'null');
+    try{
+      const doc=await limit(fs.getDocFromServer(ref),10000);
+      check();
+      if(doc.exists()){remote=doc.data();valid(remote.payload)}
+    }catch(e){
+      check();
+      const cached=JSON.parse(read('dl-confirmed')||'null');
+      if(!['unavailable','deadline-exceeded','timeout','network-request-failed'].includes(e.code)||!cached)throw e;
+      remote=cached;
     }
-    put('dl-cloud-migrated','1');
+    rev=remote?.rev||0;
+    savedPayload=remote ? valid(remote.payload) : null;
+    pending=null;
+    if(journal){
+      pending=valid(journal.payload);rev=journal.rev;
+      apply(pending);
+    }else if(remote){
+      apply(savedPayload);remember();
+    }else if(read(game)){
+      pending=valid(cloudPayload(read(game),read(section),read('dl-name')));
+      saveJournal();
+    }
+  }
+  function listen(){
+    unsubscribe?.();
+    unsubscribe=fs.onSnapshot(ref,snapshot=>{
+      if(!same()||snapshot.metadata.fromCache||snapshot.metadata.hasPendingWrites)return;
+      incoming=snapshot.data();receive();
+    },()=>notice('Ахиц шинэчлэгдсэнгүй.',listen));
   }
   function enter(mode) {
-    sessionStorage.setItem('dl-mode',mode);$('login').hidden=true;
-    if (mode==='google' && !savedPayload) {
+    if(mounted)return;
+    if(mode==='google')check();
+    localStorage.setItem('dl-mode',mode);sessionStorage.removeItem('dl-mode');
+    clearTimeout(statusTimer);
+    if(mode==='google'&&!savedPayload&&!pending){
       const appState=__req('src/game').useGame.getState();
       change(game,JSON.stringify({version:1,state:appState}));
     }
-    __req('src/main');
-    mounted = true;
-    if (mode==='google') {
-      unsubscribe = fs.onSnapshot(ref, snapshot => {
-        if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
-        incoming = snapshot.data();
-        receive();
-      }, () => notice('Аккаунтын ахицыг шинэчилж чадсангүй. Сүлжээгээ шалгана уу.'));
+    __req('src/main');mounted=true;
+    $('login').hidden=true;
+    if(mode==='google'){
+      listen();
+      if(pending)schedule();
+      watch=sdk.onAuthStateChanged(auth,()=>{
+        if(!leaving&&!same()){
+          unsubscribe?.();clearTimeout(timer);
+          location.reload();
+        }
+      });
     }
   }
-  async function sign(restore=false) {
-    $('guest').disabled=$('google').disabled=true;
-    $('login-status').textContent='Аккаунтын ахицыг ачаалж байна…';
-    let timeout;
-    $('login-status').textContent=restore?'Аккаунтын ахицыг ачаалж байна…':'Google-тэй холбогдож байна…';
-    try {
-      if(!navigator.onLine)throw new Error('offline');
-      if (!database) await Promise.race([connect(),new Promise((_,reject)=>{
-        timeout=setTimeout(()=>reject({code:'timeout'}),12000)
-      })]);
-      clearTimeout(timeout);
-      const provider = new sdk.GoogleAuthProvider();
-      provider.setCustomParameters({prompt:'select_account'});
-      if (!restore) {
+  async function sign(restore=true){
+    if(busy||mounted)return;
+    busy=true;screen('initializing');
+    try{
+      const db=await limit(connect(),15000);
+      if(mounted)return;
+      if(!restore&&!auth.currentUser){
+        const provider=new sdk.GoogleAuthProvider();
         sessionStorage.setItem('dl-google-redirect','1');
         await sdk.signInWithRedirect(auth,provider);
         return;
       }
-      const returning = sessionStorage.getItem('dl-google-redirect') === '1';
-      sessionStorage.removeItem('dl-google-redirect');
-      const result = returning ? await sdk.getRedirectResult(auth) : null;
-      const person = result?.user || auth.currentUser;
-      if(!person) {sessionStorage.removeItem('dl-mode');$('login-status').textContent='';return;}
-      await prepare(person,database,!!result);enter('google');
-    } catch(e) {
-      user=null;pending=null;
-      sessionStorage.removeItem('dl-google-redirect');
-      $('login-status').textContent='Аккаунтыг нээж чадсангүй. Дахин оролдоно уу. ('+(e.code || 'network')+')';
-      if(!database){
-        setup=null;
-        $('login-status').textContent='Google-тэй холбогдож чадсангүй. Сүлжээгээ шалгаад Gmail товчийг дахин дарна уу.';
+      if(sessionStorage.getItem('dl-google-redirect')){
+        await sdk.getRedirectResult(auth);
+        sessionStorage.removeItem('dl-google-redirect');
       }
-    } finally { clearTimeout(timeout); $('guest').disabled=$('google').disabled=false; }
+      const person=auth.currentUser;
+      if(!person){
+        user=null;localStorage.removeItem('dl-mode');sessionStorage.removeItem('dl-mode');
+        screen('signedOut');return;
+      }
+      screen('loadingProgress');
+      await prepare(person,db);check();enter('google');
+    }catch(e){
+      if(!restore || (e.code && e.code.startsWith?.('auth/') && e.code!=='auth/network-request-failed'))sessionStorage.removeItem('dl-google-redirect');
+      screen('recoverableError','Аккаунтыг нээж чадсангүй. Сүлжээгээ шалгаад дахин оролдоорой.');
+    }finally{busy=false}
   }
   return {read,change,get isGoogle(){return !!user;},
     get label(){return user ? (read('dl-name') || user.displayName || user.email || 'Хэрэглэгч') : 'GUEST';},
     rename(v){const n=String(v||'').trim().slice(0,20);if(!user || !n)return false;change('dl-name',n);dispatchEvent(new CustomEvent('dl-name'));return true;},
-    async leave(){try {if(user){await flush();await sdk.signOut(auth);unsubscribe?.();}sessionStorage.removeItem('dl-mode');location.hash='#/';location.reload();}
-      catch{alert('Ахиц синк хийгдсэний дараа дахин оролдоорой.');}},
+    async leave(){
+      if(leaving)return;
+      leaving=true;
+      try{
+        if(user){await flush();check();await sdk.signOut(auth);unsubscribe?.();watch?.()}
+        localStorage.removeItem('dl-mode');sessionStorage.removeItem('dl-mode');
+        sessionStorage.removeItem('dl-google-redirect');location.hash='#/';location.reload();
+      }catch{leaving=false;notice('Ахиц хадгалагдсаны дараа гарах боломжтой.',()=>account.leave())}
+    },
     start(){
-      $('google').onclick=()=>sign();$('guest').onclick=()=>enter('guest');
-      addEventListener('online',schedule);
-      setInterval(()=>{if(pending && !running)schedule()},30000);
+      $('google').onclick=()=>sign(false);
+      const retry=()=>{if(!sdk)location.reload();else sign()};
+      $('retry').onclick=retry;
+      $('offline-guest').onclick=$('guest').onclick=()=>{
+        if(!busy&&!mounted&&!auth?.currentUser){user=null;enter('guest')}
+      };
+      addEventListener('online',()=>{
+        if(!mounted&&$('login').dataset.state==='recoverableError')retry();
+        else if(pending)schedule();
+      });
+      setInterval(()=>{if(pending&&!running)schedule()},30000);
       document.addEventListener('visibilitychange',()=>{if(document.hidden)flush().catch(()=>{})});
-      const mode=sessionStorage.getItem('dl-mode');
-      if(sessionStorage.getItem('dl-google-redirect') === '1' || mode==='google')sign(true);
-      else if(mode==='guest')enter('guest');
+      let mode;
+      try{mode=localStorage.getItem('dl-mode')||sessionStorage.getItem('dl-mode')}
+      catch{screen('recoverableError','Хөтчийн хадгалах тохиргоог шалгаарай.');return}
+      if(mode==='guest'&&!sessionStorage.getItem('dl-google-redirect'))enter('guest');
+      else sign();
     }};
 })();
 </script>
