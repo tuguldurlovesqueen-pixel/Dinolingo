@@ -2058,14 +2058,7 @@ dialog:has(.chapter-list) { width: min(92vw, 660px); }
   .quiz-page .pick { min-width: 26px; }
 }
 </style>
-<style>body #login{background:radial-gradient(ellipse at 50% 10%,#efffda,transparent 65%),#f9fcf6}
-body #login article{width:min(100%,410px);box-shadow:0 6px #dbead3;padding:28px}
-.welcome{height:112px;margin:auto}
-#login h1 img{width:200px;margin:0 auto 12px}
-#login h1+p{font-weight:750;margin-bottom:26px}
-#guest{box-shadow:0 4px #e1e8e2;color:#117cab}
-#login-status{font-size:14px;margin-top:20px}
-.pocketlogo{display:none}
+<style>.pocketlogo{display:none}
 .resume{display:flex;align-items:center;gap:16px;padding:14px 20px;margin-bottom:18px;background:linear-gradient(110deg,color-mix(in srgb,var(--green) 14%,var(--surface)),var(--surface));border:2px solid color-mix(in srgb,var(--green) 40%,var(--line));border-radius:22px}
 .resume small{font-size:13px;font-weight:900;letter-spacing:.45px;color:var(--brandtext)}
 .resume h1{font-size:clamp(19px,2vw,25px);line-height:1.2;margin:5px 0;overflow-wrap:anywhere}
@@ -2610,18 +2603,89 @@ body #syncinfo{bottom:auto;top:calc(8px + env(safe-area-inset-top));left:50%;tra
 </dialog>
 
 <style>
-#login{min-height:100vh;display:grid;place-items:center;background:#f0f8e8;color:#244021;padding:20px;font-family:system-ui,sans-serif}
-#login[hidden],#syncinfo[hidden]{display:none}
-#login article{width:min(100%,360px);box-sizing:border-box;border:2px solid #dae7d0;border-radius:22px;background:white;padding:30px;text-align:center}
-#login h1{color:#357b24;font-size:32px}#login button{display:block;width:100%;margin:14px 0;padding:12px 16px;min-height:46px;border:1.5px solid #e1e8e2;border-radius:14px;font:inherit;font-weight:850;cursor:pointer;background:white;color:#303d39;box-shadow:0 3px 0 #e1e8e2;transition:transform .08s,box-shadow .08s}#login button:active:not(:disabled){transform:translateY(3px);box-shadow:none}#login button:disabled{opacity:.6;cursor:default}
-#login #google{background:#58cc02;border-color:#58cc02;color:#153904;box-shadow:0 4px 0 #46a302}#login #google:active:not(:disabled){transform:translateY(4px);box-shadow:none}#syncinfo{position:fixed;bottom:0;left:0;background:#fff6d3;color:#472e00;padding:8px 14px;z-index:9999;font:14px system-ui}
-</style>
-<style>
-body #login #google{display:flex;justify-content:center;align-items:center;gap:10px;color:#233528;background:white;border:2px solid #bfdbad;box-shadow:0 4px #bfdbad;font-size:clamp(14px,4vw,16px)}
-#google svg{flex:none}
-body #login #google:hover{background:#f3ffea}
-body #login #google:disabled{opacity:1;cursor:wait;background:#eff5ed}
-@media(max-width:370px){body #login article{padding:16px}body #login #google{padding-inline:4px;gap:5px}}
+#login{--sky:#dff8ec;--cloud:#fff;--shade:#eff8fc;--hill:#b4e6cc;--near:#9cd8bd;--lime:#acd913;--leaf:#78bb15;--darkleaf:#52a225;--grass:#b2e322;--grassShadow:#91c717;--paper:#fff;--title:#253026;--subtitle:#616968;--rim:#d0edab;--action:#60a700;--toggle:#c5e8b6;--base:#529500;--btn:#6cbb01;
+position:relative;isolation:isolate;overflow:hidden;min-height:100vh;min-height:100svh;box-sizing:border-box;display:grid;grid-template-columns:100%;place-items:center;background:var(--sky);color:var(--title);padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));font-family:system-ui,sans-serif;transition:background .3s}
+:root[data-theme=dark] #login{--sky:#12334a;--cloud:#24516a;--shade:#1b435e;--hill:#205467;--near:#17605d;--lime:#289566;--leaf:#147355;--darkleaf:#0b5145;--grass:#1b7956;--grassShadow:#126545;--paper:#172b36;--title:#f6fffa;--subtitle:#d4e6e4;--rim:#486962;--action:#9ae845;--toggle:#295167;--btn:#599f03;--base:#386800}
+#login[hidden],#syncinfo[hidden],#login:not([data-state=signedOut]) :is(article,.meadow,.daySelect),#login[data-state=signedOut] .restore,#login-status:empty{display:none}
+.meadow{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.meadow path,.meadow g{transition:fill .35s,opacity .35s}
+.nightSky{opacity:0}
+:root[data-theme=dark] .nightSky{opacity:1}
+:root[data-theme=dark] .meadow :is(.details,.trees){filter:brightness(.76)}
+#login article{position:relative;box-sizing:border-box;width:min(100%,clamp(462px,38vw,555px));padding:clamp(20px,3vh,34px) clamp(25px,2.7vw,44px) clamp(32px,5vh,52px);background:var(--paper);border-radius:clamp(46px,5vw,80px);box-shadow:0 18px 24px -9px #326c2840,0 5px 13px #2f7b2712;text-align:center;transition:background .3s;animation:dlIn .36s ease-out}
+@keyframes dlIn{from{opacity:0;transform:translateY(8px)}}
+#login .heroDino{position:relative;width:fit-content;margin:auto}
+#login .welcome{display:block;height:clamp(145px,27vh,220px);width:auto;position:relative}
+.heroDino:before{content:'';position:absolute;bottom:0;left:7%;width:86%;height:8%;background:#8cca2730;border-radius:50%}
+.heroDino svg{position:absolute;top:5%;right:0;width:16%;height:auto}
+#login h1{margin:4px auto 0;line-height:0}
+#login h1 img{width:77%;height:auto;display:inline;margin:0}
+#login article p{color:var(--subtitle);font-weight:700;font-size:clamp(15px,1.14vw,18px);line-height:1.35;margin:10px auto clamp(19px,3vh,32px);text-wrap:balance}
+#login button{cursor:pointer;border:0;font:inherit;transition:transform .15s,background .25s,box-shadow .15s,filter .15s}
+#login button:focus-visible{outline:4px solid #2688ff;outline-offset:4px}
+#login article button{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;justify-items:center;gap:5px;width:100%;min-height:clamp(60px,8.6vh,77px);padding:6px 16px;border-radius:99px;font-size:clamp(17px,1.35vw,21px);font-weight:800;letter-spacing:-.4px}
+#login #google{background:var(--btn);color:white;box-shadow:0 5px var(--base);text-shadow:0 1px 2px #36680066}
+#google>svg:first-child{box-sizing:content-box;padding:9px;background:white;border-radius:50%}
+#login #guest{margin-top:16px;background:var(--paper);color:var(--title);border:3px solid var(--rim);box-shadow:0 3px var(--rim)}
+#guest svg{color:var(--action)}
+#login .daySelect{display:flex;position:absolute;top:max(20px,env(safe-area-inset-top));right:max(24px,env(safe-area-inset-right));padding:4px;background:var(--toggle);border-radius:50px;box-shadow:0 4px 8px #24793619}
+#login .daySelect button{background:none;color:#527441;display:grid;place-items:center;border-radius:40px;width:56px;height:44px;padding:0}
+#login .daySelect button[aria-pressed=true]{background:var(--paper);color:#85ce00;box-shadow:0 2px 5px #2344101c}
+:root[data-theme=dark] #login .daySelect button{color:#ffe896}
+@media(hover:hover){#login button:hover{filter:brightness(1.05);transform:translateY(-2px)}}
+#login article button:active{transform:translateY(4px);box-shadow:none}
+#login .restore button{border-radius:22px;background:var(--paper);padding:12px 20px;margin:6px auto;font-weight:750}
+@media(max-width:900px),(max-aspect-ratio:6/5){
+#login{padding-top:calc(82px + env(safe-area-inset-top));padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+.meadow{width:145%;left:-22%}.meadow .trees{transform:translate(130px,-30px)}.meadow .details{transform:translateY(32px)}
+#login .daySelect{right:16px;top:max(12px,env(safe-area-inset-top))}#login .daySelect button{width:46px;height:40px}
+}
+@media(max-width:520px){
+#login article{padding:22px 16px 30px;border-radius:38px}
+#login .welcome{height:clamp(110px,20svh,172px)}
+#login h1 img{max-width:250px}
+#login article button{font-size:clamp(12px,3.96vw,17px);grid-template-columns:32px 1fr 26px;padding:7px 10px;min-height:56px;letter-spacing:-.3px}
+#google>svg:first-child{width:20px;height:20px;padding:6px}
+#login article p{font-size:15px;max-width:270px}
+.meadow{width:180%;left:-40%}.meadow .trees{transform:translate(225px,-42px)}.meadow .details{transform:translate(-24px,45px)}
+}
+@media(max-height:620px) and (min-width:560px){
+#login{padding-top:64px;padding-bottom:16px}
+#login article{width:min(92%,610px);display:grid;align-items:center;grid-template-columns:34% 1fr;column-gap:18px;padding:20px 36px 24px 24px;border-radius:36px}
+#login .welcome{height:clamp(86px,30vh,146px)}
+#login h1{grid-row:2}#login h1 img{width:100%}
+#login article p{grid-column:2;grid-row:1/3;margin:0 0 6px}
+#login article button{grid-column:2;min-height:48px;font-size:15px;grid-template-columns:32px 1fr 24px;padding:4px 10px}
+#login #google{grid-row:2;align-self:end}#login #guest{grid-row:3;margin-top:10px}
+#login .heroDino{grid-row:1/3;align-self:start}#login h1{grid-row:3}
+#login article p{grid-row:1;align-self:start}
+#login .daySelect{top:6px}#login .daySelect button{width:44px;height:38px}
+#google>svg:first-child{padding:5px}
+}
+@media(prefers-reduced-motion:reduce){#login *,#login{animation:none!important;transition:none!important}}
+#login .heroDino canvas{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:900px),(max-aspect-ratio:6/5){
+.meadow .dlStack{transform:translate(940px,575px) scale(.86,.63)}
+.meadow .dlStone{transform:translate(30px,-34px)}
+.meadow .dlMoon{transform:translate(-52px,42px) scale(1,.65)}
+}
+@media(max-width:520px){
+.meadow .dlStack{transform:translate(828px,607px) scale(1.01,.46)}
+.meadow .dlPosy{transform:translate(293px,362px) scale(1,.44)}
+.meadow .dlStone{transform:translate(345px,364px) scale(.8,.41)}
+.meadow .dlMoon{transform:translate(-130px,45px) scale(1,.42)}
+.meadow .trees{transform:translate(250px,-16px) scale(1,.62)}
+}
+@media(max-height:620px) and (min-width:560px){
+.meadow .dlStack{transform:translate(1050px,590px)}
+}
+@media(max-width:520px) and (max-height:650px){
+#login article{padding-top:16px;padding-bottom:22px}
+#login .welcome{height:100px}
+#login h1 img{width:70%}
+}
+@media(max-width:520px) and (max-height:650px){.meadow .dlStack{transform:translate(828px,640px) scale(.94,.44)}}
+#syncinfo{position:fixed;bottom:0;left:0;background:#fff6d3;color:#472e00;padding:8px 14px;z-index:9999;font:14px system-ui}
 #login:not([data-state="signedOut"]) article{display:none}
 #login[data-state="signedOut"] .restore{display:none}
 .restore{text-align:center;max-width:320px;font-weight:700}
@@ -2632,7 +2696,40 @@ body #login #google:disabled{opacity:1;cursor:wait;background:#eff5ed}
 #login .restore button{color:#347412}
 #syncinfo{border-radius:12px;margin:12px;max-width:90vw}
 #syncinfo button{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer}
-</style><section id="login" data-state="initializing"><div class="restore" role="status"><img src="./assets/625e75feb2ead58de160.png" alt="Dinolingo"><i aria-hidden="true"></i><p id="restore-text"></p><button id="retry">Дахин оролдох</button><button id="offline-guest">Зочноор үргэлжлүүлэх</button></div><article><img class="welcome" src="./assets/e40a10548f82eb37c5f0.webp" alt=""><h1><img src="./assets/625e75feb2ead58de160.png" alt="Dinolingo"></h1><p>Статистик ба судалгааны арга зүй</p><button id="google"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09Z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.23 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.16v2.84A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.16a11 11 0 0 0 0 9.9Z"/><path fill="#EA4335" d="M12 5.36c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.55 10.55 0 0 0 12 1a11 11 0 0 0-9.84 6.05l3.68 2.84C6.71 7.29 9.14 5.36 12 5.36Z"/></svg>Gmail-ээр үргэлжлүүлэх</button><button id="guest">Зочноор үргэлжлүүлэх</button><p role="status" id="login-status"></p></article></section>
+</style><section id="login" data-state="initializing"><div class="meadow" aria-hidden="true">
+<svg viewBox="0 0 1440 740" preserveAspectRatio="none" width="100%" height="100%">
+<defs>
+ <g id="dlCloud"><path fill="var(--cloud)" d="M0 119Q4 86 50 90Q58 39 108 51C130-25 257-18 272 66Q321 49 337 94Q376 93 381 125C339 143 30 146 0 119"/><path fill="var(--shade)" d="M0 119Q18 103 69 108Q94 78 143 97C159 42 237 36 257 88Q289 78 305 106Q360 102 381 125C339 143 30 146 0 119"/></g>
+ <g id="dlLeaf"><path d="M-45 0Q-64-44-39-37Q-26-34-13-11C-22-71 21-61 9-13Q37-53 48-33Q57-20 30 0Z"/></g>
+ <g id="dlBush"><path fill="var(--lime)" d="M0 0V-143Q65-161 85-94C124-116 170-90 175-54Q210-69 234-30Q275-53 303 0Z"/><path fill="var(--leaf)" d="M0 0V-105Q51-113 75-59Q123-79 146-32Q190-47 200 0"/><path fill="var(--darkleaf)" d="M0 0V-64Q39-70 51-34Q79-41 99 0"/></g>
+ <g id="dlRock"><ellipse fill="var(--grassShadow)" rx="80" ry="8"/><path fill="#837f84" d="M-62-4Q-49-72 17-61Q54-54 68-5Q70 3 3 2Q-64 2-62-4"/><path fill="#aca4a3" d="M-36-45Q21-95 63-18Q-2-10-36-45"/><path fill="#d0c5bb" d="M-24-53Q8-77 49-37Q0-32-24-53"/></g>
+ <g id="dlFlower"><ellipse rx="25" ry="5" fill="var(--grassShadow)"/><path stroke="#548b20" stroke-width="5" d="M0 0L-2-37"/><path fill="#73ae0e" d="M0-5Q-23-30-20-12Q-16-4 0-5Q20-25 18-11Q14-3 0-5"/><g fill="#fffef6"><ellipse cx="-18" cy="-36" rx="11" ry="9"/><ellipse cx="14" cy="-36" rx="11" ry="9"/><ellipse cx="-11" cy="-49" rx="10" ry="9"/><ellipse cx="8" cy="-49" rx="10" ry="9"/><ellipse cx="-2" cy="-25" rx="11" ry="9"/></g><circle cx="-2" cy="-38" r="8" fill="#ffca05"/></g>
+ <g id="dlBook"><path fill="currentColor" d="M0 0L92-13L206-2V46L104 58L0 50Z"/><path fill="#fff4cb" d="M5 5L105 11V51L5 45Q17 25 5 5"/><path stroke="#ffdf97" fill="none" stroke-width="2" d="M12 18L103 24M11 33L100 39"/><path fill="currentColor" d="M98 8L206-2Q225 14 206 46L98 58Q112 29 98 8Z"/><path fill="#000" opacity=".16" d="M98 8L206-2Q225 14 206 46L98 58Q112 29 98 8Z"/><path fill="#fff" opacity=".2" d="M0 0L92-13L206-2L98 8Z"/><path fill="none" stroke="#000" stroke-width="9" opacity=".12" d="M116 7Q130 29 116 54M190 1Q204 19 191 48"/></g>
+</defs>
+<g class="nightSky" fill="#fff6b7"><circle cx="340" cy="217" r="3"/><circle cx="1150" cy="91" r="3"/><circle cx="1270" cy="346" r="3"/><circle cx="219" cy="335" r="4"/><circle cx="1070" cy="366" r="4"/><circle cx="378" cy="68" r="4"/><path class="dlMoon" d="M1054 90a44 44 0 1 0 53 55 48 48 0 0 1-53-55"/></g>
+<use href="#dlCloud" transform="translate(75 236) rotate(8) scale(.95)"/><use href="#dlCloud" transform="translate(1040 176) rotate(-4) scale(.94)"/><use href="#dlCloud" transform="translate(1288 354) scale(.7)"/>
+<path fill="var(--hill)" d="M0 542Q110 360 260 480T560 518L878 542C1080 560 1172 310 1370 470L1440 508V740H0Z"/>
+<path fill="var(--near)" d="M0 596Q240 404 445 575L860 606Q1042 466 1168 516T1440 508V740H0Z"/>
+<g class="trees">
+<path fill="#a46732" d="M-15 572Q6 306 0 46L43 49Q34 143 54 165L153 34L183 59C95 217-11 308 20 570"/>
+<path fill="#de9340" d="M4 504Q-10 288 150 102Q-3 329 20 558Z"/>
+<g fill="var(--darkleaf)"><circle cx="70" cy="10" r="140"/><circle cx="198" cy="56" r="105"/><circle cx="316" cy="12" r="77"/></g>
+<g fill="var(--leaf)"><circle cx="129" cy="2" r="116"/><circle cx="254" cy="27" r="94"/><circle cx="340" cy="-21" r="91"/></g>
+<g fill="var(--lime)"><circle cx="48" cy="-10" r="76"/><circle cx="165" cy="-41" r="111"/><circle cx="252" cy="25" r="52"/><circle cx="281" cy="-35" r="83"/></g>
+<ellipse fill="#fff" opacity=".16" cx="273" cy="43" rx="12" ry="22" transform="rotate(-37 273 43)"/>
+</g>
+<use href="#dlBush" transform="translate(0 609) scale(1.12)"/><use href="#dlBush" transform="translate(1440 613) scale(-.95 1)"/>
+<path fill="var(--grass)" d="M0 602Q315 580 721 612T1440 599V741H0Z"/>
+<g class="details"><use class="dlStone" href="#dlRock" x="305" y="704"/><use href="#dlRock" transform="translate(1267 719) scale(-.95 .95)"/>
+<use class="dlPosy" href="#dlFlower" x="179" y="702"/><use href="#dlFlower" x="1143" y="730"/>
+<use href="#dlLeaf" fill="var(--leaf)" transform="translate(45 743) scale(1.9)"/><use href="#dlLeaf" fill="var(--leaf)" transform="translate(1402 743) scale(1.7)"/>
+<use href="#dlLeaf" fill="var(--grassShadow)" transform="translate(415 714) scale(.44)"/><use href="#dlLeaf" fill="var(--grassShadow)" transform="translate(1050 713) scale(.47)"/>
+<g class="dlStack" transform="translate(1070 572)"><ellipse cx="108" cy="54" rx="129" ry="12" fill="var(--grassShadow)"/><use href="#dlBook" color="#ffbf04"/><path fill="#6eaa14" d="M98 8L206-2Q225 14 206 46L98 58Q112 29 98 8Z"/><use href="#dlBook" color="#9550e0" transform="translate(197 -51) scale(-.85 .92)"/><text x="62" y="-11" fill="white" font-size="38" font-weight="bold" font-family="serif">Ψ</text></g></g>
+</svg></div>
+<div class="daySelect" role="group" aria-label="Өнгөний горим">
+<button type="button" data-color="light" aria-label="Цайвар горим"><svg viewBox="0 0 32 32" width="26" height="26"><circle cx="16" cy="16" r="8" fill="currentColor"/><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M16 2v2m0 24v2M2 16h2m24 0h2M6 6l2 2m16 16 2 2M6 26l2-2M24 8l2-2"/></svg></button>
+<button type="button" data-color="dark" aria-label="Бараан горим"><svg width="25" height="25" viewBox="0 0 32 32"><path fill="currentColor" d="M21 2A15 15 0 1 0 31 22Q13 21 21 2"/></svg></button></div>
+<div class="restore" role="status"><img src="./assets/625e75feb2ead58de160.png" alt="Dinolingo"><i aria-hidden="true"></i><p id="restore-text"></p><button id="retry">Дахин оролдох</button><button id="offline-guest">Зочноор үргэлжлүүлэх</button></div><article><div class="heroDino"><img class="welcome" src="./assets/e40a10548f82eb37c5f0.webp" alt=""><svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="#ffcf00" stroke-width="8" stroke-linecap="round"><path d="M8 18L12 5M21 25L34 12M29 38L42 34"/></svg></div><h1><img src="./assets/625e75feb2ead58de160.png" alt="Dinolingo"></h1><p>Сэтгэл судлал ч сонирхолтой шүү roar!</p><button id="google"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09Z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.23 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.16v2.84A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.16a11 11 0 0 0 0 9.9Z"/><path fill="#EA4335" d="M12 5.36c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.55 10.55 0 0 0 12 1a11 11 0 0 0-9.84 6.05l3.68 2.84C6.71 7.29 9.14 5.36 12 5.36Z"/></svg><span>Gmail-ээр үргэлжлүүлэх</span><svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h20m-9-9 9 9-9 9"/></svg></button><button id="guest"><svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.8"><circle cx="16" cy="9" r="6.6"/><path d="M4 28Q4 18 16 18T28 28Z" stroke-linejoin="round"/></svg><span>Зочноор үргэлжлүүлэх</span><svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h20m-9-9 9 9-9 9"/></svg></button><p role="status" id="login-status"></p></article></section>
 <div role="status" id="syncinfo" hidden></div>
 <script>
 const account = (() => {
@@ -2654,6 +2751,46 @@ const account = (() => {
   let busy=false, leaving=false, watch, statusTimer;
   const same=()=>!!user && auth?.currentUser?.uid===user.uid;
   function check(){if(!same())throw Error('identity changed')}
+  const systemColor=matchMedia('(prefers-color-scheme: dark)');
+  function loginTheme(choice){
+    const pref=choice || (systemColor.matches?'dark':'light');
+    document.documentElement.dataset.theme=pref;
+    document.querySelectorAll('#login [data-color]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.color===pref)));
+  }
+  function initColors(){
+    const readGuest=()=>JSON.parse(localStorage.getItem(game)||'{"version":1,"state":{}}');
+    const refresh=()=>{
+      if(mounted)return;
+      const theme=readGuest()?.state?.settings?.theme;
+      loginTheme(['light','dark'].includes(theme)?theme:null);
+    };
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    const image=document.querySelector('#login .welcome');
+    function still(){
+      const frozen=image.parentElement.querySelector('canvas');
+      if(!motion.matches){frozen?.remove();image.style.visibility='';return}
+      if(!image.naturalWidth||frozen)return;
+      const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;
+      c.getContext('2d').drawImage(image,0,0);image.after(c);image.style.visibility='hidden';
+    }
+    image.addEventListener('load',still,{once:true});motion.addEventListener('change',still);still();
+    refresh();systemColor.addEventListener('change',refresh);
+    for(const button of document.querySelectorAll('#login [data-color]'))button.onclick=()=>{
+      const theme=button.dataset.color;
+      loginTheme(theme);
+      const guest=readGuest();
+      guest.state.settings={...{
+  theme: "system",
+  sound: true,
+  animation: true,
+  reduced: false,
+  goal: 30,
+  language: "mn",
+},...guest.state.settings,theme};
+      localStorage.setItem(game,JSON.stringify(guest));
+      sessionStorage.setItem('dl-selected-theme',theme);
+    };
+  }
   function screen(state,message=''){
     clearTimeout(statusTimer);
     $('login').dataset.state=state;
@@ -2834,6 +2971,12 @@ const account = (() => {
       const appState=__req('src/game').useGame.getState();
       change(game,JSON.stringify({version:1,state:appState}));
     }
+    const chosen=sessionStorage.getItem('dl-selected-theme');
+    sessionStorage.removeItem('dl-selected-theme');
+    if(mode==='google' && ['light','dark'].includes(chosen)){
+      const store=__req('src/game').useGame.getState();
+      if(store.settings.theme!==chosen)store.setPref('theme',chosen);
+    }
     __req('src/main');mounted=true;
     $('login').hidden=true;
     if(mode==='google'){
@@ -2888,6 +3031,7 @@ const account = (() => {
       }catch{leaving=false;notice('Ахиц хадгалагдсаны дараа гарах боломжтой.',()=>account.leave())}
     },
     start(){
+      try{initColors()}catch{loginTheme()}
       $('google').onclick=()=>sign(false);
       const retry=()=>{if(!sdk)location.reload();else sign()};
       $('retry').onclick=retry;
