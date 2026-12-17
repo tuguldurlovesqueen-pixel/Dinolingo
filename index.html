@@ -1970,6 +1970,8 @@ dialog:has(.chapter-list) { width: min(92vw, 660px); }
   margin-bottom: 16px;
 }
 .quiz-host { aspect-ratio: 252 / 256; position: relative; }
+.lesson-guide .quiz-host { flex: 0 0 clamp(64px,20vw,96px); }
+.lesson-guide .char-bubble { min-width: 0; overflow-wrap: anywhere; }
 .quiz-host-portrait {
   position: absolute;
   inset: 0;
@@ -22738,7 +22740,7 @@ exports.Completion = Completion;
 
 },
 "src/real":function(module,exports,require){
-const R=require("react"),h=R.createElement,Rt=require("react-router-dom"),G=require("src/game"),mn=require("src/localization/mn"),UI=require("src/components/UI"),FB=require("src/characters/CharacterFeedback").CharacterFeedback,CS=require("src/characters/CharacterScene").CharacterScene,Ch=require("src/characters/Character").Character,P=require("src/engine/progression");
+const R=require("react"),h=R.createElement,Rt=require("react-router-dom"),G=require("src/game"),mn=require("src/localization/mn"),UI=require("src/components/UI"),FB=require("src/characters/CharacterFeedback").CharacterFeedback,LessonBubble=require("src/characters/CharacterSpeechBubble").CharacterSpeechBubble,P=require("src/engine/progression");
 const D=window.__DL,Ls=require("src/content/lessons").lessons,Qs=require("src/content/questions").questions,Q=Object.fromEntries(Qs.map(q=>[q.id,q])),Gl=require("src/sections").glossaryMap;
 mn.t.unitName.splice(0,3,...D.units.map(u=>u.title));
 const title=id=>Ls.find(l=>l.id===id)?.title||id;
@@ -22941,11 +22943,11 @@ const useQuizReducedMotion = require("src/characters/useCharacterAnimation").use
 
 // Registered atlas. V6 local-space rig sheets.
 const modelArt={
- tugo:{src:"./assets/rig6/tugo.png",face:[145,89],base:1},
- nandia:{src:"./assets/rig6/nandia.png",face:[151,96],base:0},
- azaa:{src:"./assets/rig6/azaa.png",face:[140,83],base:0},
- 'professor-sendee':{src:"./assets/rig6/professor-sendee.png",face:[146,91],base:0},
- dino:{src:"./assets/rig6/dino.png",face:[116,110],base:0}
+ tugo:{src:"./assets/rig6/tugo.png?v=6f7c8ad37600",face:[145,89],base:1},
+ nandia:{src:"./assets/rig6/nandia.png?v=01481a30bf7e",face:[151,96],base:0},
+ azaa:{src:"./assets/rig6/azaa.png?v=4e756cd053f2",face:[140,83],base:0},
+ 'professor-sendee':{src:"./assets/rig6/professor-sendee.png?v=dfdaa42caf44",face:[146,91],base:0},
+ dino:{src:"./assets/rig6/dino.png?v=7606794eb452",face:[116,110],base:0}
 };
 function smoothStep(n){n=Math.min(1,Math.max(0,n));return n*n*(3-2*n)}
 function windowed(t,a,b,c,d){return smoothStep((t-a)/(b-a))*(1-smoothStep((t-c)/(d-c)))}
@@ -23260,7 +23262,7 @@ function QuizAvatar({characterId,state,memory,hero=false}){
    return ()=>{handle.stop();stage.current=null};
  },[id,reduced,memory]);
  R.useLayoutEffect(()=>stage.current?.set(action),[action]);
- return h("div",{className:"quiz-host","aria-hidden":true,"data-pose":state,style:{aspectRatio:"1",...(hero?{width:"var(--heroSize)"}:{})}},
+ return h("div",{className:"quiz-host","aria-hidden":true,"data-rig":id,"data-pose":state,style:{aspectRatio:"1",...(hero?{width:"var(--heroSize)"}:{})}},
    h("canvas",{ref,className:"quiz-actor",width:320,height:320,style:{position:"absolute",left:"-12.5%",top:"-12.5%",width:"125%",height:"125%",pointerEvents:"none"}}));
 }
 function QuizPrompt({ characterId, reaction, children, memory }) {
@@ -23317,7 +23319,12 @@ const ctxEl=q.context?h("div",{className:"qctx",role:"note"},T(q.context)):null;
 const chips=ids.filter(i=>!used.has(i));
 return h("div",{className:"ex"},h("div",{className:"mobile-instruction"},({multiple_choice:"Зөв хариултуудыг сонгоорой",single_choice:"Зөв хариултыг сонгоорой",true_false:"Үнэн үү, худал уу?",fill_blank:"Хоосон зайг нөхөөрэй",matching:"Хосыг олоорой",ordering:"Зөв дараалалд оруулаарай"})[q.type]),h(QuizPrompt,{characterId,reaction,memory},prompt),ctxEl,q.visual&&h(Visual,{v:q.visual,a,q}),body,q.learning_hint&&q.learning_hint!==q.context&&!done&&h(LHint,{key:q.id,text:q.learning_hint}),chips.length>0&&h("div",{className:"chips quiz-term-list","aria-label":"Нэр томьёоны тайлбар"},h("span",null,"Тайлбар"),chips.map(i=>h("button",{type:"button",key:i,className:"term","aria-haspopup":"dialog",onClick:()=>open(i)},Gl[i].term))))}
 const empty=q=>["matching","classification"].includes(q.type)?{}:q.type==="short_answer"?"":[];
-function Note({text,go,children}){return h("main",{className:"lessonmain"},h(CS,{characterId:"professor-sendee",context:"guidance",message:text,size:"md"}),children,h("button",{type:"button",className:"secondary",onClick:()=>go("/")},"Сургалтын зам руу буцах"))}
+function LessonGuide({characterId,message}) {
+ return h("div",{className:"char-scene char-scene-left lesson-guide"},
+  h(QuizAvatar,{characterId,state:"waiting"}),
+  h(LessonBubble,{characterId,text:message,position:"left"}));
+}
+function Note({text,go,children}){return h("main",{className:"lessonmain"},h(LessonGuide,{characterId:"professor-sendee",message:text}),children,h("button",{type:"button",className:"secondary",onClick:()=>go("/")},"Сургалтын зам руу буцах"))}
 function heartPracticeQueue(progress) {
   const eligible = Ls.filter((lesson) => lesson.kind !== "chest")
     .filter((lesson) => ["available", "completed"].includes(P.getLessonAvailability(lesson, Ls, Qs, progress).status));
@@ -23392,7 +23399,7 @@ if(skip)G.play("complete")}else if(skip)next(queue)}
 function next(list){if(end&&lock.current)G.play("complete");lock.current=false;setFb(null);setPop(null);setPeek(false);const nq=Q[(Array.isArray(list)?list:s.queue)[0]];if(nq){setShown(nq);setA(empty(nq));setTurn(turn+1);at.current=Date.now();scrollTo(0,0)}}
 const total=Object.keys(s.first).length+s.queue.filter(x=>!(x in s.first)).length,left=s.queue.length;
 const ch=require("src/sections").characterFor(id);
-if(intro&&lesson?.intro&&!fb)return h("div",{className:"lessonpage real quiz-page lesson-intro"},h("div",{className:"lessontop"},h("button",{type:"button",className:"iconbtn","aria-label":mn.t.close,onClick:()=>go("/")},"✕"),h(UI.Meter,{value:total-left,max:total,label:mn.t.progress}),h("b",{className:"count",title:"Зөв хариулсан асуулт"},total-left,"/",total),h(UI.LessonBalances,{hearts:dev?"∞":p.hearts,gems:p.gems})),h("main",{className:"lessonmain"},h("p",{className:"quiz-topic"},lesson.title),h(CS,{characterId:ch,context:"guidance",message:lesson.intro,size:"md"})),h("footer",{className:"lessonfoot"},h("div",{className:"footinner"},h("span"),h("button",{type:"button",className:"primary",autoFocus:true,onClick:()=>{setIntro(false);scrollTo(0,0)}},"Үргэлжлүүлэх"))));
+if(intro&&lesson?.intro&&!fb)return h("div",{className:"lessonpage real quiz-page lesson-intro"},h("div",{className:"lessontop"},h("button",{type:"button",className:"iconbtn","aria-label":mn.t.close,onClick:()=>go("/")},"✕"),h(UI.Meter,{value:total-left,max:total,label:mn.t.progress}),h("b",{className:"count",title:"Зөв хариулсан асуулт"},total-left,"/",total),h(UI.LessonBalances,{hearts:dev?"∞":p.hearts,gems:p.gems})),h("main",{className:"lessonmain"},h("p",{className:"quiz-topic"},lesson.title),h(LessonGuide,{characterId:ch,message:lesson.intro})),h("footer",{className:"lessonfoot"},h("div",{className:"footinner"},h("span"),h("button",{type:"button",className:"primary",autoFocus:true,onClick:()=>{setIntro(false);scrollTo(0,0)}},"Үргэлжлүүлэх"))));
 return h("div",{className:"lessonpage real quiz-page"+(fb?(fb.ok?" quiz-correct":" quiz-incorrect"):"")},h("div",{className:"lessontop"},h("button",{type:"button",className:"iconbtn","aria-label":mn.t.close,onClick:()=>go(practice?"/practice":"/")},"✕"),h(UI.Meter,{value:total-left,max:total,label:mn.t.progress}),h("b",{className:"count",title:"Зөв хариулсан асуулт"},total-left,"/",total),h(UI.LessonBalances,{hearts:dev?"∞":p.hearts,gems:p.gems})),
 h("main",{className:"lessonmain"},h("p",{className:"quiz-topic"},(refill?"Зүрх нөхөх":practice?"Алдаагаа давтах":lesson.title)+(shown.id in s.first&&!fb?" · Давталт":"")),lesson?.intro&&!practice&&!fb&&h("button",{type:"button",className:"secondary introbtn",onClick:()=>{setIntro(true);scrollTo(0,0)}},"Танилцуулга"),dev&&h("div",{className:"devtools"},h("button",{type:"button",className:"dev-peek",onClick:()=>setPeek(!peek)},peek?"Хариу нуух":"Хариу харах"),!refill&&!fb&&h("button",{type:"button",className:"dev-skip",onClick:()=>check(true)},"Алгасах"),peek&&h("p",null,"Зөв хариулт: "+key(shown))),h(Ex,{key:turn,memory:actorMemory,q:shown,a,set:setA,done:!!fb,open:setPop,characterId:ch,reaction:fb?(fb.ok?(left===0?"celebration":"correct"):"incorrect"):null})),
 h("footer",{className:"lessonfoot"},fb?h(FB,{tone:fb.ok?"positive":"negative",characterId:ch,showCharacter:false,title:fb.ok?"Зөв байна!":"Дахиад суралцацгаая!",explanation:fbBody(shown,fb,setPop),onNext:next}):h("div",{className:"footinner"},h("span",{className:"keys"},shown.options?.length?"1–"+shown.options.length+" · Сонгох    ↵ Шалгах":"↵ Шалгах"),h("button",{type:"button",className:"primary",disabled:!ready(shown,a),onClick:()=>check()},mn.t.check))),
