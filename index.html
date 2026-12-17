@@ -22993,9 +22993,170 @@ const quizPortraitAnimations = {
 };
 const useQuizReducedMotion = require("src/characters/useCharacterAnimation").useReducedMotionPreference;
 
+// Coordinates in the original 252 x 256 portraits. Each arm uses two joints
+// and an independently rotated hand. Keep the original face and outfit.
+const hostRigs = {
+ nandia: {x:132, shoulder:33,y:161,cloth:"#fae4ce",trim:"#ebc7a5",hair:"#33262b",eyes:[118,146,87],body:"M112 118H152L154 139L167 150L160 212L174 249H91L104 212L97 150L111 139Z"},
+ "professor-sendee": {x:135,shoulder:34,y:158,cloth:"#42363f",trim:"#342a32",hair:"#30242c",eyes:[121,150,85],body:"M122 118H147L151 134L174 145L169 200L181 249H91L102 200L97 145L120 134Z"},
+ tugo: {x:132,shoulder:37,y:160,cloth:"#909de9",trim:"#707bce",eyes:[117,148,86],body:"M118 119H146L147 138L171 150L172 249H92L94 150L118 138Z"},
+ azaa: {x:128,shoulder:39,y:159,cloth:"#312a34",trim:"#252029",eyes:[114,141,85],body:"M114 118H142L145 136L170 149L176 249H80L86 149L111 136Z"}
+};
+function hostMotion(canvas,id,images,mode) {
+ const rig=hostRigs[id], c=canvas.getContext("2d"), {x,y,shoulder,cloth,trim}=rig;
+ const torso=new Path2D(rig.body), head=new Path2D("M45 0H201V117Q201 144 168 136L154 126H111L96 136Q59 146 45 118Z");
+ const rad=Math.PI/180, skin="#ffbb80", start=performance.now();
+ let tilt=0, changed=start, lastInput=start, lastFrame=-100, frame, previous="waiting", hiddenAt;
+ const variant=Math.floor(Math.random()*3);
+ const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+ const oval=(a,b,w,v,color)=>{c.fillStyle=color;c.beginPath();c.ellipse(a,b,w,v,0,0,Math.PI*2);c.fill()};
+ function line(ax,ay,bx,by,w,color){
+   c.strokeStyle=color;c.lineWidth=w;c.lineCap="round";c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke()
+ }
+ // Ease out interrupted gestures from the current joint positions.
+ const joints={};
+ let smoothing=1;
+ function arm(side,upper,lower,wrist,open,point) {
+   const old=joints[side];
+   joints[side]=[upper,lower,wrist,open].map((v,i)=>old?old[i]+(v-old[i])*smoothing:v);
+   [upper,lower,wrist,open]=joints[side];
+   c.save();c.translate(x+side*shoulder,y);c.scale(side,1);
+   const puff=id==="nandia", striped=id==="tugo", width=puff?26:23;
+   const ux=41*Math.sin(upper*rad),uy=41*Math.cos(upper*rad);
+   line(0,0,ux,uy,width,cloth);
+   if(striped)line(0,0,ux,uy,8,"#fbe7dd");
+   c.translate(ux,uy);c.rotate(-lower*rad);
+   line(0,0,0,32,width+2,cloth);
+   if(puff)oval(0,15,19,20,cloth);
+   if(striped){
+     c.rotate(lower*rad);
+     line(0,0,-12*Math.sin(upper*rad),-12*Math.cos(upper*rad),8,"#fbe7dd");
+     c.rotate(-lower*rad);
+     line(0,0,0,32,8,"#fbe7dd");
+   }
+   c.translate(0,37);c.rotate(-wrist*rad);
+   oval(0,7,10,10,skin);
+   if(open>.01){
+     line(-6,6,-12,6+5*open,6,skin);
+     for(let j=-1;j<=1;j++)line(j*5,9,j*(5+open),11+open*(point?(j===1?15:1):8-2*Math.abs(j)),6,skin);
+   }
+   c.rotate(wrist*rad);
+   line(-7,-2,7,-2,10,trim);
+   if(puff)for(let j=-8;j<=8;j+=4)line(j,-5,j,1,2,"#fff0d9");
+   c.restore();
+ }
+ function draw(now){
+   frame=requestAnimationFrame(draw);
+   const pose=mode.current;
+   if(previous!==pose){previous=pose;changed=now}
+   const t=(now-changed)/1000, idle=(now-lastInput)/1000;
+   const good=pose==="correct", sad=pose==="incorrect", waiting=!good&&!sad;
+   const pulse=(time,a,b,d,e)=>ease((time-a)/(b-a))*(1-ease((time-d)/(e-d)));
+   const beat=(a,b,d,e)=>pulse(t,a,b,d,e);
+   const wave=waiting&&variant===0?beat(0,.43,1.12,1.65):0;
+   const present=waiting&&variant!==0?beat(.08,.62,1.4,2.04):0;
+   const cycle=(idle-9)%26;
+   const think=waiting?pulse(cycle,0,.85,3.3,4.1):0;
+   const shrug=waiting?pulse(cycle,10,10.7,12.3,13):0;
+   const hint=waiting?pulse(cycle,19,19.65,21.5,22.2):0;
+   const nod=waiting&&lastInput>start?pulse(idle,0,.16,.18,.46):0;
+   const lift=good?beat(.04,.4,1.18,1.84):0;
+   const pump=good?beat(.12,.36,.42,.64)+beat(.66,.82,.88,1.12):0;
+   const sink=sad?beat(0,.48,1.22,2.1):0;
+   const blink=waiting?pulse((t+variant*.71)%4.6,2.6,2.67,2.7,2.79):0;
+   const active=t<2.2||think||shrug||hint||nod||blink;
+   if(now-lastFrame<(active?14:49))return;
+   smoothing=1-Math.exp(-(now-lastFrame)/54);
+   lastFrame=now;
+   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);
+   c.scale(1.5,1.5);
+   const breath=Math.sin(t*1.85);
+   if(rig.hair){
+     oval(x-6,129,64,78,rig.hair);
+     for(const side of [-1,1]) {
+       oval(x-6+side*56,144,17,35,rig.hair);
+       oval(x-6+side*49,177,20,30,rig.hair);
+     }
+   }
+   c.save();c.clip(torso);c.drawImage(images.waiting,0,0);c.restore();
+   c.save();c.translate(x,124+breath*1.1+nod*6+sink*6-pump*5+shrug*2);
+   tilt+=(wave*-5+present*4+think*-8+shrug*6+hint*4+sink*(5+3*Math.sin(t*8))-lift*5-tilt)*smoothing;
+   c.rotate(rad*tilt);
+   c.translate(-x,-124);c.clip(head);
+   c.drawImage(images.waiting,0,0);
+   if(!waiting){
+     c.globalAlpha=ease(t/.14);
+     c.drawImage(images[pose],id==="azaa"?1:4,id==="professor-sendee"?-2:0);
+     c.globalAlpha=1;
+   }
+   if(blink){
+     const [l,r,b]=rig.eyes;
+     for(const a of [l,r]){
+       const glasses=id==="tugo"||id==="azaa";
+       c.save();c.globalAlpha=blink;
+       oval(a+(a<x?-2:2),b,glasses?10:15,glasses?10:13,skin);
+       c.strokeStyle="#37282a";c.lineWidth=3;c.beginPath();c.moveTo(a-7,b);c.quadraticCurveTo(a,b+5,a+7,b);c.stroke();c.restore();
+     }
+   }
+   c.restore();
+   const show=present+hint;
+   for(const side of [-1,1]){
+     const right=side===1, greet=right?wave:0, offer=right?show:0, ponder=right?0:think;
+     const cheer=lift*(variant===1&&!right?.28:1);
+     const rest=13+breath*1.2;
+     arm(side,rest+greet*42+offer*16+shrug*22+cheer*(48+pump*21)-ponder*18-sink*6,
+       8+greet*(158+15*Math.sin(t*15))+offer*109+shrug*114+cheer*(139+pump*13)-ponder*156-sink*25,
+       greet*16*Math.sin(t*15)-offer*24-shrug*14+ponder*14,
+       Math.min(1,greet+offer+shrug+(variant===2?cheer:0)),hint>.1);
+   }
+   if(good){
+     for(let i=0;i<4;i++){
+       const progress=(t-.16-i*.09)/.81;
+       if(progress<=0||progress>=1)continue;
+       c.save();c.translate(i%2?218:35,88+(i%3)*24-54*progress);
+       c.rotate(progress*.9);c.scale(Math.sin(progress*Math.PI),Math.sin(progress*Math.PI));
+       c.fillStyle=i<2?"#ffcb34":"#69dcff";c.fill(new Path2D("M0 -14Q2 -2 11 0Q2 2 0 14Q-2 2 -11 0Q-2 -2 0 -14"));c.restore();
+     }
+   }
+ }
+ const exercise=canvas.closest(".ex");
+ function input(){lastInput=performance.now()}
+ function keyboard(e){if(!e.repeat && (e.key===" "||/^[1-9]$/.test(e.key)))input()}
+ document.addEventListener("keydown",keyboard);
+ function visibility(){
+   if(document.hidden){hiddenAt=performance.now();cancelAnimationFrame(frame)}
+   else if(hiddenAt!=null){const delta=performance.now()-hiddenAt;changed+=delta;lastInput+=delta;hiddenAt=null;frame=requestAnimationFrame(draw)}
+ }
+ exercise?.addEventListener("pointerdown",input);
+ exercise?.addEventListener("input",input);
+ document.addEventListener("visibilitychange",visibility);
+ draw(start);
+ return ()=>{cancelAnimationFrame(frame);document.removeEventListener("keydown",keyboard);exercise?.removeEventListener("pointerdown",input);exercise?.removeEventListener("input",input);document.removeEventListener("visibilitychange",visibility)};
+}
+function AnimatedHost({id,state}){
+ const ref=R.useRef(null), mode=R.useRef(state);
+ mode.current=state;
+ R.useEffect(()=>{
+   const canvas=ref.current;
+   let disposed=false,stop;
+   const images={};
+   Promise.all(Object.entries(quizPortraits[id]).map(([name,url])=>{
+     const img=images[name]=new Image();img.src=url;return img.decode();
+   })).then(()=>{
+     if(disposed)return;
+     stop=hostMotion(canvas,id,images,mode);
+     canvas.style.opacity="1";canvas.previousElementSibling.style.visibility="hidden";
+   }).catch(()=>{}); // Preserve the original portrait if decoding fails.
+   return ()=>{disposed=true;stop?.()};
+ },[id]);
+ return h("div",{className:"quiz-host","data-pose":state,"aria-hidden":true},
+   h("img",{className:"quiz-host-portrait quiz-portrait-"+state,src:quizPortraits[id][state],alt:""}),
+   h("canvas",{ref,width:378,height:384,style:{position:"absolute",inset:0,width:"100%",height:"100%",opacity:0,pointerEvents:"none"}}));
+}
+
 function QuizAvatar({ characterId, state }) {
   const reduced = useQuizReducedMotion();
   const id = Object.hasOwn(quizPortraits, characterId) ? characterId : "nandia";
+  if (!reduced && hostRigs[id]) return h(AnimatedHost,{key:id,id,state});
   const portraits = quizPortraits[id];
   return h("div", {className:"quiz-host", "data-pose":state, "aria-hidden":true},
     Object.entries(portraits).map(([pose, still]) => h("img", {
