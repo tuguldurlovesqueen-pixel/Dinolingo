@@ -1,0 +1,88 @@
+<!doctype html><html lang="mn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dinolingo · Хөдөлгөөний студи</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101920;color:#f5f9fd;font:15px system-ui,sans-serif;--lime:#b3f465;--line:#31434e;--muted:#b3c4cf;accent-color:var(--lime)}main{max-width:1220px;margin:auto;padding:26px clamp(12px,3vw,42px)}
+header,nav,.row,footer,.actions,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}header,.bar{justify-content:space-between}header{margin-bottom:24px}b{font-size:25px;letter-spacing:-1px;color:var(--lime)}header span,small,output{color:var(--muted)}header span{font-weight:600}button,select{font:inherit;font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--line);background:#1e303c;color:inherit;padding:10px 14px;border-radius:13px;min-height:41px}button:hover,select:hover{border-color:#99becf}button[aria-pressed=true],#play{color:#17251c;background:var(--lime);border-color:var(--lime)}button:focus-visible{outline:3px solid #6cd5ff}nav button{background:transparent}section{margin:16px 0 20px;border-radius:23px;overflow:hidden;background:#182832;border:1px solid var(--line)}.bar{padding:14px 16px}.bar label{font-size:14px;cursor:pointer;display:flex;align-items:center;gap:5px}input[type=checkbox]{width:17px;height:17px}.stage{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;padding:15px 0 28px;min-height:330px;background:#13232b}.light{background:#f5fafb;color:#233345}figure{margin:0;text-align:center;width:min(100%,380px)}canvas{display:block;width:100%;aspect-ratio:1}figcaption{font-weight:700;font-size:15px}.all figure{width:20%}.pair figure{width:min(50%,350px)}.all.pair figure{width:20%}.all.pair canvas{max-width:175px;margin:auto}.original figcaption{opacity:.7;font-size:13px}footer{padding:16px 18px;border-top:1px solid var(--line)}input[type=range]{flex:1;min-width:100px;cursor:pointer}output{font:14px monospace}h2{font-size:13px;letter-spacing:1.3px;color:var(--muted);margin:18px 0 10px}small{display:block;margin-top:18px;line-height:1.6}.actions button{flex:auto}.event{margin-left:auto}#play{width:102px}#status{color:#91e7fc;font-size:14px}
+@media(max-width:760px){.all figure,.all.pair figure{width:33.33%}.all.pair figure{width:50%}.all.pair .original{order:initial}.all .original{border-left:1px dashed #77889966}.stage{min-height:230px}.bar{padding:10px;gap:12px}nav button,button,select{font-size:12px;padding:8px 10px}nav button{flex:auto}footer{padding:10px}input[type=range]{order:2;flex-basis:60%}output{order:3}figcaption{font-size:12px}.row{gap:5px}header{margin-bottom:15px}main{padding-top:14px}}
+</style>
+<main><header><div><b>Dinolingo</b>　<span>Хөдөлгөөний студи</span></div><button id="theme">Цайвар дэвсгэр</button></header>
+<nav aria-label="Дүр"></nav>
+<section><div class="bar"><div class="row"><label><input type="checkbox" id="source">Эх зураг</label><label><input type="checkbox" id="compare">V5 ↔ V6</label><label><input type="checkbox" id="pivot">Үе</label><label><input id="face" type="checkbox">Нүүр</label>
+<label><input id="mask" type="checkbox">Маск</label>
+<select id="zoom" aria-label="Томруулах"><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option></select></div><strong id="status"></strong></div>
+<div class="stage"></div>
+<footer><button id="play">Зогсоох</button><button id="again" title="Дахин тоглуулах">↻ Давтах</button><button id="prev" aria-label="Өмнөх кадр">−1</button><button id="next" aria-label="Дараах кадр">+1</button><input type="range" min="0" max="25000" step="any" aria-label="Хугацаа"><output></output><select aria-label="Хурд"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select></footer></section>
+<h2>ХӨДӨЛГӨӨН</h2><div class="actions"></div>
+<small>«Бүгд» горимд нэг үйлдэлд таван дүр хэрхэн хариулахыг харьцуулна. Зай авах товчоор тоглуулж, түр зогсооно. ← → товчоор нэг кадраар шилжинэ. Нэг кадр нь 1/60 секунд. V5 сонгоход ижил хугацааны өмнөх хувилбар давхар харагдана. Нүүрийг тусад нь шалгахдаа «Нүүр» сонгоорой. Маск нь зургийн гадна хүрээг харуулна.</small></main>
+<script>
+const legacy=(()=>{BASELINE_CODE
+return {cues,modelArt,paintActor,acting,blendedPose,dinoPoses}})();
+STAGE_CODE
+const oldImgs={},oldFrom={};
+
+const $=s=>document.querySelector(s),stage=$('.stage'),slider=$('input[type=range]');
+const names={all:'Бүгд',tugo:'Tugo',nandia:'Nandia',azaa:'Azaa','professor-sendee':'Сэндээ багш',dino:'Dino'};
+const labels={idle:'Тайван',talking:'Асуулт тавих',focus:'Сонголт хийх',thinking:'Бодох',anticipation:'Бэлтгэх',happy:'Зөв хариулт',sad:'Буруу хариулт',celebration:'Хичээл дуусах'};
+const ids=Object.keys(modelArt),imgs={},from={};
+let key='all',action='idle',time=0,origin=0,prev=0,raf=0,ready=false,visible=true,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pose(id){return blendedPose(id,action,time,origin+time,from[id])}
+function options(){return {face:$('#face').checked,zoom:Number($('#zoom').value)*($('#face').checked?1.8:1),mask:$('#mask').checked}}
+for(const input of ['#zoom','#face','#mask'])$(input).onchange=layout;
+function previous(id){return legacy.blendedPose(id,action,time,origin+time,oldFrom[id])}
+function render(){
+ if(!ready)return;
+ for(const node of stage.querySelectorAll('canvas:not(.original canvas)')){
+ const id=node.dataset.id;paintActor(node.getContext('2d'),id,imgs[id],pose(id),$('#pivot').checked,false,options())
+ }
+ for(const node of stage.querySelectorAll('.legacy canvas')){
+ const id=node.dataset.id;legacy.paintActor(node.getContext('2d'),id,oldImgs[id],previous(id),false,false,options())
+ }
+ slider.value=time;$('output').value=(time/1000).toFixed(2)+' / '+(+slider.max/1000).toFixed(2)+' с';
+ $('#status').textContent=action!=='idle'&&time>=slider.max-350?'Тайван':labels[action];
+}
+function layout(){
+ stage.replaceChildren();stage.classList.toggle('all',key==='all');const pair=$('#source').checked||$('#compare').checked;stage.classList.toggle('pair',pair);
+ const shown=key==='all'?ids:[key];
+ for(const original of (pair?[false,true]:[false]))for(const id of shown){
+ const f=document.createElement('figure'),node=document.createElement('canvas'),caption=document.createElement('figcaption');
+ node.dataset.id=id;node.width=node.height=key==='all'?320:512;caption.textContent=names[id]+(original?($('#compare').checked?' · V5':' · Эх'):' · V6');
+ f.append(node,caption);stage.append(f);
+ if(original){f.className=$('#compare').checked?'original legacy':'original';if(ready)legacy.paintActor(node.getContext('2d'),id,oldImgs[id],null,false,true,options())}
+ if(matchMedia('(max-width:760px)').matches&&pair)f.style.order=shown.indexOf(id)*2+Number(original)
+ }
+ sync()
+}
+function tick(now){
+ time=Math.min(+slider.max,time+Math.min(75,Math.max(0,now-prev))*Number($('footer select').value));prev=now;
+ if(time>=+slider.max){if(action==='idle'){origin+=time;time=0;for(const id of ids)oldFrom[id]=from[id]=null}else{playing=false;sync();return}}
+ render();raf=requestAnimationFrame(tick)
+}
+function sync(){
+ slider.max=action==='idle'?25000:Math.max(...ids.map(id=>duration(id,action)))+350;
+ for(const b of document.querySelectorAll('[data-name]'))b.setAttribute('aria-pressed',String([key,action].includes(b.dataset.name)));
+ $('#play').textContent=playing?'Зогсоох':'Тоглуулах';render();cancelAnimationFrame(raf);
+ prev=performance.now();if(ready&&playing&&!document.hidden&&visible)raf=requestAnimationFrame(tick)
+}
+function trigger(act){
+ const lastV5=ids.map(previous);ids.forEach((id,i)=>oldFrom[id]=lastV5[i]);const captured=ids.map(pose);ids.forEach((id,i)=>from[id]=captured[i]);
+ origin+=time;time=0;action=act;playing=true;sync()
+}
+for(const [set,where] of [[names,'nav'],[labels,'.actions']])for(const [id,title] of Object.entries(set)){
+ const b=document.createElement('button');b.textContent=title;b.dataset.name=id;$(where).append(b);
+ b.onclick=()=>{if(set===names){key=id;layout()}else trigger(id)}
+}
+$('#theme').onclick=()=>$('#theme').textContent=stage.classList.toggle('light')?'Бараан дэвсгэр':'Цайвар дэвсгэр';
+for(const [a,b] of [['#source','#compare'],['#compare','#source']])$(a).onchange=()=>{if($(a).checked)$(b).checked=false;layout()};$('#pivot').onchange=render;
+$('#again').onclick=()=>{time=0;playing=true;sync()};
+$('#play').onclick=()=>{if(time>=+slider.max)time=0;playing=!playing;sync()};
+function seek(ms){playing=false;time=Math.min(+slider.max,Math.max(0,ms));sync()}
+slider.oninput=()=>seek(+slider.value);$('#prev').onclick=()=>seek(time-1000/60);$('#next').onclick=()=>seek(time+1000/60);
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,select'))return;
+ if(e.code==='Space'&&!e.target.matches('button')){e.preventDefault();$('#play').click()}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(time+(e.key==='ArrowLeft'?-1:1)*1000/60)}
+});
+document.addEventListener('visibilitychange',sync);new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(stage);
+matchMedia('(max-width:760px)').onchange=layout;
+Promise.all([...ids.map(id=>{const img=imgs[id]=new Image();img.src=modelArt[id].src;return img.decode()}),...ids.map(id=>{const img=oldImgs[id]=new Image();img.src=legacy.modelArt[id].src;return img.decode()}),...legacy.dinoPoses.map(x=>x.decode())]).then(()=>{ready=true;layout()}).catch(()=>$('#status').textContent='Зураг ачаалж чадсангүй');
+</script></html>
