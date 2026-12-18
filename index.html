@@ -2592,6 +2592,31 @@ body #syncinfo{bottom:auto;top:calc(8px + env(safe-area-inset-top));left:50%;tra
 }
 @media(max-width:379px){.bottomnav a span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.quiz-page .quiz-prompt{grid-template-columns:68px minmax(0,1fr)}}
 @media(max-height:720px){.quiz-page .quiz-prompt{margin:10px 0}.quiz-page .quiz-answer-list .opt{min-height:47px;margin-bottom:8px}}
+</style><style>.ownerToggle,.ownerBadge,.ownerRow button,.ownerRow select,.ownerRow input,.ownerPanel details button{font:inherit;font-size:13px;font-weight:750;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:7px 10px;min-width:0;max-width:100%}
+.ownerToggle,.ownerBadge{display:inline-flex;align-items:center;white-space:nowrap;transition:background .16s,color .16s;font-size:11px;letter-spacing:.15px;padding:6px 8px;color:var(--muted);flex:none}
+.ownerToggle[aria-pressed=true],.ownerBadge,.ownerRow button[aria-pressed=true]{color:var(--brandtext);border-color:#72c92f;background:color-mix(in srgb,#75da27 14%,var(--surface))}
+.ownerPanel,.ownerDebug{display:grid;gap:12px;min-width:0;text-align:left}
+.ownerPanel small,.ownerPanel p,.ownerDebug p{font-size:14px;line-height:1.5;color:var(--muted)}
+.ownerPanel summary,.ownerDebug summary{color:var(--brandtext);font-weight:800;cursor:pointer;font-size:14px}
+.ownerDebug{display:block;margin-bottom:12px;padding:10px;border:1px solid var(--line);border-radius:15px}
+.ownerDebug .ownerRow{margin:10px 0}
+.ownerRow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;min-width:0}
+.ownerRow select{flex:1 1 130px;width:130px}.ownerRow input{width:95px}
+.ownerRow button:disabled{opacity:.5}.myprofile .pidentity h2:has(.ownerBadge){flex-wrap:wrap}
+.topbar:has(.ownerToggle){gap:8px}
+@media(max-width:767px){.topbar:has(.ownerToggle) .pocketlogo{margin-right:0}.topbar>.ownerToggle{margin-right:auto;font-size:10px;padding:6px 4px}.topbar:has(.ownerToggle){flex-wrap:wrap;height:auto;row-gap:4px}.topbar:has(.ownerToggle) .statsbar{margin-left:auto}}
+.pidentity .ownerBadge{background:#edffe3;color:#336900}
+[data-theme=dark] .pidentity .ownerBadge{background:#203c32;color:#bcff90}
+button.ownerToggle[aria-pressed=false]{background:var(--surface);color:var(--muted);border-color:var(--line)}
+button.ownerToggle[aria-pressed=true]{background:color-mix(in srgb,#75da27 16%,var(--surface));color:var(--brandtext);border-color:#72c92f}
+@media(min-width:1280px){
+.frame:not(.collapsed) .topbar>.ownerToggle{position:fixed;z-index:7;left:195px;top:37px;font-size:9px;padding:6px 2px;letter-spacing:-.3px}
+}
+@media(max-width:767px){
+.topbar:has(.ownerToggle) .statsbar{gap:4px}
+.topbar:has(.ownerToggle) .statsbar button{gap:2px;padding-inline:1px;font-size:14px}
+.topbar:has(.ownerToggle) .stat-icon{width:20px;height:20px}
+}
 </style></head>
 <body><dialog id="installDino" aria-labelledby="installHeading">
 <button class="iconbtn ix" aria-label="Хаах">×</button>
@@ -2848,9 +2873,83 @@ const account = (() => {
     })().catch(e=>{setup=null;throw e});
     return setup;
   }
+  // The grant and preview never enter the persisted Zustand state.
+  let grant=null,trial=null,muting=false,leaseTimer,epoch=0,checking=false,committing=false;
+  const ownerOK=()=>!!grant&&same()&&!leaving&&grant.uid===user.uid&&grant.expires*1000>Date.now();
+  const testing=()=>ownerOK()&&!!trial;
+  const store=()=>__req('src/game').useGame;
+  function signal(){
+    if(!mounted)return;
+    muting=true;
+    try{store().setState({})}finally{muting=false}
+  }
+  function revoke(){
+    epoch++;clearTimeout(leaseTimer);trial=null;grant=null;signal();
+  }
+  async function founderRequest(body){
+    check();
+    const person=user, token=await person.getIdToken(),run=epoch;
+    check();
+    if(leaving||person!==user)throw Error();
+    const response=await fetch('/api/developer',{method:'POST',cache:'no-store',redirect:'error',
+      headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
+    if(run!==epoch||!same()||person!==user||leaving)throw Error();
+    if([401,403].includes(response.status))revoke();
+    if(!response.ok)throw Error();
+    const result=await response.json();
+    if(result.uid!==person.uid||run!==epoch||!same())throw Error();
+    return result;
+  }
+  function setMode(on,persist){
+    if(!ownerOK())return;
+    if(on===!!trial)return;
+    trial=on?{live:structuredClone(store().getState().live),locks:{},flags:{},base:rev}:null;
+    if(persist)put('dl-dev-mode',on?'1':'0');
+    signal();
+    if(!on)dispatchEvent(new CustomEvent('dl-section',{detail:read(section)||'s1'}));
+  }
+  async function authorize(){
+    if(!mounted||!globalThis.crypto?.subtle||!same()||checking||leaving||!user.emailVerified||!user.email)return;
+    // Only a request filter. Authorization comes from the signed-in server check.
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(user.email));
+    if(Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')!=='556313c10defc77c5998ff93258f083a79ffa97eda37199889b069ab43aa0675'||checking||!same()||leaving)return;
+    checking=true;
+    try{
+      const next=await founderRequest({action:'verify'});
+      if(!Number.isInteger(next.expires)||next.expires*1000<=Date.now())throw Error();
+      grant=next;
+      if(!trial&&read('dl-dev-mode')==='1')setMode(true,false);
+      signal();
+    }catch{revoke()}
+    finally{
+      checking=false;clearTimeout(leaseTimer);
+      if(same()&&!leaving)leaseTimer=setTimeout(authorize,grant?Math.max(5000,Math.min(300000,grant.expires*1000-Date.now()-30000)):60000);
+    }
+  }
+  const dev=Object.freeze({
+    get allowed(){return ownerOK()}, get on(){return testing()}, get mute(){return muting},
+    current(){return testing()?trial.live:null},
+    toggle(){if(ownerOK())setMode(!trial,true)},
+    locked(id){return testing()&&trial.locks[id]===true},
+    lock(list,value){if(!testing())return;for(const l of list)trial.locks[l.id]=value;this.update(p=>({...p}))},
+    flag(k){return testing()&&trial.flags[k]===true},
+    flip(k){if(!testing())return;trial.flags[k]=!trial.flags[k];this.update(p=>({...p}))},
+    update(fn){if(!testing())return;trial.live=fn(trial.live);signal()},
+    async save(patch){
+      if(!testing()||committing||running||pending||trial.base!==rev)throw Error();
+      const source=trial;committing=true;
+      try{
+        const result=await founderRequest({...patch,action:'save',rev});
+        if(trial===source)trial.base=result.rev;
+        if(result.rev>rev){incoming=result;receive()}
+      }finally{committing=false}
+    }
+  });
+  window.addEventListener('online',authorize);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&same())authorize()});
   function cloudPayload(raw, sec, nm) {
     const s = raw && JSON.parse(raw).state;
-    const o = {live:s?.devBackup || s?.live || null,settings:s?.settings || null,section:sec || 's1'};
+    const o = {live:s?.live || null,settings:s?.settings || null,section:sec || 's1'};
     if (nm) o.name = nm;
     return JSON.stringify(o);
   }
@@ -2875,11 +2974,7 @@ const account = (() => {
     applying = true;
     try {
       const store = __req('src/game').useGame;
-      if (store.getState().devBackup && state.live) {
-        store.setState({settings: state.settings || store.getState().settings, devBackup: state.live});
-      } else {
-        store.setState(state);
-      }
+      store.setState(state);
       if (p.section && read(section) !== p.section) {
         put(section,p.section);
         dispatchEvent(new CustomEvent('dl-section',{detail:p.section}));
@@ -2941,6 +3036,7 @@ const account = (() => {
   }
   function schedule() { clearTimeout(timer);timer=setTimeout(()=>flush().catch(()=>{}),450); }
   function change(name,value) {
+    if(muting||(testing()&&name===section&&!applying))return;
     if(user && (!same() || leaving))return;
     put(name,value);
     if(!user || applying) return;
@@ -3003,11 +3099,11 @@ const account = (() => {
     __req('src/main');mounted=true;
     $('login').hidden=true;
     if(mode==='google'){
-      listen();
+      listen();authorize();
       if(pending)schedule();
       watch=sdk.onAuthStateChanged(auth,()=>{
         if(!leaving&&!same()){
-          unsubscribe?.();clearTimeout(timer);
+          revoke();unsubscribe?.();clearTimeout(timer);
           location.reload();
         }
       });
@@ -3041,17 +3137,17 @@ const account = (() => {
       screen('recoverableError','Аккаунтыг нээж чадсангүй. Сүлжээгээ шалгаад дахин оролдоорой.');
     }finally{busy=false}
   }
-  return {read,change,get isGoogle(){return !!user;},
+  return Object.freeze({dev,read,change,get isGoogle(){return !!user;},
     get label(){return user ? (read('dl-name') || user.displayName || user.email || 'Хэрэглэгч') : 'GUEST';},
     rename(v){const n=String(v||'').trim().slice(0,20);if(!user || !n)return false;change('dl-name',n);dispatchEvent(new CustomEvent('dl-name'));return true;},
     async leave(){
       if(leaving)return;
-      leaving=true;
+      leaving=true;revoke();
       try{
         if(user){await flush();check();await sdk.signOut(auth);unsubscribe?.();watch?.()}
         localStorage.removeItem('dl-mode');sessionStorage.removeItem('dl-mode');
         sessionStorage.removeItem('dl-google-redirect');location.hash='#/';location.reload();
-      }catch{leaving=false;notice('Ахиц хадгалагдсаны дараа гарах боломжтой.',()=>account.leave())}
+      }catch{leaving=false;authorize();notice('Ахиц хадгалагдсаны дараа гарах боломжтой.',()=>account.leave())}
     },
     start(){
       try{initColors()}catch{loginTheme()}
@@ -3072,7 +3168,7 @@ const account = (() => {
       catch{screen('recoverableError','Хөтчийн хадгалах тохиргоог шалгаарай.');return}
       if(mode==='guest'&&!sessionStorage.getItem('dl-google-redirect'))enter('guest');
       else sign();
-    }};
+    }});
 })();
 </script>
 <div id="root"></div>
@@ -20373,7 +20469,13 @@ function persist(init, opts) {
     const s = init(set, get, api);
     try {
       const raw = account.read(opts.name);
-      if (raw) { const saved = JSON.parse(raw); if (saved && saved.state) Object.assign(s, saved.state); }
+      if (raw) { const saved = JSON.parse(raw); if(saved?.state){
+        const {live,sandbox,settings,demo,devBackup}=saved.state;
+        if(live)s.live=devBackup?.lessons instanceof Array?devBackup:live;
+        if(sandbox)s.sandbox=sandbox;
+        if(settings)s.settings=settings;
+        s.demo=demo===true&&!devBackup;
+      } }
     } catch (e) {}
     api.subscribe(() => {
       try { account.change(opts.name, JSON.stringify({ state: get(), version: opts.version })); } catch (e) {}
@@ -21075,7 +21177,7 @@ function stats(p) {
   while (streakDays.includes((0, fixtures_1.ago)(i++))) streak++;
   const monday = (0, fixtures_1.ago)((new Date().getDay() + 6) % 7);
   return {
-    total: Object.values(activity).reduce((a, b) => a + b, 0),
+    total: Object.values(activity).reduce((a, b) => a + b, 0) + (account.dev.allowed && Number.isSafeInteger(p.founderOffset)?p.founderOffset:0),
     today: activity[(0, fixtures_1.ago)(0)] || 0,
     weekly: days.filter((d) => d >= monday).reduce((v, d) => v + activity[d], 0),
     longest,
@@ -21127,12 +21229,12 @@ const useGame = (0, zustand_1.create)()((0, middleware_1.persist)((set, get) => 
   setPref: (k, v) => set((s) => ({ settings: { ...s.settings, [k]: v } })),
   toggle: () => set((s) => ({ demo: !s.demo })),
   setDemo: (v) => set({ demo: v }),
-  mutate: (fn) => set((s) => s.demo ? { sandbox: fn(s.sandbox) } : { live: fn(s.live) }),
+  mutate: (fn) => account.dev.on ? account.dev.update(fn) : set((s) => s.demo ? { sandbox: fn(s.sandbox) } : { live: fn(s.live) }),
   reset: () => get().mutate(() => (get().demo ? (0, fixtures_1.sample)() : (0, fixtures_1.fresh)())),
   tick: () => {
     const p = current(get());
     const n = Math.floor((Date.now() - p.heartTime) / rules.regenMs);
-    if (p.hearts < rules.maxHearts && n > 0) {
+    if (!account.dev.on && p.hearts < rules.maxHearts && n > 0) {
       get().mutate((prev) => ({
         ...prev,
         hearts: Math.min(rules.maxHearts, prev.hearts + n),
@@ -21142,10 +21244,10 @@ const useGame = (0, zustand_1.create)()((0, middleware_1.persist)((set, get) => 
   },
   spend: (id) => get().mutate((p) => {
     const price = rules.prices[id];
-    if (id !== 0 || price === undefined || p.gems < price || (id === 0 && p.hearts === rules.maxHearts)) return p;
+    if (id !== 0 || price === undefined || (!account.dev.flag("gems") && p.gems < price) || (id === 0 && p.hearts === rules.maxHearts)) return p;
     return {
       ...p,
-      gems: p.gems - price,
+      gems: account.dev.flag("gems")?p.gems:p.gems - price,
       hearts: id === 0 ? rules.maxHearts : p.hearts,
       inventory: { ...p.inventory, [id]: (p.inventory[id] || 0) + 1 },
     };
@@ -21190,7 +21292,7 @@ const useGame = (0, zustand_1.create)()((0, middleware_1.persist)((set, get) => 
     return {
       ...currentState,
       demo: false,
-      devBackup: persisted.devBackup || null,
+
       settings: {
         ...defaultSettings,
         ...(persisted.settings && typeof persisted.settings === "object" ? persisted.settings : {}),
@@ -21201,7 +21303,7 @@ const useGame = (0, zustand_1.create)()((0, middleware_1.persist)((set, get) => 
     };
   },
 }));
-const current = (s) => (s.demo ? s.sandbox : s.live);
+const current = (s) => account.dev.current() || (s.demo ? s.sandbox : s.live);
 const soundClips = {
   "correct": "./assets/5e5ec9a0bd07d26960a4.wav",
   "incorrect": "./assets/8bc4c4d9945a5fbb01fc.wav",
@@ -21337,6 +21439,7 @@ function getLessonAvailability(lesson, allLessons, allQuestions, progress, quest
   if (!hasAuthored && lesson.kind !== "chest") {
     return { lessonId: lesson.id, status: "unavailable", isContentReady: false, missingPrerequisites: [] };
   }
+  if(account.dev.on)return {lessonId:lesson.id,status:account.dev.locked(lesson.id)?"locked":isLessonCompleted(lesson,progress)?"completed":"available",isContentReady:true,missingPrerequisites:[]};
   if (isLessonCompleted(lesson, progress)) {
     return { lessonId: lesson.id, status: "completed", isContentReady: true, missingPrerequisites: [] };
   }
@@ -21969,7 +22072,7 @@ const navIcons = ["learn", "practice", "league", "quests", "shop", "profile", "s
 function StatsBar() {
   const p = (0, game_1.useGame)(game_1.current);
   const [detail, setDetail] = (0, react_1.useState)(-1);
-  const data = [(0, game_1.stats)(p).streak, p.gems, p.hearts];
+  const data = [(0, game_1.stats)(p).streak, account.dev.flag("gems")?"∞":p.gems, account.dev.flag("hearts")?"∞":p.hearts];
   const labels = [mn_1.t.streak, mn_1.t.gems, mn_1.t.hearts];
   return (0, jsx_runtime_1.jsxs)("div", {
     className: "statsbar",
@@ -21982,7 +22085,7 @@ function StatsBar() {
         title: labels[detail], onClose: () => setDetail(-1),
         children: [
           (0, jsx_runtime_1.jsxs)("p", { className: "bigstat", children: [data[detail], " ", detail === 0 ? mn_1.t.day : ""] }),
-          detail === 2 && (0, jsx_runtime_1.jsx)("p", { children: p.hearts === 5 ? mn_1.t.full : mn_1.t.regen + " · " + Math.max(1, Math.ceil((p.heartTime + 30 * 60000 - Date.now()) / 60000)) + " " + mn_1.t.minute }),
+          detail === 2 && (0, jsx_runtime_1.jsx)("p", { children: p.hearts >= 5 ? mn_1.t.full : mn_1.t.regen + " · " + Math.max(1, Math.ceil((p.heartTime + 30 * 60000 - Date.now()) / 60000)) + " " + mn_1.t.minute }),
         ],
       }),
     ],
@@ -22037,6 +22140,7 @@ function Frame() {
           (0, jsx_runtime_1.jsxs)("header", {
             className: "topbar",
             children: [(0,jsx_runtime_1.jsx)("img",{className:"pocketlogo",alt:"Dinolingo",src:"./assets/625e75feb2ead58de160.png"}),
+              (0,jsx_runtime_1.jsx)(require("src/real").Toggle,{}),
               (0, jsx_runtime_1.jsxs)("div", {
                 className: "crumb",
                 children: [
@@ -22287,11 +22391,11 @@ function Learn() {
   const H = react_1.createElement;
   const secStat = (x) => {
     const ls = lessons_1.lessons.filter((l) => l.section === x.id), done = ls.filter((l) => prog_1.isLessonCompleted(l, p)).length;
-    const lockedS = ls.length === 0 || ["locked", "unavailable"].includes(real(ls[0]));
-    return { done, total: ls.length, pct: ls.length ? Math.round(done / ls.length * 100) : 0, state: done === ls.length && ls.length ? "completed" : lockedS && !done ? "locked" : done > 0 ? "progress" : "available" };
+    const lockedS = account.dev.on?ls.every(l=>real(l)==="locked"):ls.length === 0 || ["locked", "unavailable"].includes(real(ls[0]));
+    return { done, total: ls.length, pct: ls.length ? Math.round(done / ls.length * 100) : 0, state: account.dev.on&&lockedS?"locked":done === ls.length && ls.length ? "completed" : lockedS && !done ? "locked" : done > 0 ? "progress" : "available" };
   };
   const chosen = sec_1.sections.find((x) => x.id === secId) || sec_1.sections[0];
-  const sec = secStat(chosen).state === "locked" ? sec_1.sections[0] : chosen;
+  const sec = !account.dev.on&&secStat(chosen).state === "locked" ? sec_1.sections[0] : chosen;
   const unitCharacters = sec.chars, unitName = sec.units.map((x) => x.title);
   const biome = mapBiomeFor(sec.number);
   const lessonAt = (u, i) => lessons_1.lessons.find((l) => l.id === sec.units[u].lessonIds[slot[i]]);
@@ -22339,14 +22443,14 @@ function Learn() {
       H("p", { className: "chapter-overall" }, "Нийт ахиц: " + allDone + "/" + lessons_1.lessons.length + " хичээл")));
   const next = lessons_1.lessons.find((l) => real(l) === "available");
   const state = (u, i) => {
-    if (demo) return !u && i < 2 ? ["completed", "current"][i] : "locked";
+    if (demo&&!account.dev.on) return !u && i < 2 ? ["completed", "current"][i] : "locked";
     if (slot[i] === null) return real(lessonAt(u, 1)) === "completed" ? "available" : "locked";
     const l = lessonAt(u, i), st = real(l);
     return st === "completed" ? st : st === "available" ? (l === next ? "current" : st) : "locked";
   };
   const label = (u, i) => slot[i] === null ? mn_1.t.chest : lessonAt(u, i).title;
   const key = node ? ck(node.u, node.i) : "";
-  const goLesson=l=>navigate(demo?"/studio":"/lesson/"+l.id);
+  const goLesson=l=>navigate(demo&&!account.dev.on?"/studio":"/lesson/"+l.id);
   const listFor=u=>sec.units[u].lessonIds.map(id=>lessons_1.lessons.find(l=>l.id===id)).filter(Boolean);
   const reduced=()=>document.documentElement.dataset.motion==="off"||matchMedia("(prefers-reduced-motion: reduce)").matches;
   function mapJump(u,selector){
@@ -22649,11 +22753,11 @@ function Quests() {
 }
 function Shop(){
  const h=react_1.createElement,G=game_1,p=G.useGame(G.current),spend=G.useGame(s=>s.spend),[bought,setBought]=react_1.useState(false);
- const max=G.rules.maxHearts,price=G.rules.prices[0],full=p.hearts>=max,short=price-p.gems;
+ const max=G.rules.maxHearts,price=G.rules.prices[0],full=p.hearts>=max,short=account.dev.flag("gems")?0:price-p.gems;
  const art=(name,size)=>h(Art_1.Art,{name,size});
  function buy(){
  const before=G.current(G.useGame.getState());
- if(before.gems<price||before.hearts>=max)return;
+ if((!account.dev.flag("gems")&&before.gems<price)||before.hearts>=max)return;
  spend(0);
  setBought(G.current(G.useGame.getState()).hearts===max);
  }
@@ -22698,7 +22802,7 @@ function NameEditor() {
     });
   }
   return jxs("div", { children: [
-    jxs("h2", { style: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }, children: [account.label, jx("button", { type: "button", className: "secondary", "aria-label": "Нэр солих", title: "Нэр солих", onClick: () => { setVal(account.label); setEditing(true); }, style: { fontSize: 14, minHeight: 36, padding: "6px 12px", cursor: "pointer" }, children: "Нэр солих" })] }),
+    jxs("h2", { style: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }, children: [account.label, jx(require("src/real").Badge,{}), jx("button", { type: "button", className: "secondary", "aria-label": "Нэр солих", title: "Нэр солих", onClick: () => { setVal(account.label); setEditing(true); }, style: { fontSize: 14, minHeight: 36, padding: "6px 12px", cursor: "pointer" }, children: "Нэр солих" })] }),
   ] });
 }
 function Profile(){
@@ -22719,6 +22823,7 @@ function Profile(){
  h("header",null,h("div",{className:"pface"},h(char_1.Character,{id:"dino",context:"achievements",size:"var(--pf)",animation:"greeting",interactive:true})),
  h("div",{className:"pidentity"},h("h1",null,"МИНИЙ ПРОФАЙЛ"),h(NameEditor),h("div",{className:"ppurse"},art("gem",21),p.gems,art("heart",22),p.hearts+" / "+G.rules.maxHearts)),
  h(router_1.Link,{to:"/settings",className:"pgear","aria-label":"Тохиргоо"},art("settings",29))),
+ h(require("src/real").Panel),
  h("div",{className:"pmetrics"},metrics.map(([icon,n,label])=>h("div",{key:icon},art(icon,36),h("div",null,h("strong",null,n),h("small",null,label))))),
  h("section",{className:"pbox"},h("div",{className:"phead"},h("h2",null,"Сүүлийн 7 хоног"),h("b",null,sum+" XP")),
  h("div",{className:"pweek"},week.map((d,i)=>h("div",{key:d,title:short(d)+" · "+xp(d)+" XP"},h("strong",null,xp(d)),h("i",null,h("span",{style:{height:xp(d)/peak*100+"%"}})),h("small",null,i===6?"Өнөөдөр":mn_1.t.week[(new Date(d+"T12:00").getDay()+6)%7])))),
@@ -23552,8 +23657,8 @@ function heartPracticeQueue(progress) {
 }
 function Session({id}){
 const actorMemory=R.useRef(null);
-const go=Rt.useNavigate(),refill=id==="heart-practice",practice=id==="practice"||refill,lesson=Ls.find(l=>l.id===id),demo=G.useGame(s=>s.demo),p=G.useGame(G.current),mutate=G.useGame(s=>s.mutate),dev=G.useGame(s=>!!s.devBackup),[peek,setPeek]=R.useState(false);
-const[init]=R.useState(()=>{const live=G.useGame.getState().live;const open=lesson&&["available","completed"].includes(P.getLessonAvailability(lesson,Ls,Qs,live).status);
+const go=Rt.useNavigate(),refill=id==="heart-practice",practice=id==="practice"||refill,lesson=Ls.find(l=>l.id===id),demo=G.useGame(s=>s.demo),p=G.useGame(G.current),mutate=G.useGame(s=>s.mutate),dev=useDev()===2,[peek,setPeek]=R.useState(false);
+const[init]=R.useState(()=>{const live=G.current(G.useGame.getState());const open=lesson&&["available","completed"].includes(P.getLessonAvailability(lesson,Ls,Qs,live).status);
 return{open:practice||open,s:(!practice&&live.sessions?.[id])||{queue:refill?heartPracticeQueue(live):practice?(live.mistakes||[]).filter(qid=>Q[qid]).slice(0,10):lesson?[...lesson.questionIds]:[],first:{},elapsed:0}}});
 const[s,setS]=R.useState(init.s),[turn,setTurn]=R.useState(0),q=Q[s.queue[0]];
 const[shown,setShown]=R.useState(q),[a,setA]=R.useState(q?empty(q):[]),[fb,setFb]=R.useState(null),[end,setEnd]=R.useState(null),[pop,setPop]=R.useState(null);
@@ -23574,7 +23679,7 @@ R.useEffect(()=>{
  return ()=>window.removeEventListener("keydown",shortcut)
 },[]);
 const[intro,setIntro]=R.useState(()=>!!lesson?.intro&&!practice&&init.open&&!Object.keys(init.s.first||{}).length&&init.s.queue.length===lesson.questionIds.length);
-if(demo)return h(Note,{text:"Урьдчилсан горим асаалттай байна. Жинхэнэ хичээл үзэхийн тулд унтраана уу.",go},h("button",{type:"button",className:"primary",onClick:()=>G.useGame.getState().setDemo(false)},"Унтраах"));
+if(demo&&!dev)return h(Note,{text:"Урьдчилсан горим асаалттай байна. Жинхэнэ хичээл үзэхийн тулд унтраана уу.",go},h("button",{type:"button",className:"primary",onClick:()=>G.useGame.getState().setDemo(false)},"Унтраах"));
 if(!init.open)return h(Note,{text:mn.t.locked,go});
 if(end&&!fb){
 const time=Math.floor(end.seconds/60)+":"+String(end.seconds%60).padStart(2,"0");
@@ -23600,12 +23705,12 @@ return h("main",{className:"completion victory"},
  h("div",{className:"recap"},h("span",null,"Эхний оролдлого ",h("b",null,end.correct+"/"+end.total)),h("span",null,"Давтсан алдаа ",h("b",null,end.reviewed))),
  h("button",{type:"button",autoFocus:true,className:"primary",onClick:()=>{const to=practice?"/practice":"/";try{go(to)}catch(e){}setTimeout(()=>{if(document.querySelector(".completion")){location.hash=to;location.reload()}},400)}},mn.t.next));}
 if(!shown)return h(Note,{text:refill?"Зүрх нөхөхөд ашиглах нээлттэй хичээл алга байна.":"Давтах алдаа алга байна.",go});
-if(!dev&&!practice&&p.hearts<=0&&!fb)return h(OutOfHearts,{go});
-function check(skip){if(lock.current||(refill&&skip)||(!skip&&!ready(shown,a)))return;lock.current=true;
+if(!Owner.flag("hearts")&&!practice&&p.hearts<=0&&!fb)return h(OutOfHearts,{go});
+function check(skip){if(skip||dev!==Owner.on||lock.current||(refill&&skip)||(!skip&&!ready(shown,a)))return;lock.current=true;
 const ok=skip||valid(shown,a),i=shown.id,first=i in s.first?s.first:{...s.first,[i]:ok},queue=s.queue.slice(1);if(!ok)queue.push(i);
 const n={queue,first,elapsed:s.elapsed+Math.min(Date.now()-at.current,300000)};setS(n);if(!skip){setFb({ok});G.play(ok?"correct":"incorrect")}
 if(!refill)mutate(v=>{const m=new Set(v.mistakes||[]);if(!ok)m.add(i);else if(practice)m.delete(i);const ses={...v.sessions};if(!practice)ses[id]=n;const o=v.attempts?.[i]||{n:0,wrong:0};
-const lose=!ok&&!practice&&!dev;return{...v,mistakes:[...m],sessions:ses,attempts:{...v.attempts,[i]:{n:o.n+1,wrong:o.wrong+(ok?0:1)}},hearts:lose?Math.max(0,v.hearts-G.rules.heartLoss):v.hearts,heartTime:lose&&v.hearts===G.rules.maxHearts?Date.now():v.heartTime}});
+const lose=!ok&&!practice&&!Owner.flag("hearts")&&!Owner.flag("safe");return{...v,mistakes:[...m],sessions:ses,attempts:{...v.attempts,[i]:{n:o.n+1,wrong:o.wrong+(ok?0:1)}},hearts:lose?Math.max(0,v.hearts-G.rules.heartLoss):v.hearts,heartTime:lose&&v.hearts===G.rules.maxHearts?Date.now():v.heartTime}});
 if(!queue.length){const all=Object.values(first),correct=all.filter(Boolean).length,r={lessonId:id,finishedAt:new Date().toISOString(),total:all.length,correct,reviewed:all.length-correct,accuracy:Math.round(correct/all.length*100),seconds:Math.round(n.elapsed/1000)};
 const before=G.stats(G.current(G.useGame.getState())).total;
 if(!practice&&lesson.questionIds.every(x=>x in first)){G.useGame.getState().finish(lesson,r);mutate(v=>{const ses={...v.sessions};delete ses[id];return{...v,sessions:ses}})}
@@ -23616,54 +23721,99 @@ if(refill)mutate(v=>{
 });
 setEnd({...r,heartAward,xp:G.stats(G.current(G.useGame.getState())).total-before});
 if(skip)G.play("complete")}else if(skip)next(queue)}
-function next(list){if(end&&lock.current)G.play("complete");lock.current=false;setFb(null);setPop(null);setPeek(false);const nq=Q[(Array.isArray(list)?list:s.queue)[0]];if(nq){setShown(nq);setA(empty(nq));setTurn(turn+1);at.current=Date.now();scrollTo(0,0)}}
+function debugControls(){
+ const ids=lesson?.questionIds||[...new Set(init.s.queue)],index=ids.indexOf(shown.id);
+ const [answer,explain]=[peek===1,peek===2];
+ function jump(i){
+  if(!Owner.on||!Q[ids[i]])return;
+  const target=Q[ids[i]];
+  lock.current=false;setPop(null);setEnd(null);setFb(null);setPeek(false);
+  setS({queue:ids.slice(i),elapsed:0,first:{}});setShown(target);setA(empty(target));setTurn(n=>n+1);at.current=Date.now();
+ }
+ function finish(){
+  if(!Owner.on)return;
+  if(lesson)Owner.update(x=>markTrialLesson(x,lesson,'done'));
+  setFb(null);setEnd({correct:ids.length,total:ids.length,reviewed:0,accuracy:100,xp:0,heartAward:0,seconds:0})
+ }
+ return h('details',{className:'ownerDebug'},
+  h('summary',null,'</> DEV · '+(index+1)+' / '+ids.length),
+  h('div',{className:'ownerRow'},
+   B('Хариу',()=>Owner.on&&setPeek(answer?false:1)),B('Тайлбар',()=>Owner.on&&setPeek(explain?false:2)),
+   B('Өмнөх',()=>jump(index-1),{disabled:index<=0}),
+   h('select',{'aria-label':'Асуулт',value:index,onChange:e=>jump(+e.target.value)},ids.map((qid,i)=>h('option',{key:qid,value:i},(i+1)+' · '+qid))),
+   B('Алгасах',()=>index+1<ids.length?jump(index+1):finish()),
+   B('Эхнээс',()=>jump(0)),B('Дуусгах',finish),
+   ...[true,false].map(ok=>B(ok?'✓ Зөв':'× Буруу',()=>{if(Owner.on)setFb({ok,test:true})},{disabled:!!fb&&!fb.test}))),
+  peek&&h('p',null,answer?String(key(shown)):shown.explanation||key(shown)))
+}
+function next(list){if(fb?.test){setFb(null);return}if(end&&lock.current)G.play("complete");lock.current=false;setFb(null);setPop(null);setPeek(false);const nq=Q[(Array.isArray(list)?list:s.queue)[0]];if(nq){setShown(nq);setA(empty(nq));setTurn(turn+1);at.current=Date.now();scrollTo(0,0)}}
 const total=Object.keys(s.first).length+s.queue.filter(x=>!(x in s.first)).length,left=s.queue.length;
 const ch=require("src/sections").characterFor(id);
-if(intro&&lesson?.intro&&!fb)return h("div",{className:"lessonpage real quiz-page lesson-intro"},h("div",{className:"lessontop"},h("button",{type:"button",className:"iconbtn","aria-label":mn.t.close,onClick:()=>go("/")},"✕"),h(UI.Meter,{value:total-left,max:total,label:mn.t.progress}),h("b",{className:"count",title:"Зөв хариулсан асуулт"},total-left,"/",total),h(UI.LessonBalances,{hearts:dev?"∞":p.hearts,gems:p.gems})),h("main",{className:"lessonmain"},h("p",{className:"quiz-topic"},lesson.title),h(LessonGuide,{characterId:ch,message:lesson.intro})),h("footer",{className:"lessonfoot"},h("div",{className:"footinner"},h("span"),h("button",{type:"button",className:"primary",autoFocus:true,onClick:()=>{setIntro(false);scrollTo(0,0)}},"Үргэлжлүүлэх"))));
-return h("div",{className:"lessonpage real quiz-page"+(fb?(fb.ok?" quiz-correct":" quiz-incorrect"):"")},h("div",{className:"lessontop"},h("button",{type:"button",className:"iconbtn","aria-label":mn.t.close,onClick:()=>go(practice?"/practice":"/")},"✕"),h(UI.Meter,{value:total-left,max:total,label:mn.t.progress}),h("b",{className:"count",title:"Зөв хариулсан асуулт"},total-left,"/",total),h(UI.LessonBalances,{hearts:dev?"∞":p.hearts,gems:p.gems})),
-h("main",{className:"lessonmain"},h("p",{className:"quiz-topic"},(refill?"Зүрх нөхөх":practice?"Алдаагаа давтах":lesson.title)+(shown.id in s.first&&!fb?" · Давталт":"")),lesson?.intro&&!practice&&!fb&&h("button",{type:"button",className:"secondary introbtn",onClick:()=>{setIntro(true);scrollTo(0,0)}},"Танилцуулга"),dev&&h("div",{className:"devtools"},h("button",{type:"button",className:"dev-peek",onClick:()=>setPeek(!peek)},peek?"Хариу нуух":"Хариу харах"),!refill&&!fb&&h("button",{type:"button",className:"dev-skip",onClick:()=>check(true)},"Алгасах"),peek&&h("p",null,"Зөв хариулт: "+key(shown))),h(Ex,{key:turn,memory:actorMemory,q:shown,a,set:setA,done:!!fb,open:setPop,characterId:ch,reaction:fb?(fb.ok?(left===0?"celebration":"correct"):"incorrect"):null})),
+if(intro&&lesson?.intro&&!fb)return h("div",{className:"lessonpage real quiz-page lesson-intro"},h("div",{className:"lessontop"},h("button",{type:"button",className:"iconbtn","aria-label":mn.t.close,onClick:()=>go("/")},"✕"),h(UI.Meter,{value:total-left,max:total,label:mn.t.progress}),h("b",{className:"count",title:"Зөв хариулсан асуулт"},total-left,"/",total),h(UI.LessonBalances,{hearts:Owner.flag("hearts")?"∞":p.hearts,gems:Owner.flag("gems")?"∞":p.gems})),h("main",{className:"lessonmain"},h("p",{className:"quiz-topic"},lesson.title),h(LessonGuide,{characterId:ch,message:lesson.intro})),h("footer",{className:"lessonfoot"},h("div",{className:"footinner"},h("span"),h("button",{type:"button",className:"primary",autoFocus:true,onClick:()=>{setIntro(false);scrollTo(0,0)}},"Үргэлжлүүлэх"))));
+return h("div",{className:"lessonpage real quiz-page"+(fb?(fb.ok?" quiz-correct":" quiz-incorrect"):"")},h("div",{className:"lessontop"},h("button",{type:"button",className:"iconbtn","aria-label":mn.t.close,onClick:()=>go(practice?"/practice":"/")},"✕"),h(UI.Meter,{value:total-left,max:total,label:mn.t.progress}),h("b",{className:"count",title:"Зөв хариулсан асуулт"},total-left,"/",total),h(UI.LessonBalances,{hearts:Owner.flag("hearts")?"∞":p.hearts,gems:Owner.flag("gems")?"∞":p.gems})),
+h("main",{className:"lessonmain"},h("p",{className:"quiz-topic"},(refill?"Зүрх нөхөх":practice?"Алдаагаа давтах":lesson.title)+(shown.id in s.first&&!fb?" · Давталт":"")),lesson?.intro&&!practice&&!fb&&h("button",{type:"button",className:"secondary introbtn",onClick:()=>{setIntro(true);scrollTo(0,0)}},"Танилцуулга"),dev&&debugControls(),h(Ex,{key:turn,memory:actorMemory,q:shown,a,set:setA,done:!!fb,open:setPop,characterId:ch,reaction:fb?(fb.ok?(left===0?"celebration":"correct"):"incorrect"):null})),
 h("footer",{className:"lessonfoot"},fb?h(FB,{tone:fb.ok?"positive":"negative",characterId:ch,showCharacter:false,title:fb.ok?"Зөв байна!":"Дахиад суралцацгаая!",explanation:fbBody(shown,fb,setPop),onNext:next}):h("div",{className:"footinner"},h("span",{className:"keys"},shown.options?.length?"1–"+shown.options.length+" · Сонгох    ↵ Шалгах":"↵ Шалгах"),h("button",{type:"button",className:"primary",disabled:!ready(shown,a),onClick:()=>check()},mn.t.check))),
 pop&&h(Pop,{id:pop,close:()=>setPop(null)}))}
-exports.Page=function(){const{id}=Rt.useParams(),loc=Rt.useLocation();return h(Session,{key:id+loc.key,id})};
+exports.Page=function(){const{id}=Rt.useParams(),loc=Rt.useLocation();return h(Session,{key:id+loc.key+(useDev()===2?"-trial":""),id})};
 exports.title=title;
-function toggleDev(){const s=G.useGame.getState();if(s.devBackup){G.useGame.setState({live:s.devBackup,devBackup:null});location.hash="#/"}else G.useGame.setState({devBackup:JSON.parse(JSON.stringify(s.live)),demo:false,live:{...s.live,hearts:G.rules.maxHearts,sessions:{},lessons:[...s.live.lessons,...Ls.filter(l=>!s.live.lessons.some(r=>r.lessonId===l.id)).map(l=>({lessonId:l.id,finishedAt:"2000-01-01T00:00:00.000Z",accuracy:100,seconds:0,total:l.questionIds.length,correct:l.questionIds.length,reviewed:0}))]}})}
-const developerSequence = "956956162006TUGO";
-let developerPrefix = "";
-function resetDeveloperSequence() { developerPrefix = ""; }
-addEventListener("keydown", event => {
-  if (!event.ctrlKey || !event.altKey || event.metaKey) {
-    resetDeveloperSequence();
-    return;
-  }
-  if (event.code === "Space") {
-    resetDeveloperSequence();
-    if (!event.repeat && G.useGame.getState().devBackup) {
-      event.preventDefault();
-      toggleDev();
-    }
-    return;
-  }
-  if (["Control", "Alt", "Shift"].includes(event.key)) return;
-  const match = /^(?:Digit([0-9])|Numpad([0-9])|Key([A-Z]))$/.exec(event.code);
-  if (!match) { resetDeveloperSequence(); return; }
-  const character = match[1] || match[2] || match[3];
-  if (developerPrefix || character === developerSequence[0]) event.preventDefault();
-  if (event.repeat) return;
-  developerPrefix += character;
-  while (developerPrefix && !developerSequence.startsWith(developerPrefix)) {
-    developerPrefix = developerPrefix.slice(1);
-  }
-  if (developerPrefix === developerSequence) {
-    resetDeveloperSequence();
-    toggleDev();
-  }
-});
-addEventListener("keyup", event => {
-  if (!event.ctrlKey || !event.altKey) resetDeveloperSequence();
-});
-addEventListener("blur", resetDeveloperSequence);
-exports.DevBar=function(){const on=G.useGame(s=>!!s.devBackup);if(!on)return null;
-return h("div",{className:"devbar",role:"region","aria-label":"Хөгжүүлэгчийн горим"},h("b",null,"🛠 Хөгжүүлэгч"),h("div",{className:"devsecs"},require("src/sections").sections.map(x=>h("button",{type:"button",key:x.id,className:"dev-sec"+x.number,onClick:()=>{try{account.change("dinolingo-section",x.id)}catch(e){}location.hash="#/";dispatchEvent(new CustomEvent("dl-section",{detail:x.id}))}},"Х"+x.number))),h("button",{type:"button",className:"dev-gems",onClick:()=>G.useGame.setState(s=>({live:{...s.live,gems:s.live.gems+1000}}))},"+1000 ", h(require("src/Art").Art,{name:"gem",size:18})),h("button",{type:"button",className:"dev-exit",onClick:toggleDev},"Гарах"))};
+const Owner=account.dev;
+function useDev(){return G.useGame(()=>Owner.allowed?(Owner.on?2:1):0)}
+const B=(label,click,props={})=>h('button',{type:'button',onClick:click,...props},label);
+function Toggle(){
+ const mode=useDev();
+ if(!mode)return null;
+ return B('</> DEV '+(mode===2?'ON':'OFF'),()=>Owner.toggle(),{className:'ownerToggle','aria-pressed':mode===2,title:'Хөгжүүлэгчийн горим'});
+}
+exports.Toggle=Toggle;
+exports.Badge=function(){return useDev()?h('small',{className:'ownerBadge'},'Developer'):null};
+function markTrialLesson(p,l,action){
+ const id=l.id,total=l.questionIds.length,sessions={...p.sessions},attempts={...p.attempts};
+ delete sessions[id];
+ const lessons=p.lessons.filter(x=>x.lessonId!==id);
+ if(action==='done')lessons.push({lessonId:id,accuracy:100,correct:total,total,reviewed:0,seconds:0,finishedAt:new Date().toISOString()});
+ if(action==='reset')for(const q of l.questionIds)delete attempts[q];
+ return {...p,lessons,sessions,attempts,mistakes:action==='reset'?(p.mistakes||[]).filter(q=>!l.questionIds.includes(q)):p.mistakes};
+}
+exports.Panel=function(){
+ const mode=useDev(),p=G.useGame(G.current),go=Rt.useNavigate();
+ const [sid,S]=R.useState('s1'),[unit,U]=R.useState(''),[id,L]=R.useState(''),[field,F]=R.useState('hearts'),[n,N]=R.useState('10'),[msg,M]=R.useState(''),[save,A]=R.useState(null);
+ R.useEffect(()=>{A(null);M('')},[mode]);
+ if(!mode)return null;
+ const sections=require('src/sections').sections,sec=sections.find(x=>x.id===sid),u=sec.units.find(x=>x.id===unit)||sec.units[0];
+ const list=Ls.filter(l=>l.unitId===u.id),l=list.find(x=>x.id===id)||list[0];
+ const row=(...nodes)=>h('div',{className:'ownerRow'},...nodes);
+ const select=(label,value,set,items)=>h('select',{'aria-label':label,value,onChange:e=>set(e.target.value)},items.map(([v,t])=>h('option',{key:v,value:v},t)));
+ function locks(items){return [B('Нээх',()=>Owner.lock(items,false)),B('Түгжих',()=>Owner.lock(items,true))]}
+ function stage(patch,label){M('');A({patch,label})}
+ function status(value,label){
+   Owner.update(x=>markTrialLesson(x,l,value));stage({field:'lesson',id:l.id,value},l.title+' · '+label)
+ }
+ const values={hearts:p.hearts,gems:p.gems,xp:G.stats(p).total};
+ const names={hearts:'Зүрх',gems:'Алмааз',xp:'XP'};
+ function amount(sign){
+   const value=sign?values[field]+sign*Number(n):Number(n);
+   if(!/^\d+$/.test(n)||!Number.isSafeInteger(value)||value<0||value>9999999){M('0–9 999 999 хооронд бүхэл тоо оруулна уу.');return}
+   Owner.update(x=>field==='xp'?{...x,founderOffset:value-Object.values(x.activity||{}).reduce((a,b)=>a+b,0)}:{...x,[field]:value,...(field==='hearts'?{heartTime:Date.now()}:{})});
+   stage({field,value},names[field]+' → '+value)
+ }
+ return h('section',{className:'pbox ownerPanel'},
+  row(h('strong',null,'Хөгжүүлэгч'),h(Toggle)),
+  mode===2&&h(R.Fragment,null,
+   h('small',null,'Туршилтын хуулбар · Унтраахад түр өөрчлөлтүүд арилна.'),
+   row('Бүх хичээл',...locks(Ls)),
+   row(select('Бүлэг',sid,v=>{S(v);U('');L('')},sections.map(x=>[x.id,x.number+'. '+x.title])),...locks(Ls.filter(x=>x.section===sid))),
+   row(select('Хэсэг',u.id,v=>{U(v);L('')},sec.units.map(x=>[x.id,x.unit+'. '+x.title])),...locks(list)),
+   row(select('Хичээл',l.id,L,list.map(x=>[x.id,(Owner.locked(x.id)?'🔒 ':P.isLessonCompleted(x,p)?'✓ ':'')+x.title])),...locks([l])),
+   row(B('Тоглуулах',()=>{if(!Owner.on)return;Owner.update(x=>{const sessions={...x.sessions};delete sessions[l.id];return {...x,sessions}});go('/lesson/'+l.id)},{disabled:Owner.locked(l.id)}),
+    ...[['done','Дууссан'],['undo','Дуусаагүй'],['reset','Ахиц цэвэрлэх']].map(([v,t])=>B(t,()=>status(v,t)))),
+   h('strong',null,'Нөөц'),
+   row(select('Нөөц',field,F,Object.entries(names).map(([v,t])=>[v,t+' · '+values[v]])),h('input',{type:'number',min:0,max:9999999,value:n,'aria-label':'Тоо',onChange:e=>N(e.target.value)}),B('Тохируулах',()=>amount(0)),B('+',()=>amount(1)),B('−',()=>amount(-1))),
+   row(...[['hearts','∞ Зүрх'],['gems','∞ Алмааз'],['safe','Алдахад зүрх хасахгүй']].map(([k,t])=>B(t,()=>Owner.flip(k),{'aria-pressed':Owner.flag(k)}))),
+   save&&h('details', {key:save.label},h('summary',null,'Үндсэн аккаунт · '+save.label),
+    h('p',null,'Зөвхөн дээрх нэг өөрчлөлтийг өөрийн үндсэн ахицад хадгална.'),
+    B('Бүрмөсөн хадгалах',async()=>{try{await Owner.save(save.patch);A(null);M('Хадгаллаа.')}catch{M('Хадгалсангүй. Холболт, эрх болон ахицаа шалгаад DEV горимыг дахин нээнэ үү.')}})),
+   msg&&h('small',{role:'status'},msg)))
+};
 },
 
 "src/main":function(module,exports,require){
@@ -23731,7 +23881,7 @@ function App() {
 (0, client_1.createRoot)(document.getElementById("root")).render(
   (0, jsx_runtime_1.jsx)(react_1.StrictMode, {
     children: (0, jsx_runtime_1.jsx)(router_1.HashRouter, {
-      children: (0, react_1.createElement)(react_1.Fragment, null, (0, jsx_runtime_1.jsx)(App, {}), (0, react_1.createElement)(require("src/real").DevBar)),
+      children: (0, react_1.createElement)(react_1.Fragment, null, (0, jsx_runtime_1.jsx)(App, {})),
     }),
   })
 );
