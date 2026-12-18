@@ -2632,7 +2632,52 @@ button.ownerToggle[aria-pressed=true]{background:color-mix(in srgb,#75da27 16%,v
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
-</head>
+<style>
+.victory .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.quiz-page .feedback-copy h3,.result-line{overflow-wrap:anywhere;line-height:1.22;position:relative}
+.combo-tag,.best-run{display:inline-block;border:1px solid currentColor;padding:3px 9px;border-radius:16px;font-size:14px;font-weight:800}
+.combo-tag{margin:2px 6px}
+.result-line,.best-run{margin-top:8px;font-weight:800}
+.flawless .party:before{background:#ffc92830;box-shadow:0 0 0 10px #ffc92819,0 0 32px #ffbd2460}
+.flawless .award.target{--tone:#ffca27}
+.flawless h1{text-decoration:underline;text-decoration-color:#ffbf24;text-underline-offset:4px}
+.quiz-page .meter i{position:relative;overflow:hidden}
+.quiz-correct .opt.on{outline:2px solid var(--green);outline-offset:1px}
+@media(max-width:768px){.quiz-page .feedback .primary{position:sticky;bottom:4px;z-index:2}}
+.sparks{position:absolute;top:50%;left:45%;pointer-events:none}
+@media(max-width:480px){
+.quiz-page .feedback-copy h3{font-size:17px}
+.combo-tag{margin-left:0;font-size:13px}
+.victory .party{max-width:100%}
+.victory{overflow-x:clip}
+}
+@media(prefers-reduced-motion:no-preference){
+:root:not([data-motion=off]) .quiz-page :is(button,.opt),:root:not([data-motion=off]) .victory button{transition:scale .16s cubic-bezier(.2,.9,.4,1.45),background-color .1s,border-color .1s,transform .14s}
+:root:not([data-motion=off]) .quiz-page :is(button:enabled,.opt):active,:root:not([data-motion=off]) .victory button:active{scale:.975;transition-duration:75ms}
+:root:not([data-motion=off]) .quiz-page:not(.quiz-correct,.quiz-incorrect) .opt.on{animation:answerIn .21s ease-out}
+:root:not([data-motion=off]) .quiz-incorrect :is(.opt.on,.short){animation:softMiss .24s}
+:root:not([data-motion=off]) .quiz-page[data-loss] .lesson-hearts{animation:answerIn .35s}
+:root:not([data-motion=off]) .quiz-page .feedback{animation:replyIn .18s ease-out}
+:root:not([data-motion=off]) .quiz-page .feedback>svg,:root:not([data-motion=off]) .combo-tag{animation:answerIn .27s}
+:root:not([data-motion=off]) .quiz-correct .meter{animation:meterTick .3s}
+:root:not([data-motion=off]) .quiz-correct[data-level] .meter i:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#ffffffa6,transparent 70%);animation:sweepQuiz .55s both}
+:root:not([data-motion=off]) .quiz-correct:is([data-level="8"],[data-level="10"]) .meter i{animation:goldQuiz .95s}
+:root:not([data-motion=off]) .sparks i{position:absolute;width:9px;height:9px;background:#ffba14;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);animation:tinyStar .52s both}
+:root:not([data-motion=off]) [data-level="10"] .sparks i{clip-path:none;width:5px;border-radius:2px}
+:root:not([data-motion=off]) .sparks i:nth-child(even){background:#27bcf5}
+:root:not([data-motion=off]) .flawless .party i{animation-duration:.85s;animation-delay:60ms}
+:root:not([data-motion=off]) .flawless .party i:nth-child(even){animation-delay:145ms}
+}
+@keyframes tinyStar{from{transform:rotate(var(--angle)) translateY(-6px)}to{transform:rotate(var(--angle)) translateY(-42px) scale(.45);opacity:0}}
+@keyframes answerIn{0%{scale:.97}58%{scale:1.018}}
+@keyframes softMiss{30%{translate:-2px}65%{translate:2px}}
+@keyframes replyIn{from{translate:0 7px;opacity:.65}}
+@keyframes meterTick{45%{scale:1 1.13}}
+@keyframes sweepQuiz{from{translate:-100%}to{translate:100%}}
+@keyframes goldQuiz{15%,68%{background:#ffc123}}
+@media(prefers-reduced-motion:reduce){.quiz-page *,.victory *{animation:none!important;transition:none!important}}
+
+</style></head>
 <body><dialog id="installDino" aria-labelledby="installHeading">
 <button class="iconbtn ix" aria-label="Хаах">×</button>
 <img alt="" src="./dinolingo-192.png">
@@ -21347,7 +21392,41 @@ if (typeof Audio === "function") {
 }
 let activeSound;
 
-function play(kind) {
+const melodies={select:[740],recover:[494,659,784],3:[659,784],5:[523,659,880],8:[523,659,784,1047],10:[523,659,784,988,1175],perfect:[523,659,784,1047,1319]};
+let audioCtx,pending;
+const notes=new Set();
+function silence(){
+ if(pending){pending.player.removeEventListener("ended",pending.fn);pending=null}
+ for(const osc of notes)try{osc.stop()}catch{}
+ notes.clear();
+}
+function unlock(){
+ if(!useGame.getState().settings.sound)return;
+ try{
+  audioCtx??=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state!=="running")audioCtx.resume().catch(()=>{});
+ }catch{}
+}
+function chime(kind){
+ const ctx=audioCtx;
+ if(!ctx||!useGame.getState().settings.sound)return;
+ try{melodies[kind].forEach((hz,i)=>{
+  const osc=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+i*.078;
+  const len=kind==="select"?.065:.19;
+  osc.frequency.value=hz;gain.gain.setValueAtTime(0,at);
+  gain.gain.linearRampToValueAtTime(kind==="select"?.033:.062,at+.009);
+  gain.gain.exponentialRampToValueAtTime(.0001,at+len);
+  osc.connect(gain);gain.connect(ctx.destination);notes.add(osc);
+  osc.onended=()=>{notes.delete(osc);osc.disconnect();gain.disconnect()};
+  osc.start(at);osc.stop(at+len);
+ })}catch{}
+}
+exports.silence=silence;
+exports.selectTone=()=>{silence();unlock();chime("select")};
+
+function play(kind,bonus) {
+  silence();
+  if(bonus)unlock();
   if (!useGame.getState().settings.sound || !Object.hasOwn(soundClips, kind)) return;
   try {
     const player = soundPlayers.get(kind);
@@ -21355,6 +21434,10 @@ function play(kind) {
     activeSound?.pause();
     if (player.currentTime > 0) player.currentTime = 0;
     activeSound = player;
+    if(bonus){
+      const fn=()=>{pending=null;chime(bonus)};
+      pending={player,fn};player.addEventListener("ended",fn,{once:true});
+    }
     player.play().catch(() => {});
   } catch {}
 }
@@ -23636,12 +23719,15 @@ function mountActor(canvas,id,initial,reduced,memory){
  prev=performance.now();draw(0);if(!reduced)raf=requestAnimationFrame(frame)
  }
  function activity(e){
- if(reduced||initial!=='talking'||!e.target.closest('.opt,input,select,textarea,.cat,button'))return;
+ if(initial!=='talking'||!e.target.closest('.opt,input,select,textarea,.cat,.minus')||e.target.closest('.term,button:disabled'))return;
+ if(e.type==='input'&&e.target.value.length!==1)return;
+ if(e.type!=='click'||!e.target.matches('input'))G.selectTone();
+ if(reduced)return;
  deadline=actor.clock+11500;actor.send('AnswerSelected')
  }
  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(([entry])=>{off=!entry.isIntersecting;resume()}):null;
  observer?.observe(canvas);document.addEventListener('visibilitychange',resume);
- for(const type of ['click','input'])root?.addEventListener(type,activity);
+ for(const type of ['click','input','drop'])root?.addEventListener(type,activity);
  actor.send(cue[initial]||initial);
  if(!img.naturalWidth)img.addEventListener('load',resume,{once:true});else resume();
  return {
@@ -23650,7 +23736,7 @@ function mountActor(canvas,id,initial,reduced,memory){
  stopped=true;observer?.disconnect();cancelAnimationFrame(raf);
  if(memory&&pose)memory.current={id,pose,clock:actor.clock,at:performance.now()};
  document.removeEventListener('visibilitychange',resume);img.removeEventListener('load',resume);
- for(const type of ['click','input'])root?.removeEventListener(type,activity)
+ for(const type of ['click','input','drop'])root?.removeEventListener(type,activity)
  }}
 }
 function QuizAvatar({characterId,state,memory,hero=false}){
@@ -23730,7 +23816,101 @@ function heartPracticeQueue(progress) {
     .filter((lesson) => ["available", "completed"].includes(P.getLessonAvailability(lesson, Ls, Qs, progress).status));
   return mix([...new Set(eligible.flatMap((lesson) => lesson.questionIds))]).slice(0, 5);
 }
+// Each row is one event pool. Keep the history local to this lesson.
+const voices={
+ dino:[
+ "Яг зөв!|Чадчихлаа!|Өө, гоё!|Мундаг шүү!|Яг оноолоо!|Ура, зөв!|Гоё хариулт байна!|Сайн байлаа!|Зөв оллоо!|Чи ч чаддаг юм аа!|Болж байна шүү!|Ахиад нэгийг үзье!",
+ "Хамтдаа дахиад бодъё!|Жаахан зөрчихлөө.|Тайлбарыг хамт уншъя.|Дараагийн удаа чадна аа!|Өө, энд андуурчээ.|Ахиад нэг хараад авъя.|Энэ хэсгийг хамт давтъя.|Зөв хариуг нь харъя.|Зүгээр ээ, ахиад оролдоё.|Аль хэсэгт алдсанаа олъё!",
+ "Бид хоёр ч сайн баг шүү!|Ура, ахиад зөв!|Хөөх, дахиад л зөв!|Чамд алга ташъя!|Баярлаад үсэрмээр байна!|Ямар гоё цуврал вэ!",
+ "Энэ удаа чадчихлаа!|Алдаагаа засчихлаа!|Ура, одоо зөв боллоо!|Давтсаны үр гарлаа!|Ахиад үзээд чадлаа шүү!",
+ "Бүгдийг нь шууд чадчихлаа!|Нэг ч алдаагүй шүү!|Бүх хариулт зөв!|Ура, төгс байлаа!|Хариулт бүр чинь зөв байлаа!",
+ "Ингээд л чадна даа!|Бид хоёр чадна аа!|Сайн байна, цааш явъя!|Нэг нэгээр нь суръя!|Чамаар бахархаж байна!",
+ "Баярлаад сүүлээ шарвачихлаа!|Хоёр гараа өргөлөө. Хүрч байна уу?"
+ ],
+ tugo:[
+ "Логик нь зөв байна.|Яг таарлаа.|Зөв боджээ.|Үнэхээр зөв.|Миний хариутай таарлаа.|Зөв хариулт байна.|Зөрүү алга.|Тийм ээ, яг энэ.|Оновчтой хариуллаа.|Шалгаад үзлээ. Зөв.|Энд алдаа алга.|Бодсон ёсоор зөв байна.",
+ "Нэг зүйл анзаарагдсангүй.|Ялгааг нь харъя.|Хариугаа тайлбартай тулгая.|Хмм, энд зөрүү байна.|Нөхцөлийг дахин уншъя.|Аль хэсэгт зөрснийг олъё.|Жаахан нягталъя.|Энэ удаа зөрлөө.|Зөв хариуг задлаад үзье.|Дахиад нэг бодоод үзье.",
+ "Зөв хариултын тоо өссөөр л байна.|Дахиад зөв. Сонирхолтой.|Энэ цуврал надад таалагдлаа.|Бас нэг зөв хариулт нэмэгдлээ.|Дараалал хэвээрээ!|Тоолсоор л байна шүү.",
+ "Одоо зөрүү алга.|Энэ удаа яг таарлаа.|Алдаагаа олж засжээ.|Дахиад бодсон нь зөв байж.|Хариугаа зөв болгожээ.",
+ "Алдааны тоо яг тэг.|Бүгд зөв. Хоёр удаа шалгалаа.|Анхны оролдлого бүр зөв.|Зуун хувь. Гоё тоо шүү.|Нэг ч зөрүү гарсангүй.",
+ "Зөв байна, ингэж үргэлжлүүлье.|Нэг алхам урагшиллаа.|Аргаа олжээ.|Яаралгүй бодоод явъя.|Сайн байна, дараагийнхыг үзье.",
+ "Одоо кофе ууж болох нь.|Зөв байна. Би л хэтрүүлж боджээ."
+ ],
+ azaa:[
+ "Чи сайн ойлгож байна шүү.|Сайн байлаа.|Яг зөв хариуллаа.|Чадлаа шүү дээ.|Маш сайн байна.|Зөв олжээ.|Үнэхээр сайн байлаа.|Тийм ээ, зөв байна.|Чи чадлаа.|Хариулт чинь зөв байна.|Сайн ажиллалаа.|Яг тийм ээ.",
+ "Яарах хэрэггүй ээ.|Дахиад хамт бодъё.|Алдаж болно оо.|Тайлбарыг тайван уншъя.|Энэ хэсгийг хамт харъя.|Дараа нь дахин оролдоё.|Зүгээр дээ, хамтдаа суръя.|Жаахан андуурчихлаа.|Түр азнаад бодъё.|Нэг удаа дахиад харъя.",
+ "Алхам алхмаар урагшилж байна.|Дахиад зөв хариуллаа шүү.|Сайхан ахиж байна.|Дараалан зөв хариулж байна шүү.|Ингээд л үргэлжлүүлье.|Чиний ахиц харагдаж байна.",
+ "Харж байна уу? Чадлаа шүү дээ.|Энэ удаа зөв хариуллаа.|Чи алдаагаа засаж чадлаа.|Дахиад оролдоод чадлаа шүү.|Хичээсний үр гарлаа.",
+ "Нэг ч алдалгүй дуусгалаа.|Эхнээс нь дуустал зөв хариуллаа.|Бүгд зөв. Чамаар бахархаж байна.|Чи бүгдийг нь чадлаа.|Бүх асуултад зөв хариулжээ.",
+ "Өөртөө итгээрэй.|Сайн байна, тайван үргэлжлүүлье.|Чи зөв замаар явж байна.|Ингээд л нэг нэгээр нь чадна.|Өөрийнхөө хэмнэлээр явъя.",
+ "Өнөөдөр өөрөөрөө бахархаарай.|Би энд чимээгүйхэн алга ташиж сууна."
+ ],
+ nandia:[
+ "За, яг зөв!|Чи ч чаддаг юм аа!|Оновчтой байлаа!|За, энэ ч зөв шүү.|Мундаг хариуллаа!|Яг миний бодсоноор!|Зөв өө, дараагийнхыг харъя.|Тийм ээ, яг тэр!|Чи зөв оллоо!|Сайн байлаа, найз аа!|Маргах зүйл алга, зөв!|Яг оночихлоо!",
+ "За, дахиад нэг үзье.|Энд жаахан андуурчээ.|Учрыг нь хамт олъё.|Ялгааг нь олж харъя.|Би ч бас андуурч мэднэ.|Тайлбарыг нь сонирхоё.|За, энэ хэсгийг давтъя.|Дахиад бодвол яах бол?|Хариуг нь хамт шалгая.|Дараа нь үүнийг чадна аа!",
+ "За, чи ч эрчээ авч байна!|Бас л зөв үү? Гоё!|Энэ цуврал хаа хүрэх бол?|Дараагийнхыг нь харъя!|Дахиад л яг оночихлоо!|Би ч бас хичээх нь дээ!",
+ "За, энэ удаа чиний зөв!|Буцаад ирэхдээ чадчихлаа!|Саяын алдааг засчихлаа!|Дахиад үзээд яг оноолоо!|Одоо л нэг учрыг нь оллоо!",
+ "За, энэ удаа чи яллаа!|Бүгд зөв. Хүлээн зөвшөөрлөө!|Нэг ч алдаагүй гэнэ ээ!|Бүгдийг нь шууд чадчихлаа!|Төгс тоглолт байлаа!",
+ "За, ингэж л явъя!|Чи чадна аа, цааш явъя!|Сайн байна, үргэлжлүүлье!|Ахиад нэгийг хамт үзье!|За, эрчээ авлаа шүү!",
+ "Энэ арай амархан байв уу?|Маргах гээд үзлээ. Чиний зөв юм байна."
+ ],
+ "professor-sendee":[
+ "Маш сайн.|Зөв хариуллаа.|Ойлголтоо зөв хэрэглэжээ.|Сайн ажиллалаа.|Яг зөв байна.|Оновчтой хариулт байна.|Тийм ээ, зөв.|Зөв олжээ.|Сайн гүйцэтгэлээ.|Хариулт зөв байна.|Чи зөв хариулжээ.|Үнэхээр сайн байна.",
+ "Энэ ялгааг сайн санаарай.|Тайлбарыг дахин уншаарай.|Асуултаа дахин нягталъя.|Зөв хариуг хамт авч үзье.|Энд андуурсан байна.|Энэ хэсгийг бататгая.|Хариугаа тайлбартай харьцуулаарай.|Гол санааг дахин харъя.|Дахин бодоод үзээрэй.|Алдсан хэсгээ хамт ярилцъя.",
+ "Сайн ахиц гаргаж байна.|Тогтвортой сайн хариулж байна.|Дараалан зөв хариуллаа.|Маш сайн үргэлжлүүлж байна.|Дахин зөв хариулжээ.|Дахиад л зөв хариуллаа.",
+ "Алдаагаа зөв засжээ.|Энэ удаа зөв хариуллаа.|Давтсаны үр дүн гарлаа.|Одоо зөв болжээ.|Өмнөх алдаагаа засаж чадлаа.",
+ "Бүх асуултад зөв хариулжээ.|Нэг ч алдаагүй гүйцэтгэлээ.|Эхний оролдлого бүр зөв байлаа.|Хичээлээ төгс гүйцэтгэлээ.|Бүх даалгаврыг алдаагүй хийлээ.",
+ "Сайн байна, үргэлжлүүлье.|Ийнхүү алхам алхмаар ахина.|Өөртөө итгэлтэй байгаарай.|Дараагийн асуултаа тайван уншаарай.|Зөв байна, улам бататгая.",
+ "Багш нь ч бас баярлаж байна.|Багшийн улаан үзэг түр амарлаа."
+ ]
+};
+function lessonReactions(id){
+ const pools=voices[id].map(row=>row.split("|")),recent=[];
+ let count=0,best=0,previousMiss=false,recovered=0;
+ function line(index){
+   const pool=index===6&&pools[6].every(t=>recent.includes(t))?pools[0]:pools[index],fresh=pool.filter(t=>!recent.includes(t));
+   const choices=fresh.length?fresh:[recent.find(t=>pool.includes(t))];
+   const title=choices[Math.floor(Math.random()*choices.length)];
+   recent.push(title);if(recent.length>5)recent.shift();
+   return title;
+ }
+ return {
+   answer(ok,retry){
+     const comeback=ok&&retry;
+     count=ok?count+1:0;best=Math.max(best,count);
+     const level=!comeback&&[2,3,5,8,10].includes(count)?count:0;
+     const pool=!ok?1:comeback?3:level?2:previousMiss?5:Math.random()<.075?6:0;
+     previousMiss=!ok;
+     if(comeback)recovered++;
+     return {ok,title:line(pool),level,comeback,sound:comeback?"recover":level>=3?level:null};
+   },
+   finish(perfect){return {perfect,best,recovered,message:perfect?line(4):recovered?"Алдаагаа засаж чадлаа!":""}}
+ };
+}
+function ResultNumber({value}){
+ const reduced=useQuizReducedMotion(),[ratio,setRatio]=R.useState(0);
+ R.useEffect(()=>{
+  if(reduced)return;
+  let frame,start=performance.now();
+  function step(t){
+   const p=Math.min(1,Math.max(0,(t-start)/540));
+   setRatio(1-(1-p)**3);
+   if(p<1)frame=requestAnimationFrame(step)
+  }
+  frame=requestAnimationFrame(step);return ()=>cancelAnimationFrame(frame)
+ },[reduced]);
+ return h("span",null,h("span",{className:"sr-only"},value),h("span",{"aria-hidden":true},reduced?value:value.replace(/\d+/,n=>Math.floor(+n*ratio))));
+}
+function ReactionTitle({fb}){
+ const burst=fb.comeback||fb.level>=3;
+ return h(R.Fragment,null,fb.title,fb.level>=3&&h("span",{className:"combo-tag"},fb.level+" дараалан зөв!"),
+ burst&&h("span",{className:"sparks","aria-hidden":true},Array.from({length:fb.level===10?10:5},(_,i)=>h("i",{key:i,style:{"--angle":(i*(fb.level===10?36:72))+"deg"}}))));
+}
+
 function Session({id}){
+const ch=require("src/sections").characterFor(id);
+const [reactions]=R.useState(()=>lessonReactions(ch));
+R.useEffect(()=>G.silence,[]);
 const actorMemory=R.useRef(null);
 const go=Rt.useNavigate(),refill=id==="heart-practice",practice=id==="practice"||refill,lesson=Ls.find(l=>l.id===id),demo=G.useGame(s=>s.demo),p=G.useGame(G.current),mutate=G.useGame(s=>s.mutate),dev=useDev()===2,[peek,setPeek]=R.useState(false);
 const[init]=R.useState(()=>{const live=G.current(G.useGame.getState());const open=lesson&&["available","completed"].includes(P.getLessonAvailability(lesson,Ls,Qs,live).status);
@@ -23782,16 +23962,18 @@ const shapes={
  heart:"M16 29C-10 12 9 -3 16 8C23 -3 42 12 16 29Z",
  target:"M6 16L13 23L26 9",
  clock:"M16 8V16L22 20"};
-return h("main",{className:"completion victory"},
+return h("main",{className:"completion victory"+(end.perfect?" flawless":"")},
  h("div",{className:"party","aria-hidden":true},
  ...Array.from({length:16},(_,i)=>h("i",{key:i,style:{"--x":(i<8?1:-1)*[112,150,92,135,76,126,164,110][i%8]+"px","--y":[-42,4,-84,53,80,14,-60,69][i%8]*(i<8?1:-.94)+"px","--angle":i*41+"deg",color:["#ffc928","#52cc08","#1cb0f6","#be83ff","#ff8661"][i%5]}})),
  h(QuizAvatar,{characterId:"dino",hero:true,state:"celebration"})),
- h("h1",null,practice?"Давтлага дууслаа!":end.accuracy===100?"Бүгд зөв!":"Хичээл дууслаа!"),
+ h("h1",null,practice?"Давтлага дууслаа!":end.perfect?"Төгс гүйцэтгэл!":"Хичээл дууслаа!"),
  h("p",null,refill?"Зүрх нөхөх":practice?"Алдаагаа давтах":lesson.title),
+ end.message&&h("div",{className:"result-line"},end.message),
+ end.best>=3&&h("small",{className:"best-run"},"Хамгийн урт цуврал · "+end.best+" дараалан зөв"),
  h("div",{className:"awards"},badges.map(([name,value,type],i)=>h("div",{key:type,className:"award "+type,style:{"--delay":i*90+"ms"}},
  h("small",null,name),h("strong",null,type==="bolt"?h(require("src/Art").Art,{name:"bolt",size:32}):h("svg",{viewBox:"0 0 32 32","aria-hidden":true},
  i>0&&h("circle",{cx:16,cy:16,r:15,fill:"currentColor"}),
- h("path",{d:shapes[type],stroke:i?"var(--surface)":"currentColor",strokeWidth:i?3.5:2,strokeLinejoin:"round",strokeLinecap:"round",fill:i?"none":"currentColor"})),value)))),
+ h("path",{d:shapes[type],stroke:i?"var(--surface)":"currentColor",strokeWidth:i?3.5:2,strokeLinejoin:"round",strokeLinecap:"round",fill:i?"none":"currentColor"})),end.perfect&&i<2?h(ResultNumber,{value}):value)))),
  sync&&h("small",{role:"status"},sync),h("div",{className:"recap"},h("span",null,"Эхний оролдлого ",h("b",null,end.correct+"/"+end.total)),h("span",null,"Давтсан алдаа ",h("b",null,end.reviewed))),
  h("button",{type:"button",autoFocus:true,className:"primary",onClick:()=>{const to=practice?"/practice":"/";try{go(to)}catch(e){}setTimeout(()=>{if(document.querySelector(".completion")){location.hash=to;location.reload()}},400)}},mn.t.next));}
 if(!shown)return h(Note,{text:refill?"Зүрх нөхөхөд ашиглах нээлттэй хичээл алга байна.":"Давтах алдаа алга байна.",go});
@@ -23800,7 +23982,9 @@ function check(skip){if(skip||dev!==Owner.on||lock.current||(refill&&skip)||(!sk
 
 const ok=skip||valid(shown,a),i=shown.id,first=i in s.first?s.first:{...s.first,[i]:ok},queue=s.queue.slice(1);if(!ok)queue.push(i);
 if(!skip)record(shown.id,a,!queue.length);
-const n={queue,first,elapsed:s.elapsed+Math.min(Date.now()-at.current,300000)};setS(n);if(!skip){setFb({ok});G.play(ok?"correct":"incorrect")}
+const n={queue,first,elapsed:s.elapsed+Math.min(Date.now()-at.current,300000)};setS(n);if(!skip){const event=dev||demo?{ok}:reactions.answer(ok,s.first[i]===false);
+event.lost=!ok&&!practice&&!Owner.flag("hearts")&&!Owner.flag("safe");
+setFb(event);G.play(ok?"correct":"incorrect",event.sound)}
 if(!refill)mutate(v=>{const m=new Set(v.mistakes||[]);if(!ok)m.add(i);else if(practice)m.delete(i);const ses={...v.sessions};if(!practice)ses[id]=n;const o=v.attempts?.[i]||{n:0,wrong:0};
 const lose=!ok&&!practice&&!Owner.flag("hearts")&&!Owner.flag("safe");return{...v,mistakes:[...m],sessions:ses,attempts:{...v.attempts,[i]:{n:o.n+1,wrong:o.wrong+(ok?0:1)}},hearts:lose?Math.max(0,v.hearts-G.rules.heartLoss):v.hearts,heartTime:lose&&v.hearts===G.rules.maxHearts?Date.now():v.heartTime}});
 if(!queue.length){const all=Object.values(first),correct=all.filter(Boolean).length,r={lessonId:id,finishedAt:new Date().toISOString(),total:all.length,correct,reviewed:all.length-correct,accuracy:Math.round(correct/all.length*100),seconds:Math.round(n.elapsed/1000)};
@@ -23811,7 +23995,8 @@ if(refill)mutate(v=>{
   heartAward = v.hearts < G.rules.maxHearts ? 1 : 0;
   return heartAward ? {...v,hearts:v.hearts+1} : v;
 });
-setEnd({...r,heartAward,xp:G.stats(G.current(G.useGame.getState())).total-before});
+const perfect=!practice&&!dev&&!demo&&correct===lesson.questionIds.length&&correct===all.length&&lesson.questionIds.every(x=>first[x]===true);
+setEnd({...r,...reactions.finish(perfect),heartAward,xp:G.stats(G.current(G.useGame.getState())).total-before});
 if(skip)G.play("complete")}else if(skip)next(queue)}
 function debugControls(){
  const ids=lesson?.questionIds||[...new Set(init.s.queue)],index=ids.indexOf(shown.id);
@@ -23838,13 +24023,12 @@ function debugControls(){
    ...[true,false].map(ok=>B(ok?'✓ Зөв':'× Буруу',()=>{if(Owner.on)setFb({ok,test:true})},{disabled:!!fb&&!fb.test}))),
   peek&&h('p',null,answer?String(key(shown)):shown.explanation||key(shown)))
 }
-function next(list){if(fb?.test){setFb(null);return}if(end&&lock.current)G.play("complete");lock.current=false;setFb(null);setPop(null);setPeek(false);const nq=Q[(Array.isArray(list)?list:s.queue)[0]];if(nq){setShown(nq);setA(empty(nq));setTurn(turn+1);at.current=Date.now();scrollTo(0,0)}}
+function next(list){if(fb?.test){setFb(null);return}if(!lock.current)return;G.silence();if(end)G.play("complete",end.perfect?"perfect":null);lock.current=false;setFb(null);setPop(null);setPeek(false);const nq=Q[(Array.isArray(list)?list:s.queue)[0]];if(nq){setShown(nq);setA(empty(nq));setTurn(turn+1);at.current=Date.now();scrollTo(0,0)}}
 const total=Object.keys(s.first).length+s.queue.filter(x=>!(x in s.first)).length,left=s.queue.length;
-const ch=require("src/sections").characterFor(id);
 if(intro&&lesson?.intro&&!fb)return h("div",{className:"lessonpage real quiz-page lesson-intro"},h("div",{className:"lessontop"},h("button",{type:"button",className:"iconbtn","aria-label":mn.t.close,onClick:()=>go("/")},"✕"),h(UI.Meter,{value:total-left,max:total,label:mn.t.progress}),h("b",{className:"count",title:"Зөв хариулсан асуулт"},total-left,"/",total),h(UI.LessonBalances,{hearts:Owner.flag("hearts")?"∞":p.hearts,gems:Owner.flag("gems")?"∞":p.gems})),h("main",{className:"lessonmain"},h("p",{className:"quiz-topic"},lesson.title),h(LessonGuide,{characterId:ch,message:lesson.intro})),h("footer",{className:"lessonfoot"},h("div",{className:"footinner"},h("span"),h("button",{type:"button",className:"primary",autoFocus:true,onClick:()=>{setIntro(false);scrollTo(0,0)}},"Үргэлжлүүлэх"))));
-return h("div",{className:"lessonpage real quiz-page"+(fb?(fb.ok?" quiz-correct":" quiz-incorrect"):"")},h("div",{className:"lessontop"},h("button",{type:"button",className:"iconbtn","aria-label":mn.t.close,onClick:()=>go(practice?"/practice":"/")},"✕"),h(UI.Meter,{value:total-left,max:total,label:mn.t.progress}),h("b",{className:"count",title:"Зөв хариулсан асуулт"},total-left,"/",total),h(UI.LessonBalances,{hearts:Owner.flag("hearts")?"∞":p.hearts,gems:Owner.flag("gems")?"∞":p.gems})),
-h("main",{className:"lessonmain"},h("p",{className:"quiz-topic"},(refill?"Зүрх нөхөх":practice?"Алдаагаа давтах":lesson.title)+(shown.id in s.first&&!fb?" · Давталт":"")),lesson?.intro&&!practice&&!fb&&h("button",{type:"button",className:"secondary introbtn",onClick:()=>{setIntro(true);scrollTo(0,0)}},"Танилцуулга"),dev&&debugControls(),h(Ex,{key:turn,memory:actorMemory,q:shown,a,set:setA,done:!!fb,open:setPop,characterId:ch,reaction:fb?(fb.ok?(left===0?"celebration":"correct"):"incorrect"):null})),
-h("footer",{className:"lessonfoot"},fb?h(FB,{tone:fb.ok?"positive":"negative",characterId:ch,showCharacter:false,title:fb.ok?"Зөв байна!":"Дахиад суралцацгаая!",explanation:fbBody(shown,fb,setPop),onNext:next}):h("div",{className:"footinner"},h("span",{className:"keys"},shown.options?.length?"1–"+shown.options.length+" · Сонгох    ↵ Шалгах":"↵ Шалгах"),h("button",{type:"button",className:"primary",disabled:!ready(shown,a),onClick:()=>check()},mn.t.check))),
+return h("div",{className:"lessonpage real quiz-page"+(fb?(fb.ok?" quiz-correct":" quiz-incorrect"):""),"data-level":fb?.level||undefined,"data-loss":fb?.lost||undefined},h("div",{className:"lessontop"},h("button",{type:"button",className:"iconbtn","aria-label":mn.t.close,onClick:()=>go(practice?"/practice":"/")},"✕"),h(UI.Meter,{value:total-left,max:total,label:mn.t.progress}),h("b",{className:"count",title:"Зөв хариулсан асуулт"},total-left,"/",total),h(UI.LessonBalances,{hearts:Owner.flag("hearts")?"∞":p.hearts,gems:Owner.flag("gems")?"∞":p.gems})),
+h("main",{className:"lessonmain"},h("p",{className:"quiz-topic"},(refill?"Зүрх нөхөх":practice?"Алдаагаа давтах":lesson.title)+(shown.id in s.first&&!fb?" · Давталт":"")),lesson?.intro&&!practice&&!fb&&h("button",{type:"button",className:"secondary introbtn",onClick:()=>{setIntro(true);scrollTo(0,0)}},"Танилцуулга"),dev&&debugControls(),h(Ex,{key:turn,memory:actorMemory,q:shown,a,set:setA,done:!!fb,open:setPop,characterId:ch,reaction:fb?(fb.ok?(fb.comeback||fb.level>=3||left===0?"celebration":"correct"):"incorrect"):null})),
+h("footer",{className:"lessonfoot"},fb?h(FB,{tone:fb.ok?"positive":"negative",characterId:ch,showCharacter:false,title:fb.title?h(ReactionTitle,{fb}):undefined,explanation:fbBody(shown,fb,setPop),onNext:e=>{if(e.detail<2)next()}}):h("div",{className:"footinner"},h("span",{className:"keys"},shown.options?.length?"1–"+shown.options.length+" · Сонгох    ↵ Шалгах":"↵ Шалгах"),h("button",{type:"button",className:"primary",disabled:!ready(shown,a),onClick:e=>{if(e.detail<2)check()}},mn.t.check))),
 pop&&h(Pop,{id:pop,close:()=>setPop(null)}))}
 exports.Page=function(){const{id}=Rt.useParams(),loc=Rt.useLocation();return h(Session,{key:id+loc.key+(useDev()===2?"-trial":""),id})};
 exports.title=title;
