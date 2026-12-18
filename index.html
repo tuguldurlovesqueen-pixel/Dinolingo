@@ -2617,6 +2617,12 @@ button.ownerToggle[aria-pressed=true]{background:color-mix(in srgb,#75da27 16%,v
 .topbar:has(.ownerToggle) .statsbar button{gap:2px;padding-inline:1px;font-size:14px}
 .topbar:has(.ownerToggle) .stat-icon{width:20px;height:20px}
 }
+</style><style>
+.topbar>button.ownerToggle[aria-pressed]{background:transparent;border:0;box-shadow:none;border-radius:0;cursor:pointer;min-height:32px;color:var(--muted);transition:color .16s}
+.topbar>button.ownerToggle[aria-pressed=true]{color:var(--brandtext)}
+.topbar>button.ownerToggle:hover{text-decoration:underline;text-underline-offset:3px}
+.topbar>button.ownerToggle:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+@media(min-width:1280px){.frame:not(.collapsed) .topbar>button.ownerToggle{font-size:11px;letter-spacing:0;width:62px;top:35px}}
 </style></head>
 <body><dialog id="installDino" aria-labelledby="installHeading">
 <button class="iconbtn ix" aria-label="Хаах">×</button>
@@ -22140,7 +22146,7 @@ function Frame() {
           (0, jsx_runtime_1.jsxs)("header", {
             className: "topbar",
             children: [(0,jsx_runtime_1.jsx)("img",{className:"pocketlogo",alt:"Dinolingo",src:"./assets/625e75feb2ead58de160.png"}),
-              (0,jsx_runtime_1.jsx)(require("src/real").Toggle,{}),
+              (0,jsx_runtime_1.jsx)(require("src/real").Toggle,{plain:true}),
               (0, jsx_runtime_1.jsxs)("div", {
                 className: "crumb",
                 children: [
@@ -23759,10 +23765,10 @@ exports.title=title;
 const Owner=account.dev;
 function useDev(){return G.useGame(()=>Owner.allowed?(Owner.on?2:1):0)}
 const B=(label,click,props={})=>h('button',{type:'button',onClick:click,...props},label);
-function Toggle(){
+function Toggle({plain=false}){
  const mode=useDev();
  if(!mode)return null;
- return B('</> DEV '+(mode===2?'ON':'OFF'),()=>Owner.toggle(),{className:'ownerToggle','aria-pressed':mode===2,title:'Хөгжүүлэгчийн горим'});
+ return B((plain?'DEV ':'</> DEV ')+(mode===2?'ON':'OFF'),()=>Owner.toggle(),{className:'ownerToggle','aria-pressed':mode===2,title:'Хөгжүүлэгчийн горим'});
 }
 exports.Toggle=Toggle;
 exports.Badge=function(){return useDev()?h('small',{className:'ownerBadge'},'Developer'):null};
