@@ -7,7 +7,16 @@ module.exports=async(req,res)=>{
   res.setHeader('Cache-Control','private, no-store')
   try{
     const header=req.headers.authorization
-    const cron=req.method==='GET'&&process.env.CRON_SECRET&&header==='Bearer '+process.env.CRON_SECRET
+    const cron=req.method==='GET'
+    if(cron){
+      const secret=process.env.CRON_SECRET?.trim()
+      if(!secret||/\s/.test(secret))return res.status(503).json({error:'cron_configuration'})
+      const token=req.headers['x-cron-secret']??header?.match(/^Bearer +([^ ]+)$/i)?.[1]
+      if(typeof token!=='string'||!token.trim())return res.status(401).end()
+      const {timingSafeEqual,createHash}=require('node:crypto')
+      const digest=v=>createHash('sha256').update(v).digest()
+      if(!timingSafeEqual(digest(token.trim()),digest(secret)))return res.status(403).end()
+    }
     if(!cron&&(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')))
       return res.status(405).end()
     if(!app){
