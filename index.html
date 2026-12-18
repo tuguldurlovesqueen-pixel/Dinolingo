@@ -2449,6 +2449,10 @@ transition:translate .15s ease-out,box-shadow .15s ease-out,filter .15s}
 .rankJoin{justify-content:center;padding:32px 20px;gap:28px}
 .rankJoin h2{margin-bottom:7px}
 .rankJoin .primary{margin-top:7px}
+.weeklyRow{display:grid;grid-template-columns:26px 36px minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px 7px;margin:6px 0;border-left:4px solid;border-radius:10px;overflow-wrap:anywhere}
+.weeklyRow img,.weeklyRow .initial{width:36px;height:36px;border-radius:50%;background:#1cb0f625;display:grid;place-items:center}
+.weeklyRow small{font-size:12px;font-weight:650}
+.weeklyRow>b:last-child{text-align:right;white-space:nowrap}
 .rankSelect{flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:15px}
 .rankSelect select{margin-left:auto;max-width:100%;min-height:44px}
 .boardEmpty{text-align:center;padding:28px 0 8px}
@@ -3143,7 +3147,19 @@ const account = (() => {
       screen('recoverableError','Аккаунтыг нээж чадсангүй. Сүлжээгээ шалгаад дахин оролдоорой.');
     }finally{busy=false}
   }
-  return Object.freeze({dev,read,change,get isGoogle(){return !!user;},
+  async function weekly(body){
+    const headers={'Content-Type':'application/json'}
+    if(user){
+      check()
+      if(body.action==='claim'||body.action==='start'||body.final)await flush()
+      if(dev.on&&!['view','status'].includes(body.action))throw Error()
+      headers.Authorization='Bearer '+await user.getIdToken()
+    }else if(body.action!=='view')throw Error()
+    const r=await fetch('/api/weekly',{method:'POST',cache:'no-store',redirect:'error',headers,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)})
+    if(!r.ok)throw Error()
+    return r.json()
+  }
+  return Object.freeze({dev,read,change,weekly,get isGoogle(){return !!user;},
     get label(){return user ? (read('dl-name') || user.displayName || user.email || 'Хэрэглэгч') : 'GUEST';},
     rename(v){const n=String(v||'').trim().slice(0,20);if(!user || !n)return false;change('dl-name',n);dispatchEvent(new CustomEvent('dl-name'));return true;},
     async leave(){
@@ -22684,41 +22700,89 @@ function Practice() {
  tile("book","Алдаагаа давтах",n?"Алдсан "+Math.min(n,10)+" асуултаа дахин бодож, тайлбарыг нь уншаарай.":"Одоогоор давтах алдаа алга. Дараагийн хичээлдээ бэлэн үү?",n?"Давтаж эхлэх":"Хичээл рүү очих",n?"/lesson/practice":"/",n+" алдаа"),
  tile("heart","Зүрх нөхөх",full?"Зүрх дүүрсэн байна. Нээлттэй хичээлүүдээсээ дасгал хийж болно.":"Нээлттэй хичээлүүдийн асуултаар дасгал хийж, 1 зүрх нөхөөрэй.",full?"Дасгал хийх":"1 зүрх нөхөх","/lesson/heart-practice",p.hearts+" / "+max)));
 }
-function remaining() {
-  const now = new Date(), end = new Date();
-  end.setDate(now.getDate() + 7 - ((now.getDay() + 6) % 7));
-  end.setHours(0, 0, 0, 0);
-  const h = Math.floor((+end - +now) / 3600000);
-  return Math.floor(h / 24) + " " + mn_1.t.day + " " + (h % 24) + " " + mn_1.t.hour + " " + mn_1.t.left;
-}
-function League() {
-  const demo = (0, game_1.useGame)((s) => s.demo);
-  const p = (0, game_1.useGame)(game_1.current);
-  const [league, setLeague] = (0, react_1.useState)(0);
-  const [count, setCount] = (0, react_1.useState)(remaining);
-  (0, react_1.useEffect)(() => {
-    const id = setInterval(() => setCount(remaining()), 60000);
-    return () => clearInterval(id);
-  }, []);
- const h=react_1.createElement,t=mn_1.t,stats=game_1.stats(p),art=(name,size)=>h(Art_1.Art,{name,size});
- const guest=!account.isGoogle;
- const board=demo&&league===0?[{n:t.demoPerson+" 1",xp:90},{n:account.label,xp:stats.weekly}].sort((a,b)=>b.xp-a.xp):[];
+function League(){
+ const h=react_1.createElement,t=mn_1.t,art=(name,size)=>h(Art_1.Art,{name,size})
+ const [tier,choose]=react_1.useState(null),[data,set]=react_1.useState(null),[error,fail]=react_1.useState(false)
+ const [busy,wait]=react_1.useState(false),[version,reload]=react_1.useReducer(n=>n+1,0)
+ react_1.useEffect(()=>{
+   let live=true, timer
+   async function read(){
+     try{
+       const result=await account.weekly({action:"view",tier})
+       if(live){set(result);fail(false)}
+     }catch{if(live)fail(true)}
+     if(live)timer=setTimeout(read,30000)
+   }
+   read()
+   const refresh=()=>reload()
+   window.addEventListener("dl-score",refresh)
+   return ()=>{live=false;clearTimeout(timer);window.removeEventListener("dl-score",refresh)}
+ },[tier,version])
+ const league=tier??data?.tier??0,rows=data?.rows||[],last=data?.previous
+ const minutes=data?Math.ceil((data.end-data.now)/60000):0
+ const count=data?Math.floor(minutes/1440)+" өдөр "+Math.floor(minutes%1440/60)+" цаг "+minutes%60+" минут үлдлээ":"…"
+ const status=m=>m>0?"Цол ахих":m<0?"Цол буурах":"Цол хэвээр үлдэх"
+ async function join(){
+   wait(true)
+   try{const r=await account.weekly({action:"join",w:data.w});set(null);choose(r.tier);reload()}
+   catch{fail(true)}finally{wait(false)}
+ }
  return h("div",{className:"studyHub"},
  h("header",{className:"studyCover rankCover"},
  h("div",null,h("small",null,"ДОЛОО ХОНОГИЙН ЛИГ"),h("h1",null,"Чансаа"),h("b",null,count)),
  h("aside",{"aria-hidden":true},art("cup",145))),
- h("div",{className:"rankStats"},
- h("div",null,art("energy",42),h("div",null,h("small",null,"Энэ долоо хоногт"),h("strong",null,stats.weekly+" XP"))),
- h("div",null,art("bolt",40),h("div",null,h("small",null,"Өнөөдөр"),h("strong",null,stats.today+" XP")))),
- guest?h("section",{className:"rankJoin"},
- h(char_1.Character,{id:"dino",size:108,context:"achievements",animation:"greeting",decorative:true}),
- h("div",null,h("h2",null,"Лигт нэгдээрэй!"),h("p",null,"Чансаагаа харахын тулд Gmail хаягаараа нэвтэрнэ үү."),
- h("button",{type:"button",className:"primary",onClick:account.leave},"Gmail-ээр нэвтрэх"))):
+ h("div",{className:"rankStats"},...[["energy","Энэ долоо хоногт",data?.xp],["bolt","Өнөөдөр",data?.today]].map(([icon,label,n])=>
+ h("div",{key:icon},art(icon,40),h("div",null,h("small",null,label),h("strong",null,(n??"–")+" XP"))))),
  h("section",{className:"rankBoard"},
  h("div",{className:"rankSelect"},art("league",46),h("h2",null,t.leagues[league]+" "+t.leagueName),
- h("select",{"aria-label":t.league,value:league,onChange:e=>setLeague(+e.target.value)},t.leagues.map((name,i)=>h("option",{value:i,key:i},name)))),
- board.length?h("div",null,h("small",null,t.previewOn),board.map((r,i)=>h("div",{className:"itemrow",key:i},h("b",null,i+1),h("strong",null,r.n),h("b",null,r.xp+" XP")))):
- h("div",{className:"boardEmpty"},h("p",null,t.noRanks),h(router_1.Link,{to:"/",className:"primary"},"Хичээл рүү очих"))));
+ h("select",{"aria-label":t.league,value:league,disabled:busy,onChange:e=>{choose(+e.target.value);set(null);fail(false)}},t.leagues.map((name,i)=>h("option",{value:i,key:i},name)))),
+ error&&h("p",{role:"alert"},"Чансааг шинэчилж чадсангүй. ",h("button",{onClick:()=>reload()},"Дахин оролдох")),
+ !data&&!error&&h("p",{role:"status"},"Уншиж байна…"),
+ data&&h(react_1.Fragment,null,
+ h("h3",null,"Оролцогчид · "+rows.length),
+ !rows.length&&h("p",null,"Энэ лигт одоогоор оролцогч алга."),
+ rows.map(r=>h("div",{key:r.rank,className:"weeklyRow",style:{borderLeftColor:r.move>0?"#58b900":r.move<0?"#fa5555":"var(--line)",background:r.me?"#1cb0f620":""}},
+ h("b",null,r.xp&&r.rank<=3?["🥇","🥈","🥉"][r.rank-1]:r.rank),
+ r.avatar?h("img",{src:r.avatar,alt:"",referrerPolicy:"no-referrer"}):h("b",{className:"initial"},r.name[0]),
+ h("div",null,h("strong",null,r.name),r.me&&h("small",null," · Таны байр"),h("small",{style:{display:"block"}},status(r.move))),
+ h("b",null,r.xp+" XP",!!r.amount&&h("small",{style:{display:"block"}},"≈ "+r.amount+" 💎")))),
+ h("p",null,h("small",null,rows.some(r=>r.amount)?"Алмаазны тоо урьдчилсан тооцоо.":"3 хүн оноо авбал эхний 3 байрт алмааз олгоно.")),
+ last&&h("p",null,"Өнгөрсөн долоо хоног · "+t.leagues[last.tier]+" · "+(last.rank?last.rank+"-р байр · ":"")+last.xp+" XP · "+status(last.move)),
+ h("p",null,account.isGoogle?"Таны лиг · "+t.leagues[data.home]:"Google бүртгэлээрээ нэвтэрч оролцоорой."),
+ h("p",null,h("small",null,"Нэгдсэний дараа онлайнаар шинээр эхэлж, анх удаа дуусгасан хичээл бүр 10 XP. Хоёр долоо хоног дараалан оноо аваагүй бол нэг цол буурна.")),
+ !account.isGoogle?h("button",{className:"primary wide",onClick:account.leave},"Google-ээр нэвтрэх"):
+ account.dev.on?h("p",null,"Туршилтын горимыг унтраана уу."):
+ !data.joined?h("button",{className:"primary wide",disabled:busy,onClick:join},"Чансаанд оролцох"):
+ league!==data.home&&h("button",{className:"primary wide",onClick:()=>{set(null);choose(null)}},"Миний лиг"))))
+}
+exports.WeeklyChest=function WeeklyChest(){
+ const h=react_1.createElement,loc=router_1.useLocation()
+ const [gift,set]=react_1.useState(null),[state,change]=react_1.useState("")
+ react_1.useEffect(()=>{
+   if(!account.isGoogle||account.dev.on||gift)return
+   let live=true
+   function check(){if(!document.hidden)account.weekly({action:"status"}).then(r=>{if(live&&r.chest){set(r.chest);change("")}}).catch(()=>{})}
+   check()
+   document.addEventListener("visibilitychange",check)
+   return ()=>{live=false;document.removeEventListener("visibilitychange",check)}
+ },[loc.pathname==="/league",!!gift&&state==="done"])
+ if(!gift||account.dev.on)return null
+ const done=state==="done",busy=state==="busy"
+ function close(){if(!busy)set(null)}
+ async function open(){
+   if(done)return close()
+   change("busy")
+   try{await account.weekly({action:"claim",w:gift.w});change("done")}
+   catch{change("error")}
+ }
+ return h(UI_1.Modal,{title:"Долоо хоногийн шагнал",onClose:close},
+ h("div",{className:"treasure "+(done?"collected":"unsealed")},
+ h("div",{className:"treasureScene"},h("small",null,mn_1.t.leagues[gift.tier]+" лиг"),
+ h("div",{className:"lootArt"},h(Art_1.Art,{name:done?"chest-open":"chest",size:124})),
+ h("strong",null,h(Art_1.Art,{name:"gem",size:24}),gift.amount+" алмааз")),
+ h("h3",{role:"status"},done?"Шагналаа авлаа!":"Баяр хүргэе! Та долоо хоногийн чансаанд "+gift.rank+"-р байр эзэллээ!"),
+ state==="error"&&h("p",null,"Дахин оролдоно уу."),
+ h("button",{className:"primary wide",disabled:busy,onClick:open},done?"Хаах":"Шагналаа авах")))
 }
 function Quests() {
  const h=react_1.createElement, p=game_1.useGame(game_1.current), claim=game_1.useGame(s=>s.claim);
@@ -23666,6 +23730,21 @@ const actorMemory=R.useRef(null);
 const go=Rt.useNavigate(),refill=id==="heart-practice",practice=id==="practice"||refill,lesson=Ls.find(l=>l.id===id),demo=G.useGame(s=>s.demo),p=G.useGame(G.current),mutate=G.useGame(s=>s.mutate),dev=useDev()===2,[peek,setPeek]=R.useState(false);
 const[init]=R.useState(()=>{const live=G.current(G.useGame.getState());const open=lesson&&["available","completed"].includes(P.getLessonAvailability(lesson,Ls,Qs,live).status);
 return{open:practice||open,s:(!practice&&live.sessions?.[id])||{queue:refill?heartPracticeQueue(live):practice?(live.mistakes||[]).filter(qid=>Q[qid]).slice(0,10):lesson?[...lesson.questionIds]:[],first:{},elapsed:0}}});
+const run=R.useRef(null),[sync,setSync]=R.useState("")
+R.useEffect(()=>{
+ if(run.current||!account.isGoogle||practice||demo||dev||!init.open||p.lessons.some(l=>l.lessonId===id))return
+ run.current=account.weekly({action:"start",lesson:id,queue:init.s.queue}).catch(()=>{setSync("Чансаатай холбогдож чадсангүй.");return {}})
+},[])
+function record(question,answer,final){
+ if(!run.current||dev||demo||Owner.on)return
+ run.current=run.current.then(async r=>{
+   if(!r.token)return r
+   const body={action:"answer",lesson:id,question,answer,final,token:r.token}
+   const next=await account.weekly(body).catch(()=>account.weekly(body))
+   if(next.xp){setSync("Чансаа +"+next.xp+" XP");dispatchEvent(new Event("dl-score"))}
+   return next
+ }).catch(()=>{setSync("Чансааны оноо баталгаажаагүй.");return {}})
+}
 const[s,setS]=R.useState(init.s),[turn,setTurn]=R.useState(0),q=Q[s.queue[0]];
 const[shown,setShown]=R.useState(q),[a,setA]=R.useState(q?empty(q):[]),[fb,setFb]=R.useState(null),[end,setEnd]=R.useState(null),[pop,setPop]=R.useState(null);
 const at=R.useRef(Date.now()),lock=R.useRef(false);
@@ -23708,12 +23787,14 @@ return h("main",{className:"completion victory"},
  h("small",null,name),h("strong",null,type==="bolt"?h(require("src/Art").Art,{name:"bolt",size:32}):h("svg",{viewBox:"0 0 32 32","aria-hidden":true},
  i>0&&h("circle",{cx:16,cy:16,r:15,fill:"currentColor"}),
  h("path",{d:shapes[type],stroke:i?"var(--surface)":"currentColor",strokeWidth:i?3.5:2,strokeLinejoin:"round",strokeLinecap:"round",fill:i?"none":"currentColor"})),value)))),
- h("div",{className:"recap"},h("span",null,"Эхний оролдлого ",h("b",null,end.correct+"/"+end.total)),h("span",null,"Давтсан алдаа ",h("b",null,end.reviewed))),
+ sync&&h("small",{role:"status"},sync),h("div",{className:"recap"},h("span",null,"Эхний оролдлого ",h("b",null,end.correct+"/"+end.total)),h("span",null,"Давтсан алдаа ",h("b",null,end.reviewed))),
  h("button",{type:"button",autoFocus:true,className:"primary",onClick:()=>{const to=practice?"/practice":"/";try{go(to)}catch(e){}setTimeout(()=>{if(document.querySelector(".completion")){location.hash=to;location.reload()}},400)}},mn.t.next));}
 if(!shown)return h(Note,{text:refill?"Зүрх нөхөхөд ашиглах нээлттэй хичээл алга байна.":"Давтах алдаа алга байна.",go});
 if(!Owner.flag("hearts")&&!practice&&p.hearts<=0&&!fb)return h(OutOfHearts,{go});
 function check(skip){if(skip||dev!==Owner.on||lock.current||(refill&&skip)||(!skip&&!ready(shown,a)))return;lock.current=true;
+
 const ok=skip||valid(shown,a),i=shown.id,first=i in s.first?s.first:{...s.first,[i]:ok},queue=s.queue.slice(1);if(!ok)queue.push(i);
+if(!skip)record(shown.id,a,!queue.length);
 const n={queue,first,elapsed:s.elapsed+Math.min(Date.now()-at.current,300000)};setS(n);if(!skip){setFb({ok});G.play(ok?"correct":"incorrect")}
 if(!refill)mutate(v=>{const m=new Set(v.mistakes||[]);if(!ok)m.add(i);else if(practice)m.delete(i);const ses={...v.sessions};if(!practice)ses[id]=n;const o=v.attempts?.[i]||{n:0,wrong:0};
 const lose=!ok&&!practice&&!Owner.flag("hearts")&&!Owner.flag("safe");return{...v,mistakes:[...m],sessions:ses,attempts:{...v.attempts,[i]:{n:o.n+1,wrong:o.wrong+(ok?0:1)}},hearts:lose?Math.max(0,v.hearts-G.rules.heartLoss):v.hearts,heartTime:lose&&v.hearts===G.rules.maxHearts?Date.now():v.heartTime}});
@@ -23887,7 +23968,7 @@ function App() {
 (0, client_1.createRoot)(document.getElementById("root")).render(
   (0, jsx_runtime_1.jsx)(react_1.StrictMode, {
     children: (0, jsx_runtime_1.jsx)(router_1.HashRouter, {
-      children: (0, react_1.createElement)(react_1.Fragment, null, (0, jsx_runtime_1.jsx)(App, {})),
+      children: (0, react_1.createElement)(react_1.Fragment, null, (0, jsx_runtime_1.jsx)(App, {}), (0, jsx_runtime_1.jsx)(Hub_1.WeeklyChest, {})),
     }),
   })
 );

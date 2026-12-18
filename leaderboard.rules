@@ -1,0 +1,4 @@
+// Merge inside match /databases/{database}/documents. Remove overlapping grants.
+match /competition/{path=**} {
+  allow read, write: if false;
+}

@@ -55,5 +55,17 @@
         }
       ]
     }
-  ]
+  ],
+  "crons": [
+    {
+      "path": "/api/weekly",
+      "schedule": "*/5 * * * *"
+    }
+  ],
+  "functions": {
+    "api/weekly.js": {
+      "includeFiles": "index.html",
+      "maxDuration": 120
+    }
+  }
 }
