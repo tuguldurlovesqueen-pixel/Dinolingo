@@ -2967,8 +2967,8 @@ main:has(.map-dock) :is(.unit,.unit button){
  scroll-margin-top:calc(var(--map-start,120px) + 12px);
  scroll-margin-bottom:calc(var(--map-end,0px) + 14px);
 }
-.map-dock{position:sticky;top:18px;z-index:4;margin:8px 0;background:transparent;border:0;box-shadow:none;container-type:inline-size}
-.map-dock .unitbanner{position:relative;top:auto;z-index:auto;box-shadow:none;border:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding:11px 15px}
+.map-dock{position:sticky;top:18px;z-index:4;margin:8px clamp(8px,2.4vw,16px);background:transparent;border:0;box-shadow:none;container-type:inline-size}
+.map-dock .unitbanner{position:relative;top:auto;z-index:auto;box-shadow:0 4px 0 #0003,0 8px 18px #0003;border:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding:11px 18px;border-radius:18px}
 .map-dock .chapter-trigger,.map-dock .guidebtn{
  display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid #ffffff82;
  background:#0002;box-shadow:0 3px #0002;color:white;height:38px;width:auto;
@@ -3018,7 +3018,7 @@ main:has(.map-dock) .resume,main:has(.map-dock) .learnheading{margin-bottom:8px}
 .unit-divider button:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:6px}
 [data-theme=dark] .unit-divider{color:#fff;text-shadow:0 1px 3px #11282e,0 0 7px #11282e}
 @container (max-width:560px){
- .map-dock .unitbanner{gap:9px;padding:8px 11px;border-radius:15px}
+ .map-dock .unitbanner{gap:9px;padding:8px 13px;border-radius:15px}
  .map-dock .unitmeta{font-size:10.5px;letter-spacing:.55px}
  .map-dock .chapter-trigger,.map-dock .guidebtn{min-width:38px;height:38px;min-height:38px;padding:0;border-radius:10px}
  .map-dock .guidebtn{height:44px;flex-direction:column;gap:2px;width:52px;font-size:10.5px}
@@ -3026,7 +3026,7 @@ main:has(.map-dock) .resume,main:has(.map-dock) .learnheading{margin-bottom:8px}
  .map-dock .unitsteps{font-size:10.5px;gap:3px;margin-top:3px}
 }
 @container (max-width:330px){
- .map-dock .unitbanner{gap:6px;padding-inline:8px}
+ .map-dock .unitbanner{gap:6px;padding-inline:10px}
  .map-dock .unitmeta{font-size:9.5px;letter-spacing:.25px}
  .map-dock .guidebtn{width:48px}
 }
