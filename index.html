@@ -1727,7 +1727,7 @@ dialog::backdrop {
   transition-duration: 0.01ms !important;
 }
 .real .lessonmain{box-sizing:border-box;display:flex;flex-direction:column;min-height:calc(100dvh - 90px);padding-bottom:120px;overflow-wrap:anywhere}.real:has(.feedback) .lessonmain{padding-bottom:300px}.ex{flex:1;display:flex;flex-direction:column}.ex .chips{margin-top:auto;padding-top:24px}.real .lessonfoot{max-height:55vh;overflow:auto}.answer{display:block}.devbar{position:fixed;right:10px;top:74px;z-index:200;display:flex;flex-direction:column;gap:6px;padding:10px;border:2px dashed #ffbd38;border-radius:14px;background:var(--surface);color:var(--ink);font-size:.85rem}.devbar button,.devtools button{font:inherit;padding:6px 10px;margin-right:6px;border:2px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);cursor:pointer}.devtools{border:2px dashed #ffbd38;border-radius:14px;padding:8px;margin-bottom:12px}.completion .primary{position:relative;z-index:5}
-.qtext{font-size:1.25rem}.case{font-size:1.05rem;padding:16px}.opt{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 10px;margin:8px 0;border:2px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;min-width:0}.opt>span{flex:1}.opt.on{background:var(--selected);border-color:#4dbbea}
+.qtext{font-size:1.25rem}.case{font-size:1.05rem;padding:16px}.opt{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 10px;margin:8px 0;border:2px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;min-width:0}.opt>span{flex:1}
 .pick{min-width:36px;min-height:36px;border:0;border-radius:9px;background:var(--soft);color:var(--ink)}.cols,.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cat{border:2px dashed var(--line);border-radius:14px;padding:8px;min-height:110px;min-width:0}.cat>button{width:100%}
 .term{display:inline;font:inherit;padding:0;border:0;background:none;color:var(--brandtext);text-decoration:underline dotted;cursor:pointer}.chips{display:flex;flex-wrap:wrap;gap:10px}.blank{display:inline-block;min-width:90px;border-bottom:3px solid #4dbbea;text-align:center}.short{width:100%;box-sizing:border-box;font:inherit;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
 .popwrap{position:fixed;inset:0;z-index:100;background:#0006;display:flex;align-items:center;justify-content:center;padding:16px}.pop{box-sizing:border-box;width:min(100%,560px);max-height:85vh;overflow:auto;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:22px;padding:28px;font-size:1.15rem;line-height:1.6;box-shadow:0 20px 60px #0008}.pop h3{font-size:1.55rem;margin:0 0 4px}.pop small{font-size:1rem;color:var(--muted)}.pop button{width:100%;margin-top:8px}.term:focus-visible,.pick:focus-visible{outline:3px solid #4dbbea}
@@ -2027,15 +2027,6 @@ dialog:has(.chapter-list) { width: min(92vw, 660px); }
   border-width: 0 0 2px 2px;
   transform: rotate(45deg);
 }
-.quiz-page .opt {
-  gap: 12px;
-  min-height: 54px;
-  padding: 8px 12px;
-  box-shadow: 0 2px 0 var(--line);
-  transition: border-color .15s ease, background-color .15s ease;
-}
-.quiz-page .opt:has(.pick:hover):not(:has(.pick:disabled)) { background: var(--soft); }
-.quiz-page .pick { min-width: 30px; min-height: 32px; font-weight: 800; }
 .quiz-page .pick:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .quiz-hint { color: var(--muted); margin-bottom: 5px; }
 .quiz-page .ex .chips { margin-top: 0; padding-top: 12px; }
@@ -2053,9 +2044,9 @@ dialog:has(.chapter-list) { width: min(92vw, 660px); }
 @media (max-width: 480px) {
   .quiz-prompt { grid-template-columns: 62px minmax(0, 1fr); }
   .quiz-bubble { padding: 10px 11px; }
-  .quiz-page .opt { gap: 7px; padding: 6px 7px; }
+
   .quiz-page .cols { gap: 7px; }
-  .quiz-page .pick { min-width: 26px; }
+
 }
 </style>
 <style>.pocketlogo{display:none}
@@ -2072,14 +2063,10 @@ dialog:has(.chapter-list) { width: min(92vw, 660px); }
 .quiz-page .count,.keys{color:var(--muted);font-weight:800;font-size:14px;white-space:pre}
 .quiz-page .lessontop{display:flex;align-items:center;gap:14px}
 .quiz-page .lessontop .meter{flex:1;min-width:0}
-.quiz-page .opt{transition:background .14s,border-color .14s,box-shadow .14s,transform .14s}
-.quiz-page .opt.on,.quiz-page .opt.on:has(.pick:hover){background:var(--selected);border-color:var(--blue);box-shadow:0 3px var(--blue-shadow)}
-.quiz-page .opt.on .pick{color:white;background:#0988c3}
-.quiz-page .opt:active:has(.pick:enabled){transform:translateY(2px)}
 .quiz-page .lessonfoot{padding-bottom:max(16px,env(safe-area-inset-bottom))}
 button,a{touch-action:manipulation}
 @media(prefers-reduced-motion:no-preference){
-:root:not([data-motion=off]) .quiz-page .ex,:root:not([data-motion=off]) .feedback{animation:arrive .21s ease-out}
+:root:not([data-motion=off]) .quiz-page .ex,:root:not([data-motion=off]) .lessonpage:not(.real) .feedback{animation:arrive .21s ease-out}
 @keyframes arrive{from{opacity:.35;transform:translateY(7px)}}
 }
 @media(max-width:767px){
@@ -2579,23 +2566,18 @@ body #syncinfo{bottom:auto;top:calc(8px + env(safe-area-inset-top));left:50%;tra
 @media(max-width:767px){
 .bottomnav a{flex:1;min-width:0;align-content:center;gap:4px;padding:4px 0;font-size:clamp(9px,2.32vw,11px)}
 .bottomnav a.active{color:var(--ink);box-shadow:inset 0 0 0 1px var(--blue)}
-.quiz-page .ex:has(.quiz-answer-list){display:flex;flex-direction:column;flex:1}.quiz-page .ex:has(.quiz-answer-list) .quiz-prompt{margin-block:auto;padding-block:16px}.quiz-page .quiz-answer-list{padding-top:6px}.quiz-page .quiz-topic{color:var(--muted);font-size:13px;letter-spacing:.035em;margin:4px 0 7px;font-weight:850}
+.quiz-page .ex:has(.quiz-answer-list){display:flex;flex-direction:column;flex:1}.quiz-page .quiz-answer-list{padding-top:6px}.quiz-page .quiz-topic{color:var(--muted);font-size:13px;letter-spacing:.035em;margin:4px 0 7px;font-weight:850}
 .mobile-instruction:not(:empty){display:block;font-weight:850;font-size:clamp(19px,5.3vw,24px);line-height:1.23;letter-spacing:-.025em}
 .quiz-page .quiz-hint{display:none}
 .quiz-page .quiz-prompt{grid-template-columns:clamp(76px,24vw,118px) minmax(0,1fr);gap:12px;margin:clamp(10px,2.7dvh,30px) 0}
-.quiz-page .quiz-host{transform:scale(1.12)}
+
 .quiz-page .quiz-bubble{margin:0;font-size:clamp(16px,4.15vw,19px);line-height:1.4;font-weight:700;padding:12px;border-radius:19px;background:var(--surface)}
-.quiz-page .quiz-answer-list .opt{margin:0 0 11px;padding:5px 11px;min-height:54px;border-radius:16px;gap:11px;box-shadow:0 3px var(--line);font-size:16px}
-.quiz-page .quiz-answer-list .opt.on{box-shadow:0 3px var(--blue-shadow)}
-.quiz-page .quiz-answer-list .pick{min-width:27px;min-height:27px;width:27px;height:27px;padding:0;border:2px solid var(--line);border-radius:9px;font-size:13px;flex:none}
-.quiz-page .quiz-answer-list .opt:not(.on) .pick{background:transparent;color:var(--muted)}
-.quiz-page .quiz-answer-list .opt.on .pick{border-color:transparent}
 .quiz-page .lessonfoot{padding-top:12px}
 .quiz-page .lessonfoot .primary{min-height:50px;border-radius:16px}
 .quiz-page .quiz-term-list{font-size:14px;gap:9px}
 }
 @media(max-width:379px){.bottomnav a span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.quiz-page .quiz-prompt{grid-template-columns:68px minmax(0,1fr)}}
-@media(max-height:720px){.quiz-page .quiz-prompt{margin:10px 0}.quiz-page .quiz-answer-list .opt{min-height:47px;margin-bottom:8px}}
+
 </style><style>.ownerToggle,.ownerBadge,.ownerRow button,.ownerRow select,.ownerRow input,.ownerPanel details button{font:inherit;font-size:13px;font-weight:750;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:7px 10px;min-width:0;max-width:100%}
 .ownerToggle,.ownerBadge{display:inline-flex;align-items:center;white-space:nowrap;transition:background .16s,color .16s;font-size:11px;letter-spacing:.15px;padding:6px 8px;color:var(--muted);flex:none}
 .ownerToggle[aria-pressed=true],.ownerBadge,.ownerRow button[aria-pressed=true]{color:var(--brandtext);border-color:#72c92f;background:color-mix(in srgb,#75da27 14%,var(--surface))}
@@ -2632,8 +2614,8 @@ button.ownerToggle[aria-pressed=true]{background:color-mix(in srgb,#75da27 16%,v
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
-<style id="dl-fun-v1-style">
-/* === Dinolingo Fun & Personality Update V1 === */
+<style id="dl-fun-v1-5-style">
+/* === Dinolingo Quiz Experience V1.5 === */
 /* Tactile button press/release (transform only, no layout shift) */
 .quiz-page .primary,
 .quiz-page .secondary,
@@ -2653,135 +2635,150 @@ button.ownerToggle[aria-pressed=true]{background:color-mix(in srgb,#75da27 16%,v
   transition-timing-function: cubic-bezier(.2, .8, .2, 1);
 }
 
-/* Answer options: smooth selection, bounce, gentle feedback highlights */
-.quiz-page .opt {
-  transition: transform 140ms cubic-bezier(.22, 1.3, .36, 1), border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
-  transform-origin: center;
+/* Keep the question anchored while the result tray opens. */
+.quiz-page.real{
+ --pass:#54bf14;--pass-deep:#34950b;--pass-tint:#ddfac7;--pass-text:#245c0b;
+ --fail:#f65358;--fail-deep:#d63643;--fail-tint:#ffe3e4;--fail-text:#942330;
+ --miss:#74c745;--miss-tint:#f1fce9;
+ height:100dvh;overflow:hidden;
 }
-.quiz-page .opt:active:not(:has(button:disabled)) {
-  transform: scale(0.985);
-  transition-duration: 65ms;
+[data-theme=dark] .quiz-page.real{
+ --pass:#7bd840;--pass-deep:#47ac1b;--pass-tint:#20462d;--pass-text:#bcff91;
+ --fail:#ff7379;--fail-deep:#d83e50;--fail-tint:#512d37;--fail-text:#ffb7bb;
+ --miss:#67b451;--miss-tint:#20382d;
 }
-@keyframes dl-opt-bounce {
-  0% { transform: scale(1); }
-  45% { transform: scale(1.022); }
-  100% { transform: scale(1); }
+.quiz-page.real .lessontop{flex:none;padding-block:max(env(safe-area-inset-top),clamp(10px,2vh,22px)) 9px}
+.quiz-page.real .dl-topic-row{width:min(92%,650px);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;flex:none}
+.quiz-page.real .dl-topic-row .quiz-topic{max-width:calc(100% - 204px)}
+.quiz-page.real .quiz-topic{margin:0;overflow-wrap:anywhere;font-size:14px;font-weight:800;line-height:1.35;letter-spacing:0}
+.quiz-page.real .lessonmain,.quiz-page.real:has(.feedback) .lessonmain{
+ overflow:auto;overscroll-behavior:contain;min-height:0;flex:1 1 0;width:100%;
+ padding:clamp(10px,3vh,36px) max(4%,(100% - 650px)/2) 24px;
 }
-@keyframes dl-opt-shake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-4px); }
-  40% { transform: translateX(4px); }
-  65% { transform: translateX(-3px); }
-  85% { transform: translateX(2px); }
+.quiz-page .ex{flex:none}
+.quiz-page .cat>button:disabled{opacity:1}
+
+.quiz-page .quiz-prompt{margin:0 0 clamp(14px,2.3vh,26px)}
+.quiz-page button.quiz-host{background:none;padding:0;border:0;width:100%;opacity:1;transform:none;filter:none;border-radius:30%;isolation:isolate}
+.quiz-page .quiz-host:focus-visible{outline:3px dashed var(--blue)}
+.quiz-page .quiz-host canvas{z-index:1}
+.quiz-page .quiz-bubble{font-weight:760;letter-spacing:-.01em}
+.quiz-page .term{color:inherit;text-decoration-color:var(--brandtext);text-decoration-thickness:2px;text-underline-offset:4px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.quiz-page .chips .term{color:var(--brandtext)}
+.quiz-page .quiz-answer-list .opt{font-size:16px;min-height:60px;margin:0 0 14px}
+.quiz-page .opt,.quiz-page .numrow{
+ --face:var(--surface);--edge:var(--line);--base:var(--line);--mark:transparent;--text:var(--ink);
 }
-@keyframes dl-correct-glow {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.015); }
-  100% { transform: scale(1); }
+.quiz-page [data-state=selected]{--face:var(--selected);--edge:var(--blue);--base:var(--blue-shadow);--mark:#0c95d8}
+.quiz-page [data-state=correct]{--face:var(--pass-tint);--edge:var(--pass);--base:var(--pass-deep);--mark:#42a60a;--text:var(--pass-text)}
+.quiz-page [data-state=wrong]{--face:var(--fail-tint);--edge:var(--fail);--base:var(--fail-deep);--mark:#ea404a;--text:var(--fail-text)}
+.quiz-page [data-state=missed]{--face:var(--miss-tint);--edge:var(--miss);--base:var(--miss);--text:var(--pass-text)}
+.quiz-page .opt,.quiz-page .numrow .short{
+ position:relative;background:var(--face);color:var(--text);border:2px solid var(--edge);box-shadow:0 3px var(--base);
+ font-weight:600;border-radius:16px;transition:transform 90ms ease,background-color .17s,color .17s,border-color .17s,box-shadow .17s;
 }
-:root:not([data-motion="off"]) .quiz-page:not(.quiz-correct):not(.quiz-incorrect) .opt.on {
-  animation: dl-opt-bounce 200ms cubic-bezier(.22, 1.35, .36, 1);
+.quiz-page .opt{gap:12px;padding:9px 13px;line-height:1.38;margin:10px 0}
+.quiz-page .opt>span{min-width:0;overflow-wrap:anywhere}
+.quiz-page .opt .pick,.quiz-page .dl-input-mark{
+ display:grid;place-items:center;border-radius:10px;background:var(--mark);color:white;
+ border:2px solid transparent;padding:0;flex:none;width:31px;height:31px;min-height:0;min-width:0;opacity:1;
+ transition:background-color .16s;line-height:1;font-size:15px;font-weight:850;
 }
-.quiz-page.quiz-correct .opt.on {
-  border-color: var(--green, #58cc02);
-  box-shadow: 0 2px 0 rgba(88, 204, 2, .35);
+.quiz-page .opt[data-state=default] .pick{color:var(--muted);border-color:var(--line)}
+.quiz-page .opt[data-state=missed] .pick{color:var(--pass-text);border-color:var(--miss);background:var(--surface)}
+.quiz-page .opt:has(.pick:focus-visible){outline:3px solid var(--ink);outline-offset:4px}
+.quiz-page .opt .pick:focus-visible{outline:none}
+.quiz-page .opt:has(.pick:disabled),.quiz-page .opt.dl-order:has(button:disabled){cursor:default}
+.quiz-page .opt[data-state=wrong] .term{ text-decoration-color:currentColor }
+.quiz-page .dl-mark{width:80%;height:80%}
+.quiz-page .numrow{position:relative;align-items:center}
+.quiz-page .dl-input-mark{position:absolute;right:12px}
+.quiz-page .numrow:has(.dl-input-mark) .short{padding-right:52px;opacity:1;-webkit-text-fill-color:var(--text)}
+.quiz-page .dl-move{border:0;border-radius:10px;background:var(--soft);min-width:34px;height:36px}
+.quiz-page .dl-move:disabled{visibility:hidden}
+.quiz-page .dl-pair{color:inherit;font-size:14px}
+.quiz-page .dl-match .opt{gap:7px}
+@media(hover:hover){
+ .quiz-page .opt[data-state=default]:has(button:enabled):hover{background:color-mix(in srgb,var(--surface),var(--blue) 5%);transform:translateY(-1px);box-shadow:0 4px var(--base)}
 }
-:root:not([data-motion="off"]) .quiz-page.quiz-correct .opt.on {
-  animation: dl-correct-glow 280ms ease-out;
+.quiz-page .opt:active:has(button:enabled){transform:translateY(2px) scale(.992)}
+@keyframes dl-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes dl-select{0%{transform:scale(.97)}60%{transform:scale(1.012)}}
+@keyframes dl-yes{20%{transform:scale(.986)}50%{transform:translateY(-4px) scale(1.012)}80%{transform:translateY(1px)}}
+@keyframes dl-no{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@keyframes dl-halo{0%{opacity:.4}100%{opacity:0;transform:scale(1.025,1.16)}}
+.quiz-page [data-state=selected].opt{animation:dl-select .21s ease-out}
+.quiz-page [data-state=correct]{animation:dl-yes .4s ease-out}
+.quiz-page .opt[data-state=correct]:after{content:"";position:absolute;inset:-2px;pointer-events:none;border-radius:inherit;box-shadow:0 0 0 4px var(--pass);opacity:0;animation:dl-halo .46s ease-out}
+.quiz-page [data-state=wrong]{animation:dl-no .31s ease-out}
+.dl-mark path{stroke-dasharray:1;animation:dl-draw .24s ease-out both}
+.quiz-page.quiz-correct .blank{border-color:var(--pass)}
+.quiz-page.quiz-incorrect .blank{border-color:var(--fail)}
+
+/* The explanation scrolls independently of Continue. */
+.quiz-page.real .lessonfoot{flex:none;overflow:visible;max-height:none;position:relative}
+.quiz-page.quiz-correct{--tray:var(--pass-tint);--tone:var(--pass-text);--action:#58cc02;--depth:#399909;--btn-text:#143803;--symbol:#42a60a}
+.quiz-page.quiz-incorrect{--tray:var(--fail-tint);--tone:var(--fail-text);--action:#ff666d;--depth:#db3949;--btn-text:#4c0d12;--symbol:#ec434d}
+.quiz-page.real:has(.feedback) .lessonfoot{background:var(--tray);border-color:transparent;animation:dl-tray .22s ease-out}
+.quiz-page.real .feedback{background:none;color:var(--tone);padding:0;gap:17px;align-items:center}
+.quiz-page.real .feedback>svg{color:white;background:var(--symbol);padding:10px;width:30px;height:30px;stroke-width:3.2;align-self:flex-start;animation:dl-pop .34s ease-out}
+.quiz-page.real .feedback-copy{overflow-y:auto;scrollbar-width:thin;max-height:32dvh;overscroll-behavior:contain;overflow-wrap:anywhere;padding:2px 3px 4px}
+.quiz-page.real .feedback h3{font-size:clamp(19px,2vw,24px);font-weight:900;line-height:1.16;letter-spacing:-.02em}
+.quiz-page .dl-explanation{font-size:16px;color:var(--ink);margin-top:6px;line-height:1.45}
+.quiz-page .dl-fb-kicker{display:block;font-weight:800;font-size:13px;margin-bottom:4px}
+.quiz-page .feedback .answer{color:var(--tone);margin-bottom:4px}
+.quiz-page .feedback .term{text-decoration-color:currentColor}
+.quiz-page.real .feedback .primary{flex:none;background:var(--action);border-color:var(--action);color:var(--btn-text);box-shadow:0 4px var(--depth);min-height:50px;min-width:175px}
+@keyframes dl-tray{from{transform:translateY(12px);opacity:.5}}
+@keyframes dl-pop{0%{transform:scale(.65)}60%{transform:scale(1.13)}}
+@media(max-width:767px){
+ .quiz-page.real .dl-topic-row{min-height:42px;gap:6px}
+ .quiz-page.real .quiz-topic{font-size:13px}
+ .quiz-page.real .dl-topic-row .quiz-topic{max-width:calc(100% - 166px)}
+ .quiz-page.real .lessonmain,.quiz-page.real:has(.feedback) .lessonmain{padding-top:6px}
+ .quiz-page .quiz-prompt{margin:clamp(12px,2.7vh,25px) 0}
+ .quiz-page .quiz-answer-list .opt{min-height:54px;padding:8px 10px;gap:10px;margin-bottom:12px}
+ .quiz-page.real .feedback{display:grid;gap:9px 10px}
+ .quiz-page.real .feedback>svg{width:24px;height:24px;padding:7px}
+ .quiz-page .dl-explanation{font-size:14px}
+ .quiz-page.real .feedback-copy{max-height:25dvh}
+ .quiz-page .dl-match .opt{padding:7px;display:grid;grid-template-columns:1fr auto;gap:5px}
+ .quiz-page .dl-match .opt span{grid-column:1/-1}
+ .quiz-page .dl-pair{grid-area:1/2}
+ .quiz-page .dl-match .pick{width:25px;height:25px}
 }
-.quiz-page.quiz-incorrect .opt.on {
-  border-color: #d95a63;
-  box-shadow: 0 2px 0 rgba(217, 90, 99, .28);
+@media(max-height:720px){
+ .quiz-page .quiz-prompt{margin:10px 0}
+ .quiz-page .quiz-answer-list .opt{min-height:46px;margin-bottom:9px;padding-block:6px}
+ .quiz-page.real .lessontop{padding-block:max(env(safe-area-inset-top),5px) 5px;min-height:46px}
 }
-:root:not([data-motion="off"]) .quiz-page.quiz-incorrect .opt.on {
-  animation: dl-opt-shake 280ms ease-in-out;
+@media(max-height:480px){
+ .quiz-page.real .dl-topic-row{min-height:32px}
+ .quiz-page.real .quiz-topic{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ .quiz-page.real .feedback-copy{max-height:22dvh}
+ .quiz-page.real .lessonfoot{padding-block:6px 10px}
+ .quiz-page.real .feedback .primary{min-height:40px}
+}
+@media(max-height:720px) and (max-width:767px){
+ .quiz-page.real .feedback h3{font-size:17px}
+ .quiz-page.real .feedback-copy{max-height:21dvh}
+ .quiz-page.real .feedback{gap:7px}
+ .quiz-page.real .lessonfoot{padding-block:8px max(12px,env(safe-area-inset-bottom))}
+ .quiz-page.real .feedback .primary{min-height:44px}
+ .quiz-page .quiz-bubble{font-size:15px;line-height:1.28;padding:8px}
+ .quiz-page .quiz-prompt{margin-block:8px}
+ .quiz-page .quiz-answer-list{padding-top:2px}
+ .quiz-page .quiz-answer-list .opt{font-size:15px;line-height:1.26;gap:8px;margin-bottom:8px;padding:5px 8px}
+ .quiz-page.real .dl-topic-row{min-height:38px}
+ .quiz-page .dl-explanation{margin-top:4px;line-height:1.32}
 }
 
-/* Progress bar: smooth interpolation, pulse, shimmer, golden highlight */
-.quiz-page .meter {
-  position: relative;
-}
-.quiz-page .meter i {
-  position: relative;
-  overflow: hidden;
-  transition: width 420ms cubic-bezier(.22, 1, .36, 1), background-color 260ms ease, box-shadow 260ms ease;
-}
-@keyframes dl-meter-pulse {
-  0% { transform: scaleY(1); }
-  45% { transform: scaleY(1.22); }
-  100% { transform: scaleY(1); }
-}
-@keyframes dl-meter-sheen {
-  0% { transform: translateX(-100%); opacity: 0; }
-  30% { opacity: 0.7; }
-  100% { transform: translateX(180%); opacity: 0; }
-}
-:root:not([data-motion="off"]) .quiz-page .meter.dl-pulse i {
-  animation: dl-meter-pulse 340ms cubic-bezier(.22, 1.3, .36, 1);
-}
-:root:not([data-motion="off"]) .quiz-page .meter.dl-sheen i::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 55%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent);
-  animation: dl-meter-sheen 650ms ease-out;
-  pointer-events: none;
-}
-.quiz-page .meter.dl-gold i {
-  background: linear-gradient(90deg, #58cc02 0%, #ffc800 55%, #ffde59 100%);
-  box-shadow: 0 0 10px rgba(255, 200, 0, .55);
-}
-
-/* Feedback panel entrance + subtle icon pop */
-@keyframes dl-fb-enter {
-  0% { opacity: 0; transform: translateY(14px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-@keyframes dl-icon-pop {
-  0% { transform: scale(0.75); }
-  60% { transform: scale(1.12); }
-  100% { transform: scale(1); }
-}
-:root:not([data-motion="off"]) .quiz-page .feedback {
-  animation: dl-fb-enter 220ms cubic-bezier(.22, 1, .36, 1);
-}
-:root:not([data-motion="off"]) .quiz-page .feedback > svg {
-  animation: dl-icon-pop 280ms cubic-bezier(.22, 1.4, .36, 1);
-}
-.quiz-page .feedback.dl-comeback {
-  border-color: rgba(28, 176, 246, .45);
-}
-.quiz-page .feedback.dl-combo {
-  border-color: rgba(255, 200, 0, .65);
-}
-.quiz-page .feedback .dl-fb-kicker {
-  display: inline-block;
-  margin-bottom: 3px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .01em;
-  line-height: 1.35;
-}
-.quiz-page .feedback .dl-fb-kicker.combo {
-  background: rgba(255, 200, 0, .2);
-  color: #8a5a00;
-}
-.quiz-page .feedback .dl-fb-kicker.comeback {
-  background: rgba(28, 176, 246, .16);
-  color: #0b6999;
-}
-[data-theme="dark"] .quiz-page .feedback .dl-fb-kicker.combo {
-  background: rgba(255, 200, 0, .24);
-  color: #ffe270;
-}
-[data-theme="dark"] .quiz-page .feedback .dl-fb-kicker.comeback {
-  background: rgba(28, 176, 246, .24);
-  color: #8bd8ff;
-}
-
+.quiz-page [data-active=true]{outline:2px solid var(--blue);outline-offset:2px}
+.quiz-page.real .feedback>svg path{stroke-dasharray:60;animation:dl-stroke .32s ease-out}
+@keyframes dl-stroke{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
+@media(max-width:374px){.quiz-page.real .dl-topic-row .quiz-topic{max-width:calc(100% - 146px)}}
+.quiz-page.real .feedback-copy:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
+.quiz-page .numrow:has(.dl-input-mark):has(span) .dl-input-mark{right:44px}
 /* Gentle heart loss reaction (no harsh screen flash) */
 @keyframes dl-heart-tick {
   0% { transform: scale(1) rotate(0deg); }
@@ -2793,167 +2790,125 @@ button.ownerToggle[aria-pressed=true]{background:color-mix(in srgb,#75da27 16%,v
   animation: dl-heart-tick 380ms cubic-bezier(.22, 1, .36, 1);
 }
 
-/* Compact in-lesson combo pill */
-.dl-topic-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
+/* Shared tier palette for the meter, character particles and best run. */
+[data-tier="2"],.dl-tier-2{--accent:#63cf1f;--deep:#329809;--badge-ink:#153d02}
+[data-tier="3"],.dl-tier-3{--accent:#28bcff;--deep:#038acf;--badge-ink:#003b60}
+[data-tier="5"],.dl-tier-5{--accent:#a25bfa;--deep:#7833da;--badge-ink:#fff}
+[data-tier="8"],.dl-tier-8{--accent:#ff9a2c;--deep:#e8620a;--badge-ink:#602600}
+[data-tier="10"],.dl-tier-10{--accent:#ffd42e;--deep:#e39c00;--badge-ink:#633800}
+.dl-badge-slot{flex:none;transition:opacity .32s ease;position:relative}
+.dl-badge-slot.fading{opacity:0}
+.dl-combo-pill{
+ display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;border-radius:999px;
+ font-size:14px;line-height:1.3;font-weight:900;padding:5px 13px 5px 9px;
+ background:linear-gradient(170deg,color-mix(in srgb,var(--accent),white 18%),var(--accent) 65%);
+ color:var(--badge-ink);box-shadow:0 3px var(--deep),inset 0 2px #ffffff40;
 }
-.dl-topic-row .quiz-topic {
-  margin: 0;
-  min-width: 0;
-  flex: 1 1 auto;
+.dl-combo-pill[data-tier="5"]{background:linear-gradient(155deg,#9850ec,#8433da)}
+.dl-combo-pill[data-tier="10"]{background:linear-gradient(125deg,#ffbf0f,#ffea83 47%,#ffc116 75%)}
+.dl-combo-pill .dl-emblem{width:1.52em;height:1.52em;color:white;filter:drop-shadow(0 1.5px var(--deep))}
+.dl-combo-pill[data-tier="3"] .dl-emblem,.dl-combo-pill[data-tier="5"] .dl-emblem{color:#fff190}
+.dl-combo-pill[data-tier="8"] .dl-emblem{color:#fe4828}
+.dl-combo-pill[data-tier="10"] .dl-emblem{color:#a46700}
+.dl-combo-pill.milestone{transform-origin:right center;animation:dl-milestone 1.48s cubic-bezier(.2,.76,.26,1)}
+.dl-combo-pill.milestone .dl-emblem{animation:dl-twinkle .75s ease-out}
+@keyframes dl-milestone{
+ 0%{transform:scale(.85)}16%{transform:scale(1.21);box-shadow:0 3px var(--deep),0 0 0 6px color-mix(in srgb,var(--accent) 20%,transparent)}
+ 29%,78%{transform:scale(1.12);box-shadow:0 3px var(--deep),0 4px 16px color-mix(in srgb,var(--accent) 43%,transparent)}
 }
-.dl-combo-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 1.2;
-  white-space: nowrap;
-  background: rgba(88, 204, 2, .14);
-  color: #2f7a00;
-  border: 1px solid rgba(88, 204, 2, .32);
-  transform-origin: center;
+@keyframes dl-twinkle{0%{transform:rotate(-22deg) scale(.38)}45%{transform:rotate(14deg) scale(1.25)}75%{transform:rotate(-6deg)}}
+@media(max-width:767px){
+ .dl-topic-row .dl-combo-pill{font-size:12px;padding:4px 8px 4px 6px;gap:3px}
+ .dl-topic-row .dl-badge-slot{padding-left:24px}
 }
-.dl-combo-pill.gold {
-  background: rgba(255, 200, 0, .2);
-  color: #8a5a00;
-  border-color: rgba(255, 200, 0, .55);
+@media(max-width:374px){
+ .dl-topic-row .dl-combo-pill{font-size:11px}
+ .dl-topic-row .dl-badge-slot{padding-left:17px}
 }
-[data-theme="dark"] .dl-combo-pill {
-  background: rgba(88, 204, 2, .2);
-  color: #9df060;
-  border-color: rgba(88, 204, 2, .4);
+.quiz-page .meter{height:16px;overflow:visible;box-shadow:inset 0 2px 2px #001c1912}
+.quiz-page .meter i{
+ position:relative;background-color:var(--accent,var(--green));box-shadow:inset 0 -2px #0001;
+ transition:width .46s cubic-bezier(.18,.88,.24,1),background-color .26s,box-shadow .26s;
 }
-[data-theme="dark"] .dl-combo-pill.gold {
-  background: rgba(255, 200, 0, .22);
-  color: #ffe270;
-  border-color: rgba(255, 200, 0, .55);
-}
-@keyframes dl-pill-pop {
-  0% { transform: scale(0.8); opacity: 0; }
-  65% { transform: scale(1.08); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
-}
-:root:not([data-motion="off"]) .dl-combo-pill {
-  animation: dl-pill-pop 240ms cubic-bezier(.22, 1.4, .36, 1);
-}
+.quiz-page .meter i:before{content:"";position:absolute;inset:3px 6px auto;height:4px;border-radius:10px;background:#ffffff66}
+.dl-sweep{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 36%,#ffffffc4 49%,transparent 62%) 170% 0/300% 100% no-repeat;animation:dl-shine .67s ease-out both}
+.dl-sweep:after{content:"";position:absolute;right:-4px;top:-3px;width:19px;height:22px;background:white;clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%);animation:dl-tip .75s ease-out both}
+.dl-lit .dl-sweep{animation-name:dl-shine,dl-pulse;animation-duration:.72s,.43s}
+.dl-lit:not(.dl-tier-0) i{box-shadow:0 0 12px color-mix(in srgb,var(--accent),transparent 50%),inset 0 -2px #0001}
+.dl-lit.dl-final .dl-sweep{animation-duration:.65s,.52s;animation-iteration-count:2,1}
+.dl-lit.dl-final .dl-sweep:after{background:#fff2a2}
+@keyframes dl-shine{from{background-position:110% 0}to{background-position:-10% 0}}
+@keyframes dl-pulse{40%{transform:scaleY(1.22)}}
+@keyframes dl-tip{0%,100%{opacity:0;transform:scale(.25)}48%{opacity:1;transform:rotate(90deg) scale(1.15)}}
+.dl-burst-layer,.dl-spark{position:absolute;inset:0;pointer-events:none}
+.dl-spark{animation:dl-fly .83s cubic-bezier(.15,.7,.28,1) both}
+.dl-spark:after{content:"";position:absolute;left:48%;top:49%;width:8%;height:12%;border-radius:3px;background:var(--sc);transform:rotate(var(--rot))}
+.dl-spark:nth-child(odd):after{width:14%;height:14%;clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%)}
+[data-tier="10"] .dl-spark{animation-duration:1.25s}
+@keyframes dl-fly{0%{opacity:0;transform:scale(.35)}30%,62%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
 
-/* Lightweight sparkle burst (pure CSS transform/opacity) */
-.dl-burst-layer {
-  position: relative;
-  width: 100%;
-  height: 0;
-  pointer-events: none;
-  z-index: 4;
+/* Victory stage. Only the V6 rig moves Dino. */
+.victory{padding-block:24px;overflow-wrap:anywhere}
+.victory.perfect{--heroSize:clamp(150px,29vh,248px);background:var(--bg)}
+.victory.perfect .party:before{width:155%;background:radial-gradient(circle,#ffdf5980 0%,#ffd33847 40%,#ffce2000 71%);box-shadow:none}
+.victory.perfect .party:after{background:#ebae143d}
+.victory.perfect h1{color:#a86000}
+[data-theme=dark] .victory.perfect h1{color:#ffda49}
+.victory .dl-badge-slot{margin-top:14px}
+.victory .dl-combo-pill{padding:6px 15px 6px 10px;font-size:15px}
+.dl-crown,.dl-star{position:absolute;pointer-events:none;color:#ffca14;filter:drop-shadow(0 2px #de9503);width:16%}
+.dl-crown{top:-8%;left:50%;width:22%;transform:translateX(-50%) rotate(-9deg)}
+.dl-star.star0{left:-8%;top:18%;transform:rotate(-19deg)}
+.dl-star.star1{left:-16%;top:60%;width:12%}
+.dl-star.star2{right:-11%;top:53%;width:14%;transform:rotate(16deg)}
+.dl-star.star3{right:2%;top:12%;width:12%}
+.victory .dl-emblem{aspect-ratio:1}
+.victory .award strong{font-variant-numeric:tabular-nums}
+.award.book{--tone:#ad86ff}
+.award.book strong{font-size:clamp(12px,3.45vw,21px)}
+.victory .recap{flex-wrap:wrap;gap:5px 18px}
+.victory .recap>b{color:var(--brandtext)}
+@media(max-width:520px){
+ .victory .award.book strong{flex-direction:column;gap:1px}
+ .victory .party{--heroSize:min(54vw,29vh)}
+ .victory:not(.perfect) .party{--heroSize:min(45vw,23vh)}
+ .victory h1{font-size:clamp(25px,7.4vw,32px)}
+ .victory .awards{margin:20px auto 16px}
+ .victory .award strong{font-size:clamp(14px,4.4vw,20px)}
+ .victory .award.book strong{font-size:clamp(12px,3.45vw,17px)}
+ .victory .primary{margin-top:20px}
 }
-.dl-spark {
-  position: absolute;
-  left: 50%;
-  top: -12px;
-  width: 9px;
-  height: 9px;
-  border-radius: 3px;
-  background: var(--sc, #ffc800);
-  opacity: 0;
-  pointer-events: none;
+@media(max-height:670px){
+ .victory{padding-block:18px 10px}
+ .victory .party{--heroSize:min(47vw,24vh)}
+ .victory h1{margin-top:6px}
+ .victory .dl-badge-slot{margin-top:8px}
+ .victory .primary{margin-top:14px}
 }
-@keyframes dl-spark-fly {
-  0% { opacity: 1; transform: translate(-50%, 0) scale(0.5) rotate(0deg); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), var(--dy)) scale(1.1) rotate(var(--rot)); }
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-motion=off]) .victory h1{animation:prize .42s .15s both}
+ :root:not([data-motion=off]) .victory .dl-badge-slot{animation:prize .38s .25s both}
+ :root:not([data-motion=off]) .victory .party i{animation:dl-launch 1.52s var(--wait) cubic-bezier(.18,.7,.36,1) both}
+ :root:not([data-motion=off]) .dl-star svg{animation:dl-twinkle .85s .14s both}
+ :root:not([data-motion=off]) .dl-star:nth-child(even) svg{animation-delay:.38s}
+ :root:not([data-motion=off]) .dl-crown svg{animation:dl-crown 1.6s ease-out both}
 }
-:root:not([data-motion="off"]) .dl-spark {
-  animation: dl-spark-fly 680ms cubic-bezier(.16, .84, .32, 1) forwards;
+@keyframes dl-launch{
+ 0%{opacity:0;transform:translate(calc(var(--side) * min(46vw,325px)),110px) rotate(0deg)}
+ 15%,65%{opacity:1}
+ 55%{transform:translate(var(--x),calc(var(--y) - 50px)) rotate(var(--angle))}
+ 100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 90px)) rotate(calc(var(--angle) + 180deg))}
 }
-
-/* Perfect lesson celebration enhancement */
-.completion.perfect .party::before {
-  background: rgba(255, 200, 0, .22);
-  box-shadow: 0 0 0 18px rgba(255, 200, 0, .09), 0 0 38px rgba(255, 200, 0, .22);
+@keyframes dl-crown{0%{opacity:0;transform:translateY(14px) scale(.35)}30%{opacity:1;transform:translateY(-6px) scale(1.1)}60%{transform:translateY(3px)}85%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){
+ :is(.quiz-page,.victory) *,:is(.quiz-page,.victory) *::after{animation:none!important;transition:none!important}
+ .dl-sweep{display:none}
 }
-.completion.perfect h1 {
-  color: #a86b00;
-}
-[data-theme="dark"] .completion.perfect h1 {
-  color: #ffd84d;
-}
-.completion .dl-perfect-sub {
-  margin-top: -2px;
-  font-weight: 700;
-  font-size: 15px;
-  max-width: 34ch;
-  text-align: center;
-  line-height: 1.45;
-  opacity: .92;
-}
-.completion .dl-perfect-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 800;
-  background: rgba(255, 200, 0, .2);
-  color: #8a5a00;
-  border: 1px solid rgba(255, 200, 0, .48);
-}
-[data-theme="dark"] .completion .dl-perfect-badge {
-  background: rgba(255, 200, 0, .2);
-  color: #ffe270;
-  border-color: rgba(255, 200, 0, .45);
-}
-.completion .dl-recovery-note {
-  font-size: 13px;
-  font-weight: 700;
-  color: #0b6999;
-  margin-top: -2px;
-}
-[data-theme="dark"] .completion .dl-recovery-note {
-  color: #8bd8ff;
-}
-.completion.perfect .award.target {
-  box-shadow: 0 0 0 2px rgba(255, 200, 0, .55);
-}
-
-/* Mobile narrow screens (320px+) */
-@media (max-width: 420px) {
-  .dl-combo-pill {
-    font-size: 11px;
-    padding: 3px 8px;
-  }
-  .quiz-page .feedback .dl-fb-kicker {
-    font-size: 10.5px;
-  }
-}
-
-/* Respect prefers-reduced-motion strictly */
-@media (prefers-reduced-motion: reduce) {
-  .quiz-page .primary,
-  .quiz-page .secondary,
-  .completion .primary,
-  .quiz-page .iconbtn,
-  .quiz-page .introbtn,
-  .quiz-page .opt,
-  .quiz-page .meter i,
-  .quiz-page .feedback,
-  .quiz-page .feedback > svg,
-  .quiz-page .lesson-hearts.dl-heart-lost,
-  .dl-combo-pill,
-  .dl-spark {
-    animation: none !important;
-    transition: none !important;
-  }
-  .dl-burst-layer { display: none !important; }
-}
-[data-motion="off"] .dl-burst-layer { display: none !important; }
+[data-motion=off] :is(.quiz-page,.victory) *,[data-motion=off] :is(.quiz-page,.victory) *::after{animation:none!important;transition:none!important}
+[data-motion=off] .dl-sweep{display:none}
+.victory .award.book strong{flex-direction:column;gap:2px;line-height:1.15}
+.victory .award.book svg{width:clamp(16px,4.8vw,25px)}
+.victory .primary:focus-visible{outline-color:var(--brandtext)}
 </style>
 </head>
 <body><dialog id="installDino" aria-labelledby="installHeading">
@@ -21675,7 +21630,7 @@ function play(kind) {
   try {
     const player = soundPlayers.get(kind);
     if (!player) return;
-    activeSound?.pause();
+    if (kind !== "complete") activeSound?.pause();
     if (player.currentTime > 0) player.currentTime = 0;
     activeSound = player;
     player.play().catch(() => {});
@@ -22143,11 +22098,11 @@ function CharacterFeedback({ tone, characterId = "dino", title, explanation, act
           ? (0, jsx_runtime_1.jsx)(lucide_1.CircleX, { "aria-hidden": "true" })
           : (0, jsx_runtime_1.jsx)(require("src/Art").Art, { name:"sparkle",size:32,"aria-hidden": "true" }),
       (0, jsx_runtime_1.jsxs)("div", {
-        className: "feedback-copy",
+        className: "feedback-copy", tabIndex: showCharacter ? undefined : 0,
         children: [
-          kicker && (0, jsx_runtime_1.jsx)("span", { className: "dl-fb-kicker " + (extraClass.includes("dl-combo") ? "combo" : "comeback"), children: kicker }),
+          kicker && (0, jsx_runtime_1.jsx)("span", { className: "dl-fb-kicker", children: kicker }),
           (0, jsx_runtime_1.jsx)("h3", { children: title || defaultTitle }),
-          (0, jsx_runtime_1.jsx)("p", { children: defaultDesc }),
+          (0, jsx_runtime_1.jsx)(showCharacter ? "p" : "div", { className:"dl-explanation",children: defaultDesc }),
         ],
       }),
       showCharacter && (0, jsx_runtime_1.jsx)(char_1.Character, { id: characterId, context: "feedback", size: "var(--feedback-character-size)", animation: anim, decorative: true, className: "feedback-char" }),
@@ -22178,13 +22133,13 @@ const lucide_1 = require("lucide-react");
 const mn_1 = require("src/localization/mn");
 const char_1 = require("src/characters/Character");
 const bubble_1 = require("src/characters/CharacterSpeechBubble");
-function Meter({ value, max = 100, label, extraClass = "" }) {
+function Meter({ value, max = 100, label, extraClass = "", effectKey = 0 }) {
   const safeMax = Math.max(1, max);
   const clamped = Math.max(0, Math.min(safeMax, value));
   return (0, jsx_runtime_1.jsx)("div", {
     className: "meter" + (extraClass ? " " + extraClass : ""), role: "progressbar", "aria-label": label,
     "aria-valuemin": 0, "aria-valuemax": safeMax, "aria-valuenow": clamped,
-    children: (0, jsx_runtime_1.jsx)("i", { style: { width: Math.max(0, Math.min(100, (100 * value) / safeMax)) + "%" } }),
+    children: (0, jsx_runtime_1.jsx)("i", { style: { width: (100 * clamped / safeMax) + "%" }, children: effectKey && clamped ? (0, jsx_runtime_1.jsx)("span", {className:"dl-sweep","aria-hidden":true},effectKey) : null }),
   });
 }
 function Modal({ title, onClose, children }) {
@@ -23765,13 +23720,14 @@ const PERFECT_TITLES = [
 ];
 
 const COMBO_LABELS = {
+  2: "2 дараалан зөв!",
   3: "3 дараалан зөв!",
   5: "5 дараалан зөв!",
   8: "8 дараалан зөв!",
   10: "10 дараалан зөв!"
 };
 
-const MILESTONES = [3, 5, 8, 10];
+const MILESTONES = Object.keys(COMBO_LABELS).map(Number);
 
 function getCharacterPool(characterId, kind) {
   const ch = Object.hasOwn(DIALOGUE, characterId) ? characterId : "dino";
@@ -23802,7 +23758,7 @@ function pickPerfectTitle(historyRef) {
 
 // Priority resolution for answer feedback (called ONCE inside check()):
 // 1. Corrected mistake (comeback)
-// 2. Combo milestone (3, 5, 8, 10)
+// 2. Combo milestone (2, 3, 5, 8, 10)
 // 3. Rare personality dialogue (~8% chance on eligible ordinary correct answers)
 // 4. Normal character feedback
 function resolveFeedback({ characterId, ok, isComeback, comboMilestone, historyRef }) {
@@ -23825,12 +23781,11 @@ function resolveFeedback({ characterId, ok, isComeback, comboMilestone, historyR
     };
   }
   if (comboMilestone) {
-    const label = COMBO_LABELS[comboMilestone] || (comboMilestone + " дараалан зөв!");
     const useComboLine = comboMilestone >= 5;
     return {
       kind: "combo",
       title: pickDialogue(characterId, useComboLine ? "combo" : "correct", historyRef),
-      kicker: label,
+      kicker: null,
       reaction: comboMilestone >= 5 ? "celebration" : "correct",
       sfx: "combo" + comboMilestone
     };
@@ -23855,8 +23810,7 @@ function resolveFeedback({ characterId, ok, isComeback, comboMilestone, historyR
 
 // Lightweight Web Audio API synthesizer (single AudioContext, zero downloads, respects sound setting)
 let audioCtx = null;
-let lastSfxAt = 0;
-let activeTimer = 0;
+let lastSelect = -Infinity;
 
 function getCtx() {
   if (typeof window === "undefined") return null;
@@ -23895,6 +23849,10 @@ const SFX_PATTERNS = {
     tone(ctx, 554.37, 0.08, 0.16, 0.06, "sine");
     tone(ctx, 659.25, 0.16, 0.24, 0.07, "triangle");
   },
+  combo2: (ctx) => {
+    tone(ctx, 493.88, 0, .14, .065, "triangle");
+    tone(ctx, 622.25, .07, .18, .06);
+  },
   combo3: (ctx) => {
     tone(ctx, 523.25, 0, 0.13, 0.06, "triangle");
     tone(ctx, 659.25, 0.08, 0.2, 0.065, "triangle");
@@ -23925,27 +23883,17 @@ const SFX_PATTERNS = {
   }
 };
 
-function playSfx(kind, delayMs = 0) {
-  const G = require("src/game");
-  if (!G.useGame.getState().settings.sound) return;
+// Schedule the whole phrase on the audio clock in the originating gesture.
+function playSfx(kind) {
+  if (!require("src/game").useGame.getState().settings.sound) return;
   const fn = SFX_PATTERNS[kind];
-  if (!fn) return;
-  const now = Date.now();
-  // Prevent overlapping duplicate reward sounds within a short window
-  if (kind !== "select" && now - lastSfxAt < 180) return;
-  lastSfxAt = now;
-  const run = () => {
-    if (!require("src/game").useGame.getState().settings.sound) return;
-    const ctx = getCtx();
-    if (!ctx) return;
-    try { fn(ctx); } catch {}
-  };
-  if (delayMs > 0) {
-    if (activeTimer) clearTimeout(activeTimer);
-    activeTimer = setTimeout(() => { activeTimer = 0; run(); }, delayMs);
-  } else {
-    run();
+  const ctx = fn && getCtx();
+  if (!ctx) return false;
+  if (kind === "select") {
+    if (ctx.currentTime - lastSelect < .045) return;
+    lastSelect = ctx.currentTime;
   }
+  try { fn(ctx); return true; } catch { return false; }
 }
 
 exports.DIALOGUE = DIALOGUE;
@@ -23958,34 +23906,61 @@ exports.playSfx = playSfx;
 },
 "src/real":function(module,exports,require){
 const R=require("react"),h=R.createElement,Rt=require("react-router-dom"),G=require("src/game"),Fun=require("src/fun"),mn=require("src/localization/mn"),UI=require("src/components/UI"),FB=require("src/characters/CharacterFeedback").CharacterFeedback,LessonBubble=require("src/characters/CharacterSpeechBubble").CharacterSpeechBubble,P=require("src/engine/progression");
-function SparkleBurst({burstKey,count=8,gold=false}){
-  const reduced=useQuizReducedMotion();
-  if(!burstKey||reduced)return null;
-  const cols=gold?["#ffc928","#ffde59","#ff9600","#58cc02","#fff4b8"]:["#ffc928","#58cc02","#1cb0f6","#be83ff","#ff8661"];
-  return h("div",{key:burstKey,className:"dl-burst-layer","aria-hidden":true},
-    Array.from({length:count},(_,i)=>{
-      const ang=(Math.PI*2*i)/count + (i%2?0.2:-0.15);
-      const dist=36+(i%3)*18;
-      return h("i",{key:i,className:"dl-spark",style:{"--dx":Math.round(Math.cos(ang)*dist)+"px","--dy":Math.round(Math.sin(ang)*dist-18)+"px","--rot":(i*47)+"deg","--sc":cols[i%cols.length]}});
-    }));
+const stateLabels={correct:"Зөв",wrong:"Буруу",missed:"Сонгоогүй зөв хариулт"};
+function markIcon(state){
+ return h("svg",{viewBox:"0 0 24 24","aria-hidden":true,className:"dl-mark",fill:"none",stroke:"currentColor",strokeWidth:3.4,strokeLinecap:"round",strokeLinejoin:"round"},
+  h("path",{key:state,pathLength:1,d:state==="wrong"?"M6 6L18 18M18 6L6 18":"M4 12l5 5L20 6"}))
 }
-function useCountUp(target,enabled,dur=480){
-  const reduced=useQuizReducedMotion();
-  const[val,setVal]=R.useState(()=>enabled&&!reduced?0:target);
-  R.useEffect(()=>{
-    if(!enabled||reduced){setVal(target);return}
-    let raf=0,start=performance.now();
-    const tick=now=>{
-      const t=Math.min(1,(now-start)/dur);
-      const ease=1-Math.pow(1-t,3);
-      setVal(Math.round(target*ease));
-      if(t<1)raf=requestAnimationFrame(tick);
-    };
-    raf=requestAnimationFrame(tick);
-    return ()=>cancelAnimationFrame(raf);
-  },[target,enabled,reduced,dur]);
-  return val;
+function tierFor(n){return Fun.MILESTONES.reduce((tier,k)=>n>=k?k:tier,0)}
+const badgePaths={
+ 2:"M12 5Q13 14 21 15Q13 16 12 26Q10 16 3 15Q10 14 12 5ZM24 2L25.5 7L30 8.5L25.5 10L24 15L22.5 10L18 8.5L22.5 7Z",
+ 3:"M18 2L5 18H14L12 30L27 12H17L20 2Z",
+ 5:"M16 2L20.5 11L30 12.5L23 19.5L24.5 29L16 24.5L7 29L9 19.5L2 12.5L11.5 11Z",
+ 8:"M17 2C17 10 7 11 10 19Q6 18 6 14C-1 29 21 36 26 23Q29 16 23 10Q24 16 20 17Q24 9 17 2Z",
+ 10:"M5 21L3 8L11 14L16 4L21 14L29 8L27 21ZM6 25H26V27H6Z"
+};
+function BadgeIcon({tier}){
+ return h("svg",{viewBox:"0 0 32 32",className:"dl-emblem","aria-hidden":true},
+  h("path",{d:badgePaths[tier],fill:"currentColor",stroke:"currentColor",strokeWidth:2.1,strokeLinejoin:"round"}),
+  tier===8&&h("path",{d:"M16 17Q7 27 16 28Q23 27 16 17Z",fill:"#ffe379"}),
+  tier===10&&h("path",{d:"M16 12l3 4-3 3-3-3Z",fill:"#fff4ac"}))
 }
+function ComboBadge({count,eventKey,best=false}){
+ // Retain only the outgoing label while the badge fades.
+ const previous=R.useRef(0);
+ R.useLayoutEffect(()=>{if(count>=2)previous.current=count},[count]);
+ const n=count>=2?count:previous.current,tier=tierFor(n);
+ if(!tier)return null;
+ return h("div",{className:"dl-badge-slot"+(count<2?" fading":""),"aria-hidden":count<2,"aria-live":"polite"},
+  h("span",{key:n+":"+eventKey,className:"dl-combo-pill"+(eventKey?" milestone":""),"data-tier":tier,title:best?"Хамгийн урт дараалал":undefined},
+   h(BadgeIcon,{tier}),Fun.COMBO_LABELS[n]||n+" дараалан зөв!"))
+}
+function SparkleBurst({burstKey,count=8,tier}){
+ const reduced=useQuizReducedMotion();
+ if(!burstKey||reduced)return null;
+ const cols=["var(--accent)","#ffd24b","#6de4ff","#ff9371","#ac84ff"];
+ return h("span",{key:burstKey,className:"dl-burst-layer","data-tier":tier||2,"aria-hidden":true},
+  Array.from({length:count},(_,i)=>{
+   const ang=Math.PI*2*i/count,dist=49+(i%3)*8;
+   return h("i",{key:i,className:"dl-spark",style:{"--dx":Math.round(Math.cos(ang)*dist)+"%","--dy":Math.round(Math.sin(ang)*dist-6)+"%","--rot":i*47+"deg","--sc":cols[i%cols.length]}})
+  }))
+}
+function useCountUp(target,enabled,delay,dur=680){
+ const [val,setVal]=R.useState(()=>enabled?0:target);
+ R.useEffect(()=>{
+  if(!enabled)return;
+  let raf,start=performance.now()+delay;
+  const tick=now=>{
+   const t=Math.max(0,Math.min(1,(now-start)/dur));
+   setVal(Math.round(target*(1-Math.pow(1-t,3))));
+   if(t<1)raf=requestAnimationFrame(tick);
+  };
+  raf=requestAnimationFrame(tick);
+  return ()=>cancelAnimationFrame(raf);
+ },[target,enabled,delay,dur]);
+ return enabled?val:target;
+}
+function playPerfect(){if(Fun.playSfx("perfect")===false)G.play("complete")}
 const D=window.__DL,Ls=require("src/content/lessons").lessons,Qs=require("src/content/questions").questions,Q=Object.fromEntries(Qs.map(q=>[q.id,q])),Gl=require("src/sections").glossaryMap;
 mn.t.unitName.splice(0,3,...D.units.map(u=>u.title));
 const title=id=>Ls.find(l=>l.id===id)?.title||id;
@@ -24428,7 +24403,7 @@ function performer(id,prior){
  function send(event){
  const next=events5[event]||event;
  if(event==='AnswerSelected'){
- if(['happy','sad','celebration'].includes(action)||clock-lastFocus<3600)return;
+ if(action==='focus'&&clock-lastFocus<850)return;
  lastFocus=clock;
  }
  from=sample();time=0;action=next
@@ -24459,7 +24434,7 @@ function actorImage(id){
  return actorImages.get(id);
 }
 function mountActor(canvas,id,initial,reduced,memory){
- const img=actorImage(id),c=canvas.getContext('2d'),root=canvas.closest('.ex');
+ const img=actorImage(id),c=canvas.getContext('2d');
  const prior=memory?.current;
  const actor=performer(id,prior?.id===id&&performance.now()-prior.at<650?prior:null);
  const cue={talking:'QuestionDisplayed',happy:'CorrectAnswer',sad:'IncorrectAnswer',celebration:'LessonCompleted'};
@@ -24480,25 +24455,25 @@ function mountActor(canvas,id,initial,reduced,memory){
  if(off||stopped||document.hidden||!img.naturalWidth)return;
  prev=performance.now();draw(0);if(!reduced)raf=requestAnimationFrame(frame)
  }
- function activity(e){
- if(reduced||initial!=='talking'||!e.target.closest('.opt,input,select,textarea,.cat,button'))return;
- deadline=actor.clock+11500;actor.send('AnswerSelected')
- }
  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(([entry])=>{off=!entry.isIntersecting;resume()}):null;
  observer?.observe(canvas);document.addEventListener('visibilitychange',resume);
- for(const type of ['click','input'])root?.addEventListener(type,activity);
+
  actor.send(cue[initial]||initial);
  if(!img.naturalWidth)img.addEventListener('load',resume,{once:true});else resume();
  return {
+ react(next){
+   if(reduced||initial!=='talking')return;
+   deadline=actor.clock+11500;actor.send(next)
+ },
  set(next){if(next!==initial){initial=next;actor.send(cue[next]||next);resume()}},
  stop(){
  stopped=true;observer?.disconnect();cancelAnimationFrame(raf);
  if(memory&&pose)memory.current={id,pose,clock:actor.clock,at:performance.now()};
  document.removeEventListener('visibilitychange',resume);img.removeEventListener('load',resume);
- for(const type of ['click','input'])root?.removeEventListener(type,activity)
+
  }}
 }
-function QuizAvatar({characterId,state,memory,hero=false}){
+function QuizAvatar({characterId,state,memory,hero=false,controls,burst}){
  const id=Object.hasOwn(modelArt,characterId)?characterId:"nandia";
  const reduced=useQuizReducedMotion(),ref=R.useRef(null),stage=R.useRef(null);
  const action=({waiting:"talking",correct:"happy",incorrect:"sad"})[state]||state;
@@ -24507,14 +24482,24 @@ function QuizAvatar({characterId,state,memory,hero=false}){
    return ()=>{handle.stop();stage.current=null};
  },[id,reduced,memory]);
  R.useLayoutEffect(()=>stage.current?.set(action),[action]);
- return h("div",{className:"quiz-host","aria-hidden":true,"data-rig":id,"data-pose":state,style:{aspectRatio:"1",...(hero?{width:"var(--heroSize)"}:{})}},
-   h("canvas",{ref,className:"quiz-actor",width:320,height:320,style:{position:"absolute",left:"-12.5%",top:"-12.5%",width:"125%",height:"125%",pointerEvents:"none"}}));
+ R.useImperativeHandle(controls,()=>({react:event=>stage.current?.react(event)}),[]);
+ const lastTap=R.useRef(-Infinity);
+ const tap=()=>{
+   const now=performance.now();
+   if(now-lastTap.current<1600||state!=="waiting")return;
+   lastTap.current=now;
+   stage.current?.react(({dino:"celebration",tugo:"thinking",azaa:"happy",nandia:"celebration","professor-sendee":"happy"})[id])
+ };
+ return h(controls?"button":"div",{className:"quiz-host","data-rig":id,"data-pose":state,
+   ...(controls?{type:"button","aria-label":mn.t.characters[id].name+" · Мэндлэх",onClick:tap,disabled:state!=="waiting"}:{"aria-hidden":true}),
+   style:{aspectRatio:"1",...(hero?{width:"var(--heroSize)"}:{})}},
+   h("canvas",{ref,className:"quiz-actor","aria-hidden":true,width:320,height:320,style:{position:"absolute",left:"-12.5%",top:"-12.5%",width:"125%",height:"125%",pointerEvents:"none"}}),
+   burst?.count>0&&h(SparkleBurst,{burstKey:burst.key,count:burst.count,tier:burst.tier}));
 }
-function QuizPrompt({ characterId, reaction, children, memory }) {
-  return h("div", {className:"quiz-prompt"},
-    h(QuizAvatar, {characterId,memory,state:reaction || "waiting"}),
-    h("h2", {className:"quiz-bubble"}, children)
-  );
+function QuizPrompt({ characterId, reaction, children, memory,controls,burst }) {
+ return h("div",{className:"quiz-prompt"},
+   h(QuizAvatar,{characterId,memory,controls,burst,state:reaction||"waiting"}),
+   h("h2",{className:"quiz-bubble"},children))
 }
 function OutOfHearts({go}) {
   return h("main", {className:"card hearts-empty"},
@@ -24529,40 +24514,81 @@ function OutOfHearts({go}) {
   );
 }
 function LHint({text}){return h("details",{className:"fhint lhint"},h("summary",null,"Тусламж"),h("div",{className:"fbox",role:"note"},text))}
-function Ex({q,a,set,done,open,characterId,reaction,memory}){
+function Ex({q,a,set,done,open,characterId,reaction,memory,burst}){
 const ids=questionTerms(q),used=new Set(),T=text=>mark(text,ids,open,used);
 const view=R.useMemo(()=>{const l=q.options||q.items||[];let o=q.type==="true_false"?l:mix(l),r=q.right_items&&mix(q.right_items);
 if(q.type==="ordering")while(o.every((x,i)=>x.id===q.correct_order[i]))o=mix(l);
 if(r)for(let n=0;n<50&&r.some((x,i)=>q.correct_pairs.some(p=>p.left_id===q.left_items[i].id&&p.right_id===x.id));n++)r=mix(r);
 return{o,r}},[q]);
 const[sel,setSel]=R.useState(null);
-R.useEffect(()=>{if(q.type==="ordering")set(view.o.map(x=>x.id))},[q]);
-const btn=(label,on,click,extra,badge)=>h("button",{type:"button",disabled:done,"aria-pressed":on,"aria-label":label,className:"pick",onClick:e=>{e.stopPropagation();click()},...extra},on?"✓":badge ?? "○");
-const row=(x,on,click,extra,mk,badge)=>h("div",{key:x.id,"data-o":x.id,className:"opt"+(on?" on":""),onClick:()=>!done&&click(),...extra},mk!==null&&btn(x.text,on,click,undefined,badge),h("span",null,T(x.text)),mk);
+R.useEffect(()=>{if(!done&&q.type==="ordering"&&!a.length)set(view.o.map(x=>x.id))},[q]);
+const controls=R.useRef(null);
+function select(sound=true){
+  if(done)return;
+  controls.current?.react("AnswerSelected");
+  if(sound)Fun.playSfx("select");
+}
+const verdict=(actual,expected)=>done?(actual===expected?"correct":"wrong"):null;
+const row=(x,on,click,badge,result,extra={},pair)=>{
+ const state=result||(on?"selected":"default");
+ const choose=e=>{e.stopPropagation();if(!done){select();click()}};
+ return h("div",{key:x.id,"data-o":x.id,"data-state":state,className:"opt",onClick:choose,...extra},
+  h("button",{type:"button",disabled:done,"aria-pressed":on,"aria-label":x.text+(result?" · "+stateLabels[result]:""),className:"pick",onClick:choose},
+   result||on?markIcon(state):badge),
+  h("span",null,T(x.text)),pair&&h("b",{className:"dl-pair"},pair))
+};
 let body,prompt=T(q.question);
-if(q.type==="matching"){const num=i=>q.left_items.findIndex(x=>x.id===i)+1;
-body=h("div",{className:"cols"},h("div",null,q.left_items.map((x,i)=>row(x,sel===x.id,()=>setSel(x.id),{},a[x.id]?h("b",null,i+1):undefined))),
-h("div",null,view.r.map(x=>{const l=Object.keys(a).find(k=>a[k]===x.id);return row(x,!!l,()=>{const n={...a};if(l)delete n[l];if(sel){n[sel]=x.id;setSel(null)}set(n)},{},l?h("b",null,num(l)):undefined)})))}
-else if(q.type==="classification"){const put=(i,c)=>{if(!done&&i){set({...a,[i]:c});setSel(null)}};
-const card=x=>row(x,sel===x.id,()=>setSel(x.id),{draggable:!done,onDragStart:e=>e.dataTransfer.setData("text",x.id),onClick:e=>{e.stopPropagation();!done&&setSel(x.id)}});
-body=h("div",null,view.o.filter(x=>!a[x.id]).map(card),h("div",{className:"cats"},q.categories.map(c=>h("div",{key:c.id,className:"cat",onDragOver:e=>e.preventDefault(),onDrop:e=>{e.preventDefault();put(e.dataTransfer.getData("text"),c.id)},onClick:()=>put(sel,c.id)},h("button",{type:"button",className:"secondary","data-c":c.id,disabled:done},c.text),view.o.filter(x=>a[x.id]===c.id).map(card)))))}
-else if(q.type==="ordering"){const cur=a.length?a:view.o.map(x=>x.id),move=(i,j)=>{if(done||j<0||j>=cur.length)return;const n=[...cur];n.splice(j,0,...n.splice(i,1));set(n)};
-body=h("div",null,cur.map((id,i)=>{const x=q.items.find(y=>y.id===id);return h("div",{key:id,"data-o":id,className:"opt",draggable:!done,onDragStart:e=>e.dataTransfer.setData("text",i),onDragOver:e=>e.preventDefault(),onDrop:e=>{e.preventDefault();move(+e.dataTransfer.getData("text"),i)}},h("span",null,T(x.text)),[-1,1].map(d=>h("button",{type:"button",key:d,className:"pick",disabled:done,"aria-label":(d<0?"Дээш: ":"Доош: ")+x.text,onClick:()=>move(i,i+d)},d<0?"↑":"↓")))}))}
+if(q.type==="matching"){
+ const num=i=>q.left_items.findIndex(x=>x.id===i)+1;
+ const match=l=>verdict(a[l],q.correct_pairs.find(p=>p.left_id===l)?.right_id);
+ body=h("div",{className:"cols dl-match"},
+  h("div",null,q.left_items.map(x=>row(x,sel===x.id||!!a[x.id],()=>setSel(x.id),num(x.id),match(x.id),{"data-active":!done&&sel===x.id},a[x.id]&&num(x.id)))),
+  h("div",null,view.r.map(x=>{
+    const l=Object.keys(a).find(k=>a[k]===x.id);
+    return row(x,!!l,()=>{
+      const n={...a};if(l)delete n[l];if(sel){n[sel]=x.id;setSel(null)}set(n)
+    },"",l?match(l):null,{},l&&num(l))
+  })))
+}
+else if(q.type==="classification"){
+ const put=(i,c)=>{if(!done&&i&&q.items.some(x=>x.id===i)){select();set({...a,[i]:c});setSel(null)}};
+ const card=x=>row(x,sel===x.id||!!a[x.id],()=>setSel(x.id),"",verdict(a[x.id],q.correct_categories.find(p=>p.item_id===x.id)?.category_id),
+   {"data-active":!done&&sel===x.id,draggable:!done,onDragStart:e=>e.dataTransfer.setData("text",x.id)});
+ body=h("div",null,view.o.filter(x=>!a[x.id]).map(card),h("div",{className:"cats"},q.categories.map(c=>
+  h("div",{key:c.id,className:"cat",onDragOver:e=>e.preventDefault(),onDrop:e=>{e.preventDefault();put(e.dataTransfer.getData("text"),c.id)},onClick:()=>put(sel,c.id)},
+   h("button",{type:"button",className:"secondary","data-c":c.id,disabled:done},c.text),view.o.filter(x=>a[x.id]===c.id).map(card)))))
+}
+else if(q.type==="ordering"){
+ const cur=a.length?a:view.o.map(x=>x.id),move=(i,j)=>{
+  if(done||j<0||j>=cur.length||i===j)return;
+  select();setSel(cur[i]);const n=[...cur];n.splice(j,0,...n.splice(i,1));set(n)
+ };
+ body=h("div",null,cur.map((id,i)=>{
+  const x=q.items.find(y=>y.id===id),state=verdict(id,q.correct_order[i])||(sel===id?"selected":"default");
+  return h("div",{key:id,"data-o":id,"data-state":state,className:"opt dl-order",draggable:!done,onDragStart:e=>e.dataTransfer.setData("text",i),onDragOver:e=>e.preventDefault(),onDrop:e=>{e.preventDefault();move(+e.dataTransfer.getData("text"),i)}},
+   h("b",{className:"pick","aria-label":stateLabels[state]},done?markIcon(state):i+1),h("span",null,T(x.text)),
+   [-1,1].map(d=>h("button",{type:"button",key:d,className:"dl-move",disabled:done,"aria-label":(d<0?"Дээш: ":"Доош: ")+x.text,onClick:()=>move(i,i+d)},d<0?"↑":"↓")))
+ }))
+}
 else if(q.type==="short_answer"){const nm=q.input_mode==="numeric",w=nm&&isS6(q),bad=nm&&typeof a==="string"&&a.trim()!==""&&pn(pq(q,a))===null,cur=typeof a==="string"?a:"";
 body=h(R.Fragment,null,nm&&h("p",{className:"hint"},w?"Тоогоор хариулна уу. Аравтын таслал (2,5), цэг (2.5) болон сөрөг тоо (−2) бичиж болно.":"Бүхэл тоогоор хариулна уу."),
-h("div",{className:"numrow"},w&&h("button",{type:"button",className:"secondary minus","aria-label":"Хасах тэмдэг нэмэх эсвэл арилгах",disabled:done,onClick:e=>{e.stopPropagation();set(/^[-\u2212]/.test(cur)?cur.slice(1):"-"+cur)}},"−"),
-h("input",{className:"short",inputMode:nm?(w?"decimal":"numeric"):undefined,pattern:nm&&!w?"[0-9]*":undefined,enterKeyHint:"done",autoComplete:"off",autoCapitalize:"off",spellCheck:false,"aria-label":"Хариултаа бичнэ үү","aria-invalid":bad||undefined,placeholder:"Хариултаа бичнэ үү",value:cur,disabled:done,onChange:e=>set(e.target.value),onKeyDown:e=>{if(e.key==="Enter"&&!done&&pn(pq(q,cur))!==null)e.currentTarget.blur()}}),PCT.has(q.id)&&h("span",{"aria-hidden":true,style:{marginLeft:8,fontWeight:800,alignSelf:"center"}},"%")),
+h("div",{className:"numrow","data-state":done?(valid(q,a)?"correct":"wrong"):cur?"selected":"default"},w&&h("button",{type:"button",className:"secondary minus","aria-label":"Хасах тэмдэг нэмэх эсвэл арилгах",disabled:done,onClick:e=>{e.stopPropagation();select();set(/^[-\u2212]/.test(cur)?cur.slice(1):"-"+cur)}},"−"),
+h("input",{className:"short",inputMode:nm?(w?"decimal":"numeric"):undefined,pattern:nm&&!w?"[0-9]*":undefined,enterKeyHint:"done",autoComplete:"off",autoCapitalize:"off",spellCheck:false,"aria-label":"Хариултаа бичнэ үү","aria-invalid":bad||undefined,placeholder:"Хариултаа бичнэ үү",value:cur,disabled:done,onChange:e=>{select(false);set(e.target.value)},onKeyDown:e=>{if(e.key==="Enter"&&!done&&pn(pq(q,cur))!==null)e.currentTarget.blur()}}),done&&h("b",{className:"dl-input-mark"},markIcon(valid(q,a)?"correct":"wrong")),PCT.has(q.id)&&h("span",{"aria-hidden":true,style:{marginLeft:8,fontWeight:800,alignSelf:"center"}},"%")),
 bad&&h("p",{className:"hint warn",role:"status"},"Зөв тоо оруулна уу: жишээ нь 2.5, 2,5 эсвэл −2."),
 w&&!done&&!q.learning_hint&&fhint(q));}
-else{const multi=q.type==="multiple_choice",pick=i=>{if(!done)Fun.playSfx("select");set(multi?(a.includes(i)?a.filter(x=>x!==i):[...a,i]):[i])};
+else{const multi=q.type==="multiple_choice",pick=i=>{set(multi?(a.includes(i)?a.filter(x=>x!==i):[...a,i]):[i])};
 if(q.type==="fill_blank"){const[x,y]=q.question.split(/_{2,}/);prompt=[T(x),h("span",{className:"blank",key:"b"},T(q.options.find(o=>o.id===a[0])?.text||"\u00a0")),T(y||"")]}
 body=h("div",{className:"quiz-answer-list"},
   multi&&h("p",{className:"quiz-hint"},"Тохирох бүх хариултыг сонгоно уу."),
   h("div",{className:q.type==="true_false"?"cols":undefined},
-    view.o.map((x,index)=>row(x,a.includes(x.id),()=>pick(x.id),undefined,undefined,multi?"□":index+1))))}
+    view.o.map((x,index)=>{
+      const on=a.includes(x.id);
+      const result=done && q.correct_option_ids.includes(x.id) ? (on?"correct":"missed") : done && on ? "wrong" : null;
+      return row(x,on,()=>pick(x.id),multi?"":index+1,result)
+    })))}
 const ctxEl=q.context?h("div",{className:"qctx",role:"note"},T(q.context)):null;
 const chips=ids.filter(i=>!used.has(i));
-return h("div",{className:"ex"},h("div",{className:"mobile-instruction"},({multiple_choice:"Зөв хариултуудыг сонгоорой",single_choice:"Зөв хариултыг сонгоорой",true_false:"Үнэн үү, худал уу?",fill_blank:"Хоосон зайг нөхөөрэй",matching:"Хосыг олоорой",ordering:"Зөв дараалалд оруулаарай"})[q.type]),h(QuizPrompt,{characterId,reaction,memory},prompt),ctxEl,q.visual&&h(Visual,{v:q.visual,a,q}),body,q.learning_hint&&q.learning_hint!==q.context&&!done&&h(LHint,{key:q.id,text:q.learning_hint}),chips.length>0&&h("div",{className:"chips quiz-term-list","aria-label":"Нэр томьёоны тайлбар"},h("span",null,"Тайлбар"),chips.map(i=>h("button",{type:"button",key:i,className:"term","aria-haspopup":"dialog",onClick:()=>open(i)},Gl[i].term))))}
+return h("div",{className:"ex"},h("div",{className:"mobile-instruction"},({multiple_choice:"Зөв хариултуудыг сонгоорой",single_choice:"Зөв хариултыг сонгоорой",true_false:"Үнэн үү, худал уу?",fill_blank:"Хоосон зайг нөхөөрэй",matching:"Хосыг олоорой",ordering:"Зөв дараалалд оруулаарай"})[q.type]),h(QuizPrompt,{characterId,reaction,memory,controls,burst},prompt),ctxEl,q.visual&&h(Visual,{v:q.visual,a,q}),body,q.learning_hint&&q.learning_hint!==q.context&&!done&&h(LHint,{key:q.id,text:q.learning_hint}),chips.length>0&&h("div",{className:"chips quiz-term-list","aria-label":"Нэр томьёоны тайлбар"},h("span",null,"Тайлбар"),chips.map(i=>h("button",{type:"button",key:i,className:"term","aria-haspopup":"dialog",onClick:()=>open(i)},Gl[i].term))))}
 const empty=q=>["matching","classification"].includes(q.type)?{}:q.type==="short_answer"?"":[];
 function LessonGuide({characterId,message}) {
  return h("div",{className:"char-scene char-scene-left lesson-guide"},
@@ -24575,6 +24601,52 @@ function heartPracticeQueue(progress) {
     .filter((lesson) => ["available", "completed"].includes(P.getLessonAvailability(lesson, Ls, Qs, progress).status));
   return mix([...new Set(eligible.flatMap((lesson) => lesson.questionIds))]).slice(0, 5);
 }
+function Completion({end,lesson,practice,refill,sync,go}){
+ const reduced=useQuizReducedMotion(),perfect=(end.genuine||end.preview)&&end.accuracy===100&&!practice;
+ const review=end.replay&&end.xp===0;
+ const xp=useCountUp(end.xp,!reduced&&!refill&&!review,350);
+ const accuracy=useCountUp(end.accuracy,!reduced,450);
+ const seconds=useCountUp(end.seconds,!reduced,550);
+ const time=Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+ const badges=[
+  refill?["Зүрх","+"+end.heartAward,"heart"]:review?["Давтлага","Бататгалаа","book"]:["Оноо","+"+xp+" XP","bolt"],
+  ["Зөв хариулт",accuracy+"%","target"],["Хугацаа",time,"clock"]
+ ];
+ const shapes={
+  book:"M16 9Q9 4 2 6V25Q9 23 16 28Q23 23 30 25V6Q23 4 16 9V28",
+  heart:"M16 29C-10 12 9 -3 16 8C23 -3 42 12 16 29Z",
+  target:"M6 16L13 23L26 9",clock:"M16 8V16L22 20"
+ };
+ const title=practice?"Давтлага дууслаа!":perfect?(end.perfectTitle||"Төгс гүйцэтгэл!"):end.accuracy===100?"Бүгд зөв!":"Хичээл дууслаа!";
+ function leave(){
+  const to=practice?"/practice":"/";
+  if(end.preview)return go();
+  try{go(to)}catch{}
+  setTimeout(()=>{if(document.querySelector(".completion")){location.hash=to;location.reload()}},400)
+ }
+ return h("main",{className:"completion victory"+(perfect?" perfect":"")},
+  end.preview&&h("small",null,"DEV · Урьдчилан харах"),
+  h("div",{className:"party","aria-hidden":true},
+   !reduced&&Array.from({length:perfect?32:14},(_,i)=>{
+    const dir=i%2?-1:1,k=i>>1;
+    return h("i",{key:i,style:{"--x":dir*(54+(k*43)%130)+"px","--y":((k*71+i*7)%190-108)+"px","--side":dir*1,"--angle":i*37+"deg","--wait":(k%6)*48+"ms",color:["#ffc928","#57ce09","#21b6ff","#bd80ff","#ff8550"][k%5]}})
+   }),
+   perfect&&h("span",{className:"dl-crown"},h(BadgeIcon,{tier:10})),
+   perfect&&[0,1,2,3].map(i=>h("span",{className:"dl-star star"+i,key:"s"+i},h(BadgeIcon,{tier:i%2?2:5}))),
+   h(QuizAvatar,{characterId:"dino",hero:true,state:"celebration"})),
+  h("h1",null,title),
+  h("p",null,refill?"Зүрх нөхөх":practice?"Алдаагаа давтах":lesson.title),
+  !practice&&end.bestCombo>=2&&h(ComboBadge,{count:end.bestCombo,best:true}),
+  h("div",{className:"awards"},badges.map(([name,value,type],i)=>h("div",{key:type,className:"award "+type,style:{"--delay":350+i*100+"ms"}},
+   h("small",null,name),h("strong",null,type==="bolt"?h(BadgeIcon,{tier:3}):h("svg",{viewBox:"0 0 32 32","aria-hidden":true},
+    i>0&&h("circle",{cx:16,cy:16,r:15,fill:"currentColor"}),
+    h("path",{d:shapes[type],stroke:i?"var(--surface)":"currentColor",strokeWidth:i?3.5:2.4,strokeLinejoin:"round",strokeLinecap:"round",fill:type==="heart"?"currentColor":"none"})),value)))),
+  sync&&h("small",{role:"status"},sync),
+  h("div",{className:"recap"},h("span",null,"Эхний оролдлого ",h("b",null,end.correct+"/"+end.total)),
+   end.reviewed>0&&h("b",null,end.reviewed+" алдаагаа засаж чадлаа!")),
+  h("button",{type:"button",autoFocus:true,className:"primary",onClick:leave},mn.t.next))
+}
+
 function Session({id}){
 const actorMemory=R.useRef(null);
 const go=Rt.useNavigate(),refill=id==="heart-practice",practice=id==="practice"||refill,lesson=Ls.find(l=>l.id===id),demo=G.useGame(s=>s.demo),p=G.useGame(G.current),mutate=G.useGame(s=>s.mutate),dev=useDev()===2,[peek,setPeek]=R.useState(false);
@@ -24600,16 +24672,38 @@ const[shown,setShown]=R.useState(q),[a,setA]=R.useState(q?empty(q):[]),[fb,setFb
 const at=R.useRef(Date.now()),lock=R.useRef(false);
 const dialogueHist=R.useRef([]);
 const[combo,setCombo]=R.useState({current:0,best:0,lastWasWrong:false});
-const[meterFx,setMeterFx]=R.useState({key:0,kind:""});
-const[burst,setBurst]=R.useState({key:0,count:8,gold:false});
-const[heartTick,setHeartTick]=R.useState(0);
-const fxTimers=R.useRef([]);
-R.useEffect(()=>()=>{fxTimers.current.forEach(clearTimeout);fxTimers.current=[]},[]);
-const pulseMeter=(kind,ms=650)=>{
-  setMeterFx(m=>({key:m.key+1,kind}));
-  const tid=setTimeout(()=>setMeterFx(m=>m.kind===kind?{key:m.key,kind:""}:m),ms);
-  fxTimers.current.push(tid);
-};
+const [fx,setFx]=R.useState(null),[previewEnd,setPreviewEnd]=R.useState(null);
+const [heartTick,setHeartTick]=R.useState(0);
+const heartTimer=R.useRef(),fxTimer=R.useRef(),serial=R.useRef(0),mainRef=R.useRef(null);
+R.useEffect(()=>()=>{clearTimeout(heartTimer.current);clearTimeout(fxTimer.current)},[]);
+R.useLayoutEffect(()=>{
+ const main=mainRef.current;
+ if(!main)return;
+ if(!fb){main.scrollTop=0;return}
+ if(fb.test)return;
+ const targets=main.querySelectorAll('[data-state="correct"],[data-state="wrong"],[data-state="missed"]');
+ if(!targets.length)return;
+ const box=main.getBoundingClientRect(),top=targets[0].getBoundingClientRect().top-7;
+ const bottom=targets[targets.length-1].getBoundingClientRect().bottom+7;
+ if(top<box.top||bottom-top>box.height)main.scrollTop+=top-box.top;
+ else if(bottom>box.bottom){
+  // If the instruction would be cut in half, align the speech bubble instead.
+  const prompt=main.querySelector(".quiz-prompt");
+  const shift=bottom-box.bottom;
+  main.scrollTop+=Math.max(shift,prompt?prompt.getBoundingClientRect().top-box.top-6:0)
+ }
+},[turn,fb]);
+function present({ok,isComeback=false,comboMilestone=0,final=false,test=false,sample}){
+ const res=Fun.resolveFeedback({characterId:ch,ok,isComeback,comboMilestone,historyRef:test?null:dialogueHist});
+ setFb({...res,ok,test,sample,comboMilestone});
+ // One sound per result. The lesson lock guards scoring and playback together.
+ if(!res.sfx||Fun.playSfx(res.sfx)===false)G.play(ok?"correct":"incorrect");
+ clearTimeout(fxTimer.current);
+ const key=++serial.current;
+ setFx(ok?{key,milestone:comboMilestone,tier:comboMilestone||(final?10:0),final,
+   count:comboMilestone>=8?18:comboMilestone>=3||isComeback?10:0}:null);
+ if(ok)fxTimer.current=setTimeout(()=>setFx(null),1500)
+}
 R.useEffect(()=>{
  function shortcut(e){
  if(e.repeat||e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||document.querySelector('[role=dialog]')||e.target.isContentEditable)return;
@@ -24628,37 +24722,8 @@ R.useEffect(()=>{
 const[intro,setIntro]=R.useState(()=>!!lesson?.intro&&!practice&&init.open&&!Object.keys(init.s.first||{}).length&&init.s.queue.length===lesson.questionIds.length);
 if(demo&&!dev)return h(Note,{text:"Урьдчилсан горим асаалттай байна. Жинхэнэ хичээл үзэхийн тулд унтраана уу.",go},h("button",{type:"button",className:"primary",onClick:()=>G.useGame.getState().setDemo(false)},"Унтраах"));
 if(!init.open)return h(Note,{text:mn.t.locked,go});
-const animXp=useCountUp(end?.xp||0,!!end&&!fb&&!refill);
-const animAcc=useCountUp(end?.accuracy||0,!!end&&!fb);
-if(end&&!fb){
-const isPerfect=!!end.genuine&&end.accuracy===100&&!practice;
-const time=Math.floor(end.seconds/60)+":"+String(end.seconds%60).padStart(2,"0");
-const badges=[
- [refill?"Зүрх":"Оноо",refill?"+"+end.heartAward:"+"+animXp+" XP",refill?"heart":"bolt"],
- ["Зөв хариулт",animAcc+"%","target"],
- ["Хугацаа",time,"clock"]];
-const shapes={
- bolt:"M18 2L5 18H14L12 30L27 12H17Z",
- heart:"M16 29C-10 12 9 -3 16 8C23 -3 42 12 16 29Z",
- target:"M6 16L13 23L26 9",
- clock:"M16 8V16L22 20"};
-const confCount=isPerfect?24:16;
-const endTitle=practice?"Давтлага дууслаа!":isPerfect?(end.perfectTitle||"Төгс гүйцэтгэл!"):end.accuracy===100?"Бүгд зөв!":"Хичээл дууслаа!";
-return h("main",{className:"completion victory"+(isPerfect?" perfect":"")},
- h("div",{className:"party","aria-hidden":true},
- ...Array.from({length:confCount},(_,i)=>h("i",{key:i,style:{"--x":(i%2===0?1:-1)*[112,150,92,135,76,126,164,110,142,88,168,104][i%12]+"px","--y":[-42,4,-84,53,80,14,-60,69,-72,38,-22,62][i%12]*(i<confCount/2?1:-.94)+"px","--angle":i*37+"deg",color:isPerfect?["#ffc928","#ffde59","#52cc08","#1cb0f6","#ff9600"][i%5]:["#ffc928","#52cc08","#1cb0f6","#be83ff","#ff8661"][i%5]}})),
- h(QuizAvatar,{characterId:"dino",hero:true,state:"celebration"})),
- h("h1",null,endTitle),
- end.perfectLine&&isPerfect&&h("p",{className:"dl-perfect-sub"},end.perfectLine),
- h("p",null,refill?"Зүрх нөхөх":practice?"Алдаагаа давтах":lesson.title),
- !practice&&end.bestCombo>=2&&h("div",{className:"dl-perfect-badge"},"Хамгийн их дараалал: "+end.bestCombo+" зөв"),
- end.reviewed>0&&h("p",{className:"dl-recovery-note"},"Алдаагаа амжилттай заслаа! ("+end.reviewed+" асуулт)"),
- h("div",{className:"awards"},badges.map(([name,value,type],i)=>h("div",{key:type,className:"award "+type,style:{"--delay":i*90+"ms"}},
- h("small",null,name),h("strong",null,type==="bolt"?h(require("src/Art").Art,{name:"bolt",size:32}):h("svg",{viewBox:"0 0 32 32","aria-hidden":true},
- i>0&&h("circle",{cx:16,cy:16,r:15,fill:"currentColor"}),
- h("path",{d:shapes[type],stroke:i?"var(--surface)":"currentColor",strokeWidth:i?3.5:2,strokeLinejoin:"round",strokeLinecap:"round",fill:i?"none":"currentColor"})),value)))),
- sync&&h("small",{role:"status"},sync),h("div",{className:"recap"},h("span",null,"Эхний оролдлого ",h("b",null,end.correct+"/"+end.total)),h("span",null,"Давтсан алдаа ",h("b",null,end.reviewed))),
- h("button",{type:"button",autoFocus:true,className:"primary",onClick:()=>{const to=practice?"/practice":"/";try{go(to)}catch(e){}setTimeout(()=>{if(document.querySelector(".completion")){location.hash=to;location.reload()}},400)}},mn.t.next));}
+if(end&&!fb)return h(Completion,{end,practice,refill,lesson,sync,go});
+if(dev&&previewEnd)return h(Completion,{end:previewEnd,lesson,go:()=>setPreviewEnd(null)});
 if(!shown)return h(Note,{text:refill?"Зүрх нөхөхөд ашиглах нээлттэй хичээл алга байна.":"Давтах алдаа алга байна.",go});
 if(!Owner.flag("hearts")&&!practice&&p.hearts<=0&&!fb)return h(OutOfHearts,{go});
 function check(skip){if(skip||dev!==Owner.on||lock.current||(refill&&skip)||(!skip&&!ready(shown,a)))return;lock.current=true;
@@ -24672,31 +24737,19 @@ const comboMilestone=!skip&&ok&&Fun.MILESTONES.includes(nextCombo.current)?nextC
 const n={queue,first,elapsed:s.elapsed+Math.min(Date.now()-at.current,300000)};setS(n);
 if(!skip){
   setCombo(nextCombo);
-  const res=Fun.resolveFeedback({characterId:ch,ok,isComeback,comboMilestone,historyRef:dialogueHist});
-  setFb({ok,title:res.title,kicker:res.kicker,kind:res.kind,reaction:res.reaction,comboMilestone});
-  G.play(ok?"correct":"incorrect");
-  if(res.sfx)Fun.playSfx(res.sfx,120);
-  if(ok){
-    if(isComeback||comboMilestone>=3){
-      setBurst(b=>({key:b.key+1,count:comboMilestone>=10?14:10,gold:comboMilestone>=8}));
-      pulseMeter(comboMilestone>=8?"dl-gold dl-sheen":"dl-sheen dl-pulse",700);
-    }else if(nextCombo.current===2){
-      pulseMeter("dl-pulse",420);
-    }else{
-      pulseMeter("dl-pulse",360);
-    }
-  }
+  present({ok,isComeback,comboMilestone,final:!queue.length});
 }
 const loseHeart=!ok&&!practice&&!Owner.flag("hearts")&&!Owner.flag("safe");
 if(loseHeart&&!skip){
   setHeartTick(t=>t+1);
-  const tid=setTimeout(()=>setHeartTick(0),450);
-  fxTimers.current.push(tid);
+  clearTimeout(heartTimer.current);
+  heartTimer.current=setTimeout(()=>setHeartTick(0),450);
 }
 if(!refill)mutate(v=>{const m=new Set(v.mistakes||[]);if(!ok)m.add(i);else if(practice)m.delete(i);const ses={...v.sessions};if(!practice)ses[id]=n;const o=v.attempts?.[i]||{n:0,wrong:0};
 const lose=!ok&&!practice&&!Owner.flag("hearts")&&!Owner.flag("safe");return{...v,mistakes:[...m],sessions:ses,attempts:{...v.attempts,[i]:{n:o.n+1,wrong:o.wrong+(ok?0:1)}},hearts:lose?Math.max(0,v.hearts-G.rules.heartLoss):v.hearts,heartTime:lose&&v.hearts===G.rules.maxHearts?Date.now():v.heartTime}});
 if(!queue.length){const all=Object.values(first),correct=all.filter(Boolean).length,r={lessonId:id,finishedAt:new Date().toISOString(),total:all.length,correct,reviewed:all.length-correct,accuracy:Math.round(correct/all.length*100),seconds:Math.round(n.elapsed/1000)};
-const before=G.stats(G.current(G.useGame.getState())).total;
+const live=G.current(G.useGame.getState()),before=G.stats(live).total;
+const replay=!practice&&live.lessons.some(l=>l.lessonId===id);
 if(!practice&&lesson.questionIds.every(x=>x in first)){G.useGame.getState().finish(lesson,r);mutate(v=>{const ses={...v.sessions};delete ses[id];return{...v,sessions:ses}})}
 let heartAward = 0;
 if(refill)mutate(v=>{
@@ -24705,14 +24758,38 @@ if(refill)mutate(v=>{
 });
 const genuine=!skip&&!dev&&!demo;
 const isPerf=genuine&&!practice&&r.accuracy===100;
-setEnd({...r,heartAward,xp:G.stats(G.current(G.useGame.getState())).total-before,genuine,bestCombo:nextCombo.best,perfectTitle:isPerf?Fun.pickPerfectTitle(dialogueHist):null,perfectLine:isPerf?Fun.pickDialogue(ch,"perfect",dialogueHist):null});
+setEnd({...r,heartAward,replay,xp:G.stats(G.current(G.useGame.getState())).total-before,genuine,bestCombo:nextCombo.best,perfectTitle:isPerf?Fun.pickPerfectTitle(dialogueHist):null});
 if(skip)G.play("complete")}else if(skip)next(queue)}
 function debugControls(){
  const ids=lesson?.questionIds||[...new Set(init.s.queue)],index=ids.indexOf(shown.id);
  const [answer,explain]=[peek===1,peek===2];
+ // Derive a display-only sample. Never call check, finish, record or mutate.
+ function preview(options){
+  if(!Owner.on||fb&&!fb.test)return;
+  const q=shown,bad=!options.ok;
+  let sample;
+  if(q.type==="matching"){
+   sample=Object.fromEntries(q.correct_pairs.map(p=>[p.left_id,p.right_id]));
+   const [x,y]=Object.keys(sample);
+   if(bad)[sample[x],sample[y]]=[sample[y],sample[x]];
+  }else if(q.type==="classification"){
+   sample=Object.fromEntries(q.correct_categories.map(p=>[p.item_id,p.category_id]));
+   const x=q.items[0].id;
+   if(bad)sample[x]=q.categories.find(c=>c.id!==sample[x])?.id;
+  }else if(q.type==="ordering"){
+   sample=[...q.correct_order];
+   if(bad)[sample[0],sample[1]]=[sample[1],sample[0]];
+  }else if(q.type==="short_answer"){
+   sample=bad?"?":String(q.accepted_answers[0]);
+  }else{
+   sample=[...q.correct_option_ids];
+   if(bad){const other=q.options.find(o=>!sample.includes(o.id));sample.pop();if(other)sample.push(other.id)}
+  }
+  present({...options,sample,test:true});
+ }
  function jump(i){
   if(!Owner.on||!Q[ids[i]])return;
-  const target=Q[ids[i]];
+  const target=Q[ids[i]];setCombo({current:0,best:0,lastWasWrong:false});setFx(null);
   lock.current=false;setPop(null);setEnd(null);setFb(null);setPeek(false);
   setS({queue:ids.slice(i),elapsed:0,first:{}});setShown(target);setA(empty(target));setTurn(n=>n+1);at.current=Date.now();
  }
@@ -24729,20 +24806,32 @@ function debugControls(){
    h('select',{'aria-label':'Асуулт',value:index,onChange:e=>jump(+e.target.value)},ids.map((qid,i)=>h('option',{key:qid,value:i},(i+1)+' · '+qid))),
    B('Алгасах',()=>index+1<ids.length?jump(index+1):finish()),
    B('Эхнээс',()=>jump(0)),B('Дуусгах',finish),
-   ...[true,false].map(ok=>B(ok?'✓ Зөв':'× Буруу',()=>{if(Owner.on){const res=Fun.resolveFeedback({characterId:ch,ok,isComeback:false,comboMilestone:0,historyRef:dialogueHist});setFb({ok,test:true,title:res.title,kind:res.kind,reaction:res.reaction})}},{disabled:!!fb&&!fb.test}))),
+   ...[true,false].map(ok=>B(ok?'✓ Зөв':'× Буруу',()=>preview({ok}),{disabled:!!fb&&!fb.test})),
+   ...Fun.MILESTONES.map(n=>B(n+'×',()=>preview({ok:true,comboMilestone:n}),{disabled:!!fb&&!fb.test})),
+   B('Алдаа засах',()=>preview({ok:true,isComeback:true}),{disabled:!!fb&&!fb.test}),
+   B('Сонгох дуу',()=>Owner.on&&Fun.playSfx('select')),
+   B('Төгс',()=>{
+     if(!Owner.on||fb&&!fb.test)return;
+     playPerfect();
+     setPreviewEnd({preview:true,correct:ids.length,total:ids.length,reviewed:0,accuracy:100,xp:G.rules.lessonXP,seconds:85,bestCombo:ids.length});
+   },{disabled:!!fb&&!fb.test})),
   peek&&h('p',null,answer?String(key(shown)):shown.explanation||key(shown)))
 }
-function next(list){if(fb?.test){setFb(null);return}if(end&&lock.current){if(end.genuine&&!practice&&end.accuracy===100)Fun.playSfx("perfect",0);else G.play("complete")}lock.current=false;setFb(null);setPop(null);setPeek(false);const nq=Q[(Array.isArray(list)?list:s.queue)[0]];if(nq){setShown(nq);setA(empty(nq));setTurn(turn+1);at.current=Date.now();scrollTo(0,0)}}
+function next(list){if(fb?.test){setFb(null);setFx(null);return}if(end&&lock.current){if(end.genuine&&!practice&&end.accuracy===100)playPerfect();else G.play("complete")}lock.current=false;setFb(null);setPop(null);setPeek(false);const nq=Q[(Array.isArray(list)?list:s.queue)[0]];if(nq){setShown(nq);setA(empty(nq));setTurn(turn+1);at.current=Date.now();scrollTo(0,0)}}
 const total=Object.keys(s.first).length+s.queue.filter(x=>!(x in s.first)).length,left=s.queue.length;
 const ch=require("src/sections").characterFor(id);
 if(intro&&lesson?.intro&&!fb)return h("div",{className:"lessonpage real quiz-page lesson-intro"},h("div",{className:"lessontop"},h("button",{type:"button",className:"iconbtn","aria-label":mn.t.close,onClick:()=>go("/")},"✕"),h(UI.Meter,{value:total-left,max:total,label:mn.t.progress}),h("b",{className:"count",title:"Зөв хариулсан асуулт"},total-left,"/",total),h(UI.LessonBalances,{hearts:Owner.flag("hearts")?"∞":p.hearts,gems:Owner.flag("gems")?"∞":p.gems})),h("main",{className:"lessonmain"},h("p",{className:"quiz-topic"},lesson.title),h(LessonGuide,{characterId:ch,message:lesson.intro})),h("footer",{className:"lessonfoot"},h("div",{className:"footinner"},h("span"),h("button",{type:"button",className:"primary",autoFocus:true,onClick:()=>{setIntro(false);scrollTo(0,0)}},"Үргэлжлүүлэх"))));
-const meterCls=[combo.current>=8?"dl-gold":"",meterFx.kind].filter(Boolean).join(" ");
-const fbExtra=fb?.kind==="combo"?"dl-combo":fb?.kind==="comeback"?"dl-comeback":"";
+const displayCombo=fb?.test?fb.comboMilestone:combo.current;
+const meterCls=fx?"dl-lit dl-tier-"+fx.tier+(fx.final?" dl-final":""):"";
 const fbTitle=fb?(fb.title||(fb.ok?"Зөв байна!":"Дахиад суралцацгаая!")):"";
 const quizReaction=fb?(fb.ok?(left===0?"celebration":(fb.reaction||"correct")):"incorrect"):null;
-return h("div",{className:"lessonpage real quiz-page"+(fb?(fb.ok?" quiz-correct":" quiz-incorrect"):"")},h("div",{className:"lessontop"},h("button",{type:"button",className:"iconbtn","aria-label":mn.t.close,onClick:()=>go(practice?"/practice":"/")},"✕"),h(UI.Meter,{value:total-left,max:total,label:mn.t.progress,extraClass:meterCls}),h("b",{className:"count",title:"Зөв хариулсан асуулт"},total-left,"/",total),h(UI.LessonBalances,{hearts:Owner.flag("hearts")?"∞":p.hearts,gems:Owner.flag("gems")?"∞":p.gems,heartPulse:heartTick>0})),
-h("main",{className:"lessonmain"},h("div",{className:"dl-topic-row"},h("p",{className:"quiz-topic"},(refill?"Зүрх нөхөх":practice?"Алдаагаа давтах":lesson.title)+(shown.id in s.first&&!fb?" · Давталт":"")),combo.current>=2&&h("span",{key:combo.current,className:"dl-combo-pill"+(combo.current>=8?" gold":""),"aria-live":"polite"},combo.current+" дараалан")),h(SparkleBurst,{burstKey:burst.key,count:burst.count,gold:burst.gold}),lesson?.intro&&!practice&&!fb&&h("button",{type:"button",className:"secondary introbtn",onClick:()=>{setIntro(true);scrollTo(0,0)}},"Танилцуулга"),dev&&debugControls(),h(Ex,{key:turn,memory:actorMemory,q:shown,a,set:setA,done:!!fb,open:setPop,characterId:ch,reaction:quizReaction})),
-h("footer",{className:"lessonfoot"},fb?h(FB,{tone:fb.ok?"positive":"negative",characterId:ch,showCharacter:false,title:fbTitle,kicker:fb.kicker||null,extraClass:fbExtra,explanation:fbBody(shown,fb,setPop),onNext:next}):h("div",{className:"footinner"},h("span",{className:"keys"},shown.options?.length?"1–"+shown.options.length+" · Сонгох    ↵ Шалгах":"↵ Шалгах"),h("button",{type:"button",className:"primary",disabled:!ready(shown,a),onClick:()=>check()},mn.t.check))),
+return h("div",{className:"lessonpage real quiz-page"+(fb?(fb.ok?" quiz-correct":" quiz-incorrect"):"")},h("div",{className:"lessontop"},h("button",{type:"button",className:"iconbtn","aria-label":mn.t.close,onClick:()=>go(practice?"/practice":"/")},"✕"),h(UI.Meter,{value:total-left,max:total,label:mn.t.progress,extraClass:meterCls,effectKey:fx?.key}),h("b",{className:"count",title:"Зөв хариулсан асуулт"},total-left,"/",total),h(UI.LessonBalances,{hearts:Owner.flag("hearts")?"∞":p.hearts,gems:Owner.flag("gems")?"∞":p.gems,heartPulse:heartTick>0})),
+h("div",{className:"dl-topic-row"},
+ h("p",{className:"quiz-topic"},(refill?"Зүрх нөхөх":practice?"Алдаагаа давтах":lesson.title)+(shown.id in s.first&&!fb?" · Давталт":"")),
+ h(ComboBadge,{count:displayCombo,eventKey:fx?.milestone?fx.key:0})),
+h("main",{className:"lessonmain",ref:mainRef},
+lesson?.intro&&!practice&&h("button",{type:"button",disabled:!!fb,className:"secondary introbtn",onClick:()=>{setIntro(true);scrollTo(0,0)}},"Танилцуулга"),dev&&debugControls(),h(Ex,{key:turn,memory:actorMemory,q:shown,a:fb?.test?fb.sample:a,set:setA,burst:fb&&fx,done:!!fb,open:setPop,characterId:ch,reaction:quizReaction})),
+h("footer",{className:"lessonfoot"},fb?h(FB,{tone:fb.ok?"positive":"negative",characterId:ch,showCharacter:false,title:fbTitle,kicker:fb.kicker||null,explanation:fbBody(shown,fb,setPop),onNext:next}):h("div",{className:"footinner"},h("span",{className:"keys"},shown.options?.length?"1–"+shown.options.length+" · Сонгох    ↵ Шалгах":"↵ Шалгах"),h("button",{type:"button",className:"primary",disabled:!ready(shown,a),onClick:()=>check()},mn.t.check))),
 pop&&h(Pop,{id:pop,close:()=>setPop(null)}))}
 exports.Page=function(){const{id}=Rt.useParams(),loc=Rt.useLocation();return h(Session,{key:id+loc.key+(useDev()===2?"-trial":""),id})};
 exports.title=title;
