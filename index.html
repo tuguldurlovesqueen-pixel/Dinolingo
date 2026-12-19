@@ -2967,8 +2967,8 @@ main:has(.map-dock) :is(.unit,.unit button){
  scroll-margin-top:calc(var(--map-start,120px) + 12px);
  scroll-margin-bottom:calc(var(--map-end,0px) + 14px);
 }
-.map-dock{position:sticky;top:0;z-index:4;margin:8px 0;background:transparent;border:0;box-shadow:none;container-type:inline-size}
-.map-dock .unitbanner{position:relative;top:auto;z-index:auto;box-shadow:none;border:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding:10px 15px}
+.map-dock{position:sticky;top:18px;z-index:4;margin:8px 0;background:transparent;border:0;box-shadow:none;container-type:inline-size}
+.map-dock .unitbanner{position:relative;top:auto;z-index:auto;box-shadow:none;border:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding:11px 15px}
 .map-dock .chapter-trigger,.map-dock .guidebtn{
  display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid #ffffff82;
  background:#0002;box-shadow:0 3px #0002;color:white;height:38px;width:auto;
@@ -22864,9 +22864,10 @@ function UnitHeader({section,counts,openGuide,openChapters,chaptersOpen}){
       raf=0;
       if(dirty){
         const inset=bar&&getComputedStyle(bar).position==="sticky"?bar.offsetHeight:0;
-        start=inset+dock.offsetHeight;
+        const topGap=inset>0?inset+8:18;
+        start=topGap+dock.offsetHeight;
         end=nav?.offsetHeight||0;
-        dock.style.top=inset+"px";
+        dock.style.top=topGap+"px";
         root.style.setProperty("--map-start",start+"px");
         root.style.setProperty("--map-end",end+"px");
         dirty=false;
