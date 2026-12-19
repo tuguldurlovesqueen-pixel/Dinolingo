@@ -610,21 +610,6 @@ option {
   color: var(--muted);
   background: var(--surface);
 }
-.roadside-activity {
-  position: absolute;
-  z-index: 1;
-  display: block;
-  width: clamp(76px, 21%, 196px);
-  height: auto;
-  pointer-events: none;
-}
-.roadside-activity-left { left: 9%; top: 27%; }
-.roadside-activity-right { right: 8%; top: 56%; }
-@media (max-width: 620px) {
-  .roadside-activity { width: clamp(54px, 19%, 116px); }
-  .roadside-activity-left { left: 3%; }
-  .roadside-activity-right { right: 3%; top: 70%; }
-}
 .nodepos {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -2401,7 +2386,7 @@ transition:translate .15s ease-out,box-shadow .15s ease-out,filter .15s}
 .mapscene .nodepos button.node:active{translate:0 5px;--depth:3px;transition-duration:60ms}
 .mapscene .nodepos .node:focus-visible{outline:4px solid #168aea;outline-offset:10px}
 @media(max-width:767px){html[data-theme] .mapscene .nodepos .node:not(.chestnode),.mapscene .nodepos .node:not(.chestnode){width:62px;height:50px}.mapscene .nodepos .node .trailMark{width:30px;height:30px}.mapscene .nodepos .chestnode svg{width:66px;height:66px}}
-@media(prefers-reduced-motion:no-preference){:root:not([data-motion=off]) .mapscene .startflag{animation:flagRise 2.8s ease-in-out infinite}@keyframes flagRise{50%{translate:0 -3px}}}
+
 .mapscene .nodepos .startflag:is(.west,.east){bottom:auto;top:calc(50% - 12px);padding:5px 10px;font-size:12px}
 .mapscene .startflag.west{right:calc(100% + 17px)}
 .mapscene .startflag.east{left:calc(100% + 17px)}
@@ -2909,6 +2894,187 @@ button.ownerToggle[aria-pressed=true]{background:color-mix(in srgb,#75da27 16%,v
 .victory .award.book strong{flex-direction:column;gap:2px;line-height:1.15}
 .victory .award.book svg{width:clamp(16px,4.8vw,25px)}
 .victory .primary:focus-visible{outline-color:var(--brandtext)}
+</style>
+<style id="living-world">
+/* Living World · the road geometry and lesson positions remain in Learn. */
+.resume:has(.world-host){position:relative;isolation:isolate}
+.world-host,.roadside-activity{border:0;padding:0;background:none;isolation:isolate;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.world-host{position:relative;flex:0 0 82px;width:82px;aspect-ratio:1;align-self:center;z-index:1}
+.world-host canvas{position:absolute;inset:-14%;width:128%;height:128%;pointer-events:none}
+.world-host::before{content:"";position:absolute;inset:6% 0 0;border-radius:50%;background:radial-gradient(ellipse,#ffe55559,transparent 70%);z-index:-1}
+.world-host::after,.roadside-activity::before{content:"";position:absolute;bottom:3%;height:8%;width:61%;left:19.5%;border-radius:50%;background:#29632424;z-index:-1}
+.world-host .world-star,.world-habitat .glint,.world-reaction i,.lootBurst i{
+ display:block;position:absolute;clip-path:polygon(50% 0,65% 34%,100% 50%,65% 66%,50% 100%,34% 66%,0 50%,34% 34%);
+ background:#ffb523;aspect-ratio:1;pointer-events:none;
+}
+.world-host .world-star{width:20%;left:90%;top:2%}
+.world-host .world-star.tiny{width:13%;left:-6%;top:33%;background:#ffcf32}
+.world-hello>span,.world-speech{
+ background:var(--surface);color:var(--ink);font-size:14px;font-weight:760;line-height:1.32;
+ border:2px solid var(--line);border-radius:17px;box-shadow:0 3px 0 #234f291a,0 5px 16px #21362915;
+ text-align:center;text-wrap:pretty;overflow-wrap:anywhere;padding:10px 12px;pointer-events:none;
+}
+.world-hello>span{position:absolute;left:calc(100% + 7px);width:min(245px,32vw);top:50%;translate:0 -50%;border-color:#8bcd4c}
+.world-hello>span:before,.world-speech:not([data-place=banner]):before{content:"";position:absolute;width:12px;height:12px;background:inherit;border:inherit;border-width:0 2px 2px 0}
+.world-hello>span:before{top:calc(50% - 7px);left:-8px;transform:rotate(135deg)}
+@media(max-width:580px),(min-width:768px) and (max-width:1150px){
+ .world-host{width:64px}
+ .world-hello>span{width:min(230px,calc(90vw - 120px));font-size:13px;padding:8px;line-height:1.23}
+}
+@media(max-width:359px){.world-hello>span{font-size:12px}}
+.mapscene{container-type:inline-size;--habitat-color:#78bd32}
+.mapscene.map-biome-snow{--habitat-color:#33abe1}
+.mapscene.map-biome-fossil{--habitat-color:#d77a3b}
+.mapscene.map-biome-mushroom{--habitat-color:#ad64e4}
+.mapscene.map-biome-lagoon{--habitat-color:#1abbb6}
+.roadside-activity{
+ position:absolute;z-index:1;display:block;width:clamp(92px,30%,177px);aspect-ratio:306/268;
+ transform-origin:50% 95%;border-radius:32%;translate:0 -50%;scroll-margin-block:185px;
+}
+.roadside-activity img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 3px 1px #282a2b14)}
+.roadside-activity-left{left:4%;top:31%}
+.roadside-activity-right{right:4%;top:59%}
+@container (min-width:560px){
+ .roadside-activity{width:min(25%,178px)}
+ .roadside-activity-left{left:7.5%;top:30%}
+ .roadside-activity-right{right:7.5%;top:61%}
+}
+@container (max-width:355px){
+ .roadside-activity-left{left:1%}
+ .roadside-activity-right{right:1%}
+}
+.roadside-activity:focus-visible,.world-host:focus-visible{outline:3px solid #098acf;outline-offset:1px;border-radius:24px}
+button.roadside-activity:not(:disabled):active,button.world-host:not(:disabled):active{transform:none}
+button.roadside-activity:not(:disabled):hover,button.world-host:not(:disabled):hover{filter:none}
+.world-talk,.world-reaction svg{
+ position:absolute;right:1%;top:1%;display:flex;align-items:center;gap:3px;
+ padding:6px;border-radius:14px 14px 14px 4px;background:white;box-shadow:0 2px 1px #22422b30;
+ transition:transform .17s ease;pointer-events:none;
+}
+.roadside-activity-right .world-talk,.roadside-activity-right .world-reaction svg{right:auto;left:0;border-radius:14px 14px 4px}
+.roadside-activity:has(.world-reaction) .world-talk{visibility:hidden}
+.world-talk i{width:5px;height:5px;border-radius:50%;background:#48615a}
+.roadside-activity:hover .world-talk{transform:translateY(-3px) scale(1.12)}
+.roadside-activity:active .world-talk{transform:scale(.9)}
+@container(max-width:510px){
+ .world-talk{gap:2px;padding:5px;top:-6%;right:0}
+ .world-talk i{width:4px;height:4px}
+ .roadside-activity-right .world-talk{left:2%}
+}
+.world-reaction{position:absolute;inset:0;pointer-events:none}
+.world-reaction svg{width:clamp(29px,7cqw,44px);padding:3px;top:-4%;right:0}
+.world-reaction.special svg{background:#fff8c5;box-shadow:0 2px #ffad1a}
+.world-reaction i{left:45%;top:43%;width:12%;transform:rotate(var(--a)) translateY(-350%);opacity:0}
+.world-reaction i:nth-child(odd){background:#31bcf7}
+.world-speech{position:fixed;z-index:6;--speech-edge:#58b3ea;border-color:var(--speech-edge)}
+.world-speech[data-who=dino]{--speech-edge:#85cb38}
+.world-speech[data-who=nandia]{--speech-edge:#b686ef}
+.world-speech[data-who=azaa]{--speech-edge:#fca746}
+.world-speech[data-who=professor-sendee]{--speech-edge:#9095f9}
+.world-speech.special{border-color:#fdbb19;box-shadow:0 3px #e39917,0 5px 20px #ffc53055}
+.world-speech[data-place=above]:before{bottom:-8px;left:calc(var(--tail) - 7px);transform:rotate(45deg)}
+.world-speech[data-place=below]:before{top:-8px;left:calc(var(--tail) - 7px);transform:rotate(225deg)}
+.world-speech[data-place=banner]:not([hidden]){display:grid;align-items:center}
+@media(max-width:520px){.world-speech{font-size:13px;padding:8px}}
+@media(max-width:359px){.world-speech{font-size:12px;line-height:1.24;padding:7px}}
+/* Habitat illustrations stay behind controls. */
+.world-habitat{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.world-art{width:100%;overflow:visible}
+.world-habitat .bank{position:absolute;width:clamp(96px,26%,183px)}
+.world-habitat .upper{top:-1%;right:-1%;transform:rotate(180deg)}
+.world-habitat .lower{left:-1%;bottom:-1%}
+.world-motif{position:absolute;translate:-50% -50%;pointer-events:none}
+.world-motif.flutter{transform:rotate(-19deg)}
+.world-motif.glint{background:#ffbd26}
+.world-motif.spore{height:9px;border-radius:100%;background:#fffcd9;box-shadow:0 0 0 4px #fffa716e,0 0 13px 5px #e886ff}
+.world-motif.flake{filter:drop-shadow(0 1px 1px #3383af55)}
+.world-motif.relic{rotate:14deg}
+.world-motif.ripple{opacity:.85}
+[data-theme=dark] .mapscene{
+ border-color:color-mix(in srgb,var(--habitat-color) 30%,#284148);
+ --biome-road:#806953;--biome-shadow:#493d35;
+}
+[data-theme=dark] .map-biome-meadow{background:linear-gradient(#1d4741,#203e38);--biome-road:#756545;--biome-shadow:#433e2b}
+[data-theme=dark] .map-biome-meadow .path-meadow{opacity:.36}
+[data-theme=dark] .map-biome-meadow .bank{filter:brightness(.72) hue-rotate(16deg)}
+[data-theme=dark] .map-biome-snow{--biome-road:#5281a2;--biome-shadow:#1d4b6d}
+[data-theme=dark] .map-biome-lagoon{--biome-road:#918064;--biome-shadow:#615548}
+[data-theme=dark] .map-biome-mushroom{--biome-road:#85648d;--biome-shadow:#553557}
+[data-theme=dark] .mapscene:has(.path-biome-art):before{
+ content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#132237ac,#122a3dbd);
+}
+[data-theme=dark] .mapscene .path-biome-art{z-index:-2}
+[data-theme=dark] .mapscene .nodepos.locked{--tile:#465e67;--rim:#233844;--mark:#c1d5db;--edge:#607a85}
+[data-theme=dark] .mapscene .world-talk{background:#304852}
+[data-theme=dark] .world-talk i{background:#e2fbff}
+[data-theme=dark] .roadside-activity::before{background:#08192552}
+/* Path interactions */
+.mapscene .world-lock{position:absolute;right:-4px;bottom:-5px;width:22px;height:22px;border-radius:50%;background:#647f78;color:white;border:2px solid #f8fff8;display:grid;place-items:center;pointer-events:none}
+.mapscene .chestnode+.world-lock{right:4px;background:#84603c}
+.mapscene .nodepos.completed .node:not(.chestnode){background:linear-gradient(145deg,#ffe05c,#ffb707);box-shadow:0 2px var(--edge),0 8px var(--rim),0 11px #614a1614}
+.mapscene .nodepos button.node:active{transform:scale(.96);translate:0 5px;--depth:3px}
+.mapscene .nodepos.completed button.node:active{box-shadow:0 2px var(--edge),0 3px var(--rim)}
+.mapscene .nodepos.available:not(.claimed) .chestnode{background:radial-gradient(ellipse,#ffee73a3,transparent 70%)}
+.mapscene .nodepos.available.claimed .chestnode{filter:drop-shadow(0 4px 0 #88551826)}
+.world-done{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:5px 12px;background:#ffde5a;color:#694100;font-weight:850}
+.lootHeader{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.lootBalance{display:inline-flex;align-items:center;gap:5px;font-weight:850;padding:4px 10px;border-radius:24px;background:#10143f75}
+.lootBurst{position:absolute;inset:0;pointer-events:none;opacity:0}
+.lootBurst i{left:44%;top:44%;width:12%;transform:rotate(var(--turn)) translateY(-86px)}
+.lootBurst i:nth-child(odd){background:#89efff}
+dialog:has(.lootBalance){animation:none}
+dialog:has(.lootBalance)::backdrop{background:linear-gradient(transparent var(--clear-top,0px),#0a19299c var(--clear-top,0px));backdrop-filter:none}
+.gem-trail{position:fixed;inset:0;pointer-events:none;z-index:20}
+.gem-trail img{position:absolute;top:-12px;left:-12px;opacity:0;filter:drop-shadow(0 2px 3px #0a477944)}
+.statsbar [data-stat=gem]{border-radius:20px}
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-motion=off]) .world-host .world-star{animation:worldShine 2.3s ease 2}
+ :root:not([data-motion=off]) .world-host .tiny{animation-delay:.4s}
+ :root:not([data-motion=off]) .world-speech,:root:not([data-motion=off]) .world-hello>span{animation:worldSpeak .25s cubic-bezier(.18,.86,.32,1.24),worldQuiet .24s 4.16s both}
+ .mapscene[data-live] .world-motif{animation-delay:var(--wait);animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+ .mapscene[data-live] .flutter{animation-name:worldFly;animation-duration:9s}
+ .mapscene[data-live] .butterfly{animation:worldWings .52s ease-in-out infinite alternate}
+ .mapscene[data-live] .leaf{animation-name:worldLeaf;animation-duration:8s}
+ .mapscene[data-live] .flake{animation-name:worldSnow;animation-duration:7s}
+ .mapscene[data-live] .glint{animation-name:worldShine;animation-duration:4.7s}
+ .mapscene[data-live] .dust{animation-name:worldDust;animation-duration:6s}
+ .mapscene[data-live] .spore{animation-name:worldFloat;animation-duration:5s}
+ .mapscene[data-live] .ripple{animation-name:worldWater;animation-duration:4.5s}
+ .roadside-activity[data-live] .world-reaction svg{animation:worldSpeak .34s cubic-bezier(.14,.82,.24,1.35)}
+ .roadside-activity[data-live] .world-reaction i{animation:worldTwinkle .92s ease-out both}
+ .roadside-activity[data-live] .world-reaction.special i{animation-iteration-count:2}
+ .nodepos[data-live].current .startflag{animation:worldGuide 3s ease-in-out infinite}
+ .nodepos[data-live].current .node:before{animation:worldPing 2.7s ease-out infinite}
+ .nodepos[data-live].available:not(.claimed) .chestnode svg:not(.is-open),:root:not([data-motion=off]) .unsealed:has(.lootBalance) .lootArt svg{animation:worldReady 4.3s ease-in-out infinite}
+ .nodepos[data-live].available .node:not(.chestnode){animation:worldGuide 3s ease-in-out 2}
+ .nodepos[data-live].recent-win .trailMark,:root:not([data-motion=off]) .world-done{animation:worldWin .66s ease-out}
+ :root:not([data-motion=off]) .lockCoin{animation:worldLock .36s .08s ease-out}
+}
+@keyframes worldSpeak{from{opacity:0;transform:scale(.86) translateY(5px)}}
+@keyframes worldQuiet{from{opacity:1}to{opacity:0}}
+@keyframes worldTwinkle{0%{opacity:0;transform:rotate(var(--a)) translateY(-200%) scale(.4)}35%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-550%) scale(1.2)}}
+@keyframes worldFly{0%,100%{transform:rotate(-20deg)}29%{transform:translate(23px,17px) rotate(14deg)}56%{transform:translate(14px,-10px) rotate(-26deg)}82%{transform:translate(-10px,9px) rotate(-12deg)}}
+@keyframes worldWings{0%,10%{transform:scaleX(.64)}70%,100%{transform:scaleX(1)}}
+@keyframes worldSnow{0%{opacity:0;transform:translateY(-35px) rotate(0)}20%,74%{opacity:1}45%{transform:translate(18px,14px) rotate(58deg)}100%{opacity:0;transform:translate(-6px,78px) rotate(120deg)}}
+@keyframes worldLeaf{0%,100%{opacity:0;transform:translate(8px,-45px)}20%,65%{opacity:1}36%{transform:translate(-13px,-6px) rotate(51deg)}85%,99%{opacity:0;transform:translate(24px,54px) rotate(-65deg)}}
+@keyframes worldShine{0%,100%{opacity:.32;transform:scale(.64)}44%{opacity:1;transform:scale(1.26) rotate(90deg)}}
+@keyframes worldDust{0%,80%,100%{opacity:0}0%{transform:translate(-30px,12px)}33%{opacity:1}78%,100%{transform:translate(32px,-4px)}}
+@keyframes worldFloat{0%,100%{transform:translate(-7px,4px);opacity:.57}55%{transform:translate(8px,-22px);opacity:1}}
+@keyframes worldWater{0%{opacity:0;transform:scale(.45)}34%{opacity:1}95%,100%{opacity:0;transform:scale(1.5)}}
+@keyframes worldGuide{50%{translate:0 -4px}}
+@keyframes worldPing{0%,18%,100%{box-shadow:0 0 0 3px #ffffffcd,0 0 0 3px #91da4922}44%{box-shadow:0 0 0 3px #ffffffcd,0 0 0 9px #75dc4080}80%{box-shadow:0 0 0 3px #ffffffcd,0 0 0 17px #75dc4000}}
+@keyframes worldReady{0%,67%,100%{transform:none}76%{transform:translateY(-4px) rotate(-5deg)}82%{transform:translateY(-5px) rotate(4deg)}89%{transform:translateY(-1px) rotate(-2deg)}}
+@keyframes worldWin{0%{transform:scale(.65) rotate(-14deg)}54%{transform:scale(1.23) rotate(6deg)}}
+@keyframes worldLock{25%{transform:rotate(-7deg)}56%{transform:rotate(5deg)}77%{transform:rotate(-2deg)}}
+.resume:has(.world-hello>span) .world-host+div>:not(.locate){visibility:hidden}
+.world-speech[data-place=margin]:before{display:none}
+.world-speech[hidden]{display:none}
+@media(max-width:420px){.world-speech{font-size:12px;padding:7px 5px;line-height:1.25}}
+.map-biome-lagoon .roadside-activity-right{top:51%}
+@media(prefers-reduced-motion:no-preference){
+ .roadside-activity[data-live][data-actor=dino]:has(.world-reaction.special) img{animation:worldHop .83s ease-out}
+}
+@keyframes worldHop{0%,45%,100%{translate:0 0;rotate:0deg}24%{translate:0 -8%;rotate:-5deg}68%{translate:0 -6%;rotate:5deg}}
 </style>
 </head>
 <body><dialog id="installDino" aria-labelledby="installHeading">
@@ -22384,7 +22550,7 @@ function StatsBar() {
     className: "statsbar",
     children: [
       ["fire", "gem", "heart"].map((icon, i) => (0, jsx_runtime_1.jsxs)("button", {
-        type: "button", title: labels[i], "aria-label": labels[i] + " " + data[i], onClick: () => setDetail(i),
+        type: "button", "data-stat": icon, title: labels[i], "aria-label": labels[i] + " " + data[i], onClick: () => setDetail(i),
         children: [(0, jsx_runtime_1.jsx)(Art_1.Art, { name: icon, size: 28, className: "stat-icon" }), (0, jsx_runtime_1.jsx)(UI_1.Counter, { value: data[i] })],
       }, icon)),
       detail >= 0 && (0, jsx_runtime_1.jsxs)(UI_1.Modal, {
@@ -22633,26 +22799,410 @@ const roadsideActivities = {
 };
 const roadsideCast = Object.keys(roadsideActivities);
 
-function RoadsideActivity({ id, side }) {
-  const motionOff = require("src/characters/useCharacterAnimation").useReducedMotionPreference();
-  const art = roadsideActivities[id] || roadsideActivities.dino;
-  const el = react_1.useRef(null);
-  const [visible,update] = react_1.useState(false);
-  react_1.useEffect(()=>{
-    if(motionOff)return;
-    if(!window.IntersectionObserver){update(true);return}
-    const observer=new IntersectionObserver(([entry])=>update(entry.isIntersecting),{rootMargin:"120px"});
-    observer.observe(el.current);
-    return ()=>observer.disconnect();
-  },[motionOff]);
-  return (0, jsx_runtime_1.jsx)("img", {
-    className: "roadside-activity roadside-activity-" + side,
-    ref:el,src: motionOff || !visible ? art.still : art.loop, alt: "", width: 306, height: 268,
-    draggable: false, loading: "lazy", decoding: "async",
-    onError: (event) => {
-      if (event.currentTarget.getAttribute("src") !== art.still) event.currentTarget.src = art.still;
+// Local dialogue decks. A line can return only after the other lines have played.
+const mapLines = {
+  dino: [
+    "Сайн уу? Хамтдаа юу сурах вэ?",
+    "Сүүлээ савлаад бэлэн боллоо!",
+    "Нэг асуулт хамт бодъё!",
+    "Алдсан ч яах вэ, ахиад оролдоё!",
+    "Би ч бас чамтай хамт сурч байгаа шүү.",
+    "Чи надад нэг шинэ зүйл зааж өгөх үү?",
+    "Зөв хариулбал би бүжиглэнэ шүү!",
+    "Миний ой тогтоолт сүүл шиг минь урт!",
+    "Өнөөдөр юуг сонирхож байна даа?",
+    "Сониуч зан бид хоёрыг хаа хүргэх бол?",
+    "Дараагийн асуултыг би тааж үзэх үү?",
+    "Эргээд уулзах сайхан байна!",
+    "Үлэг гүрвэл ч зүүдэлдэг болов уу?"
+  ],
+  tugo: [
+    "Сайн уу? Номоо дэлгэчихлээ.",
+    "Дундаж, медиан хоёр юугаараа ялгаатай вэ?",
+    "Таамаглал байна. Одоо шалгая!",
+    "Ганц жишээгээр дүгнэх арай эрт ээ.",
+    "Тооны цаана ямар түүх байгаа бол?",
+    "Алдаа гарвал шалтгааныг нь хамт хайя.",
+    "Хамаарал байлаа гээд шалтгаан мөн үү?",
+    "Би амрахдаа ч график зурчих юм.",
+    "Сонирхолтой асуулт сайн судалгааны эхлэл шүү.",
+    "Номоо хаагаад уншсанаа санаад үзээрэй.",
+    "Хэт өндөр утга дунджийг яаж өөрчлөх бол?",
+    "Надад бодох нэг минут өгөөч!",
+    "Графикаа харахаасаа өмнө тэнхлэгийг нь уншаарай."
+  ],
+  azaa: [
+    "Сайн уу? Өнөөдөр бие чинь ямар байна?",
+    "Бага багаар урагшлах ч бас ахиц шүү.",
+    "Яарах хэрэггүй ээ. Өөрийн хэмнэлээр сур.",
+    "Нэг гүнзгий амьсгаа аваад эхэлье.",
+    "Эргэлзвэл асуултаа дахин уншаарай.",
+    "Өнөөдөр анзаарсан нэг зүйлээ сана даа.",
+    "Алдаагаа олно гэдэг бас л суралцаж буй хэрэг.",
+    "Жаахан амраад эргээд ирж болно шүү.",
+    "Нэг дор нэг л зүйлд анхааръя.",
+    "Чамайг энд харах сайхан байна.",
+    "Хэцүү санагдвал жижиг алхмаас эхэлье.",
+    "Санахгүй байгаа зүйлээ тэмдэглээд аваарай.",
+    "Анхаарал минь эрвээхэй дагаад явчихлаа!"
+  ],
+  nandia: [
+    "Сайн уу? Сорилтод бэлэн үү?",
+    "За, өнөөдөр ямар сорилттой таарах бол?",
+    "Намайг гайхшруулах ээлж чинь ирлээ!",
+    "Миний цэцэг хүртэл хичээлээ сонсож байна.",
+    "Сонголтуудыг харахаас өмнө хариугаа бодоорой!",
+    "Эхний таамаг чинь зөв байх болов уу?",
+    "Би асууя, чи тайлбарла. Тохирлоо биз?",
+    "Өөртөө итгэ. Тэгээд баримтаа шалга!",
+    "Санамсаргүй сонголтоо зөн совин гэж нэрлэхгүй шүү!",
+    "Нэг ойлголтыг таван үгээр тайлбарлаж чадах уу?",
+    "Хамгийн сонирхолтой асуултаа надад үлдээгээрэй.",
+    "Зөв хариултаас ч гоё зүйл бий. Яагаад гэдгийг мэдэх!",
+    "Өнөөдөр намайг давах уу?"
+  ],
+  "professor-sendee": [
+    "Сайн байна уу? Хичээлээ эхэлье.",
+    "Шинэ мэдлэгээ жишээгээр бататгаарай.",
+    "Асуултаа тодорхой тавьж сураарай.",
+    "Баримт, тайлбар хоёрыг ялгаж ажиглаарай.",
+    "Энэ санааг хэрхэн шалгаж болох вэ?",
+    "Дүгнэлт тань юунд тулгуурлаж байна вэ?",
+    "Өөрийн үгээр тайлбарлах нь сайн давтлага.",
+    "Нэг ойлголтыг өдөр тутмын амьдралтай холбоорой.",
+    "Таамаглалаа няцаах баримт хайж үзээрэй.",
+    "Өмнөх хичээлээс юу санаж байна вэ?",
+    "Судлаач хүн эргэлзэхээс айдаггүй.",
+    "Сайн асуулт хариултаас ч үнэ цэнтэй үе бий.",
+    "Миний самбар дээр асуултын тэмдэг багтахаа байлаа!"
+  ]
+};
+const surprises = {
+  dino:"Намайг олчихлоо! Ялалтын бүжиг хийе!",
+  tugo:"Гурван удаа товшлоо. Түүврийн хэмжээ гурав!",
+  azaa:"Нүдээ түр аниад гурван чимээ ялгаж сонсоорой.",
+  nandia:"Сорилт! Өчигдөр сурсан гурван зүйлээ нэрлэ!",
+  "professor-sendee":"Номоо хаагаад гол гурван санааг бичиж үзээрэй."
+};
+const mapNames={dino:"Дино",tugo:"Туго",azaa:"Азаа",nandia:"Нандиа","professor-sendee":"Профессор Сэндээ"};
+function newConversation(){
+  const decks={},previous={},cooldowns={};
+  let taps=0,lastId="",since=0,lastSpeech=-Infinity,active=null;
+  function line(id,passed){
+    let deck=decks[id];
+    if(!deck?.length){
+      deck=decks[id]=mapLines[id].slice();
+      if(passed)deck.push(null);
+      for(let i=deck.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [deck[i],deck[j]]=[deck[j],deck[i]];
+      }
+      if(deck[deck.length-1]===previous[id])deck.reverse()
+    }
+    let text=deck.pop();
+    if(!text)text=passed?"Энэ хэсэгт "+passed+" хичээл дуусгалаа!":deck.pop()||mapLines[id][0];
+    previous[id]=text;
+    return text;
+  }
+  return {
+    greet(id,passed,close){
+      const now=performance.now();
+      const changed=id!==lastId;
+      if(changed||now-since>4000){taps=0;lastId=id;since=now}
+      const special=++taps===3&&now>=(cooldowns[id]||0);
+      if(!special&&now-lastSpeech<(changed?180:950))return;
+      if(special){cooldowns[id]=now+20000;taps=0}
+      lastSpeech=now;
+      active?.();active=close;
+      return {text:special?surprises[id]:line(id,passed),special,key:now};
     },
-  });
+    release(close){if(close===active)active=null},
+    dismiss(){active?.();active=null}
+  }
+}
+
+const petal=(d,fill,props)=>h("path",{d,fill,...props});
+const ink=(d,stroke,width=2)=>petal(d,"none",{stroke,strokeWidth:width,strokeLinecap:"round",strokeLinejoin:"round"});
+function worldArt(name,className,children,viewBox="0 0 40 40"){
+  return h("svg",{viewBox,className:"world-art "+className,"aria-hidden":true,key:name},...children)
+}
+function MeadowBank({corner}){
+  const bloom=(x,y,r)=>h("g",{transform:"translate("+x+" "+y+") rotate("+r+")"},
+    ...[0,72,144,216,288].map(angle=>h("ellipse",{key:angle,cy:-6,rx:4.6,ry:5.8,fill:"#fffefe",transform:"rotate("+angle+")"})),
+    h("circle",{r:4.5,fill:"#ffc427"}));
+  return worldArt(corner,"bank "+corner,[
+    petal("M0 4Q24 36 59 22T111 11Q150 10 165 40V100H0Z","#aada63"),
+    petal("M0 23Q29 13 58 42Q69 21 86 30Q93 3 114 8Q141 11 132 47Q154 42 165 66V100H0Z","#85cb55"),
+    petal("M0 67Q14 20 44 54Q59 26 85 63Q107 19 127 60Q156 42 166 72V100H0Z","#53b95c"),
+    petal("M54 92Q13 80 27 62Q38 56 54 92M72 82Q49 56 65 52Q75 53 72 82M112 87Q108 59 134 56Q147 68 112 87","#339954"),
+    petal("M71 92Q88 43 101 61Q109 74 71 92M14 47Q11 29 28 36Q38 43 14 47M97 26Q104 11 112 18Q113 28 97 26","#c9ef71"),
+    bloom(43,49,-8),bloom(122,45,20)
+  ],"0 0 165 100")
+}
+function Butterfly(){
+  const wing=(flip)=>h("g",{className:"wing",transform:flip?"translate(40 0) scale(-1 1)":undefined},
+    petal("M20 22C17 8 2 2 2 11Q2 23 11 24C2 33 15 39 20 25Z","#f57a25"),
+    petal("M17 20Q6 19 6 11Q11 8 17 20M17 25Q12 25 11 30Q17 31 17 25","#ffcc37"),
+    h("circle",{cx:9,cy:14,r:2,fill:"#fff3bc"}));
+  return worldArt("butterfly","butterfly",[ink("M20 19Q21 12 26 10M20 19Q19 12 14 10","#784135"),wing(false),wing(true),
+    h("rect",{x:18,y:16,width:4,height:14,rx:2,fill:"#744136"})])
+}
+function Habitat({biome}){
+  const spot=(kind,x,y,size,delay,art)=>h("span",{className:"world-motif "+kind,style:{left:x+"%",top:y+"%",width:size+"px","--wait":delay+"s"}},art);
+  const glow=(x,y,delay)=>spot("glint",x,y,14,delay);
+  const leaf=()=>worldArt("leaf","fern-leaf",[petal("M4 6Q43 7 33 34Q4 39 4 6","#55b541"),petal("M4 6Q43 7 33 34Z","#a8d835"),ink("M13 15L37 38","#367f36",2.5)]);
+  const snow=()=>worldArt("flake","crystal",[0,60,120].map(deg=>h("g",{key:deg,transform:"rotate("+deg+" 20 20)"},ink("M20 2V38M14 6L20 12L26 6M14 34L20 28L26 34","#fff",3))));
+  const spiral=worldArt("shell","ammonite",[petal("M36 32Q22 39 13 34C-4 27 3 3 20 4Q37 4 36 22L31 25Z","#d7905c"),
+    ink("M31 31C-1 43-3 6 20 6C39 6 36 29 21 26C11 24 15 10 24 16Q28 19 23 21","#ffdaa2",4),
+    ink("M14 29L12 33M9 23L5 24M10 15L6 13M15 10L14 6M24 10L26 6M29 14L33 12","#cc824d",2)]);
+  const lagoon=()=>worldArt("water","wave",[ink("M3 17Q9 7 33 15M38 21Q33 30 9 26M12 20Q21 17 28 20","white",2.4)]);
+  let art;
+  switch(biome){
+    case "meadow":art=[h(MeadowBank,{corner:"upper"}),h(MeadowBank,{corner:"lower"}),spot("flutter",15,11,35,-1,h(Butterfly)),glow(76,25,-.6),glow(23,69,-2.1)];break;
+    case "fern":art=[spot("leaf",31,10,26,-1,leaf()),spot("leaf",80,34,22,-4,leaf()),spot("leaf",19,71,19,-6,leaf())];break;
+    case "snow":art=[[24,10],[67,8],[84,36],[26,67],[61,77]].map(([x,y],i)=>spot("flake",x,y,i%2?15:22,-i*1.7,snow()));break;
+    case "fossil":art=[spot("relic",72,13,45,0,spiral),glow(71,10,-.5),spot("dust",14,69,43,0,worldArt("breeze","wind",[ink("M2 13H30C41 13 38 2 32 7M9 20H28C36 20 34 29 29 26M4 26H15","#df945c",2.7)]))];break;
+    case "mushroom":art=[spot("spore",28,13,10,-.4),spot("spore",87,35,9,-3),spot("spore",28,74,8,-1.2),glow(76,76,-1)];break;
+    case "lagoon":art=[spot("ripple",87,5,40,-.2,lagoon()),spot("ripple",1,33,34,-1.4,lagoon()),spot("ripple",82,92,40,-2.7,lagoon())];break;
+  }
+  return h("div",{className:"world-habitat","aria-hidden":true},...art)
+}
+const MemoHabitat=react_1.memo(Habitat);
+function Reaction({id,special}){
+  const symbols={
+    dino:petal("M20 35C-11 15 10 -1 20 12C30 -1 51 15 20 35","#ff526c"),
+    tugo:ink("M9 6H32V12M9 6L22 20L9 34H32V28","#178ae0",4),
+    azaa:petal("M20 4L25 15L37 17L28 25L30 37L20 31L10 37L12 25L3 17L15 15Z","#ffad12"),
+    nandia:petal("M22 2L6 23H17L15 38L34 14H23L27 2Z","#a451ec"),
+    "professor-sendee":h("g",null,petal("M14 28Q-1 7 20 4Q41 7 26 28Z","#ffbf21"),ink("M15 32H25M18 36H22","#614bab",3))
+  };
+  const crown=petal("M6 28L3 10L13 17L20 5L27 17L37 10L34 28ZM7 31H33V35H7Z","#ffb20a");
+  return h("span",{className:"world-reaction"+(special?" special":""),"aria-hidden":true},
+    worldArt("sign","sign",[special?crown:symbols[id]]),
+    ...Array.from({length:special?6:3},(_,i)=>h("i",{key:i,style:{"--a":(i*59-40)+"deg"}})))
+}
+
+const h=react_1.createElement;
+const Fun=require("src/fun");
+const Rig=require("src/real");
+
+// A single visibility observer for the map. Only the visible art uses animated WebP.
+function useMapVisibility(roots,section,blocked){
+  const reduced=require("src/characters/useCharacterAnimation").useReducedMotionPreference();
+  react_1.useLayoutEffect(()=>{
+    const elements=roots.current.flatMap(unit=>unit?[...unit.querySelectorAll(".mapscene,.roadside-activity,.nodepos")]:[]);
+    const visible=new Set();
+    let stopped=false;
+    function refresh(el){
+      const live=visible.has(el)&&!document.hidden&&!reduced&&!blocked;
+      el.toggleAttribute("data-live",live);
+      if(el.dataset.actor){
+        const art=roadsideActivities[el.dataset.actor],img=el.querySelector("img");
+        const src=live&&!img.dataset.failed?art.loop:art.still;
+        if(img.getAttribute("src")!==src)img.src=src;
+      }
+    }
+    const sync=()=>elements.forEach(refresh);
+    const observer=window.IntersectionObserver&&!reduced&&!blocked?new IntersectionObserver(entries=>{
+      if(stopped)return;
+      for(const e of entries){
+        if(e.isIntersecting)visible.add(e.target);else visible.delete(e.target);
+        refresh(e.target)
+      }
+    }):null;
+    elements.forEach(el=>observer?.observe(el));
+    sync();
+    document.addEventListener("visibilitychange",sync);
+    return ()=>{stopped=true;observer?.disconnect();document.removeEventListener("visibilitychange",sync)}
+  },[section,blocked,reduced,roots]);
+  return reduced;
+}
+function useGreeting(world,id,passed){
+  const [speech,say]=react_1.useState(null);
+  const timer=react_1.useRef(0);
+  const close=react_1.useCallback(()=>{clearTimeout(timer.current);say(null)},[]);
+  react_1.useEffect(()=>{
+    const hide=()=>{if(document.hidden)close()};
+    document.addEventListener("visibilitychange",hide);
+    return ()=>{clearTimeout(timer.current);world.release(close);document.removeEventListener("visibilitychange",hide)}
+  },[world,close]);
+  const tap=()=>{
+    const message=world.greet(id,passed,close);
+    if(!message)return;
+    say(message);timer.current=setTimeout(close,4400);
+    return message;
+  };
+  return [speech,tap]
+}
+function MapDino({world,reduced,blocked}){
+  const canvas=react_1.useRef(null),stage=react_1.useRef(null);
+  const [speech,tap]=useGreeting(world,"dino",0);
+  react_1.useLayoutEffect(()=>{
+    const el=canvas.current;
+    const actor=stage.current=Rig.mountMapActor(el,"dino","talking",reduced||blocked);
+    let timer;
+    function schedule(){
+      clearTimeout(timer);
+      if(reduced||blocked||document.hidden)return;
+      timer=setTimeout(()=>{
+        const r=el.getBoundingClientRect();
+        if(r.bottom>0&&r.top<innerHeight&&el.dataset.clip==="idle")actor.react("happy");
+        schedule()
+      },19000+Math.random()*10000)
+    }
+    schedule();document.addEventListener("visibilitychange",schedule);
+    return ()=>{actor.stop();clearTimeout(timer);document.removeEventListener("visibilitychange",schedule)}
+  },[reduced,blocked]);
+  react_1.useLayoutEffect(()=>{
+    if(!speech)return;
+    const host=canvas.current.parentElement,card=host.parentElement;
+    const bubble=host.querySelector(".world-hello>span");
+    function place(){
+      const box=host.getBoundingClientRect(),start=card.querySelector(".primary").getBoundingClientRect();
+      const next=card.querySelector(".locate")?.getBoundingClientRect();
+      const edge=start.left>box.right?start.left:card.getBoundingClientRect().right-9;
+      bubble.style.width=Math.min(250,edge-box.right-16)+"px";
+      bubble.style.top=next?Math.min(box.height/2,next.top-box.top-bubble.offsetHeight/2-6)+"px":"50%";
+    }
+    place();window.addEventListener("resize",place);
+    return ()=>window.removeEventListener("resize",place)
+  },[speech]);
+  return h("button",{type:"button",className:"world-host","aria-label":"Динотой мэндлэх",onClick:()=>{
+    const message=tap();if(message)stage.current.react(message.special?"celebration":"happy")
+  }},
+    h("canvas",{ref:canvas,width:320,height:320,"aria-hidden":true}),
+    h("span",{className:"world-hello","aria-live":"polite"},speech&&h("span",{key:speech.key},speech.text)),
+    h("span",{className:"world-star","aria-hidden":true}),
+    h("span",{className:"world-star tiny","aria-hidden":true}))
+}
+
+// Try both shoulders and measure the real text, including wrapped Cyrillic.
+// When a sticky banner or a lesson leaves too little space, use the banner's text area.
+function MapSpeech({actor,speech,side,id}){
+  const ref=react_1.useRef(null);
+  react_1.useLayoutEffect(()=>{
+    const bubble=ref.current,host=actor.current,scene=host.closest(".mapscene");
+    const banner=scene.closest(".unit").querySelector(".unitbanner");
+    const topbar=document.querySelector(".topbar"),nav=document.querySelector(".bottomnav");
+    let raf=0;
+    const heights=new Map();
+    function position(){
+      raf=0;
+      const a=host.getBoundingClientRect(),s=scene.getBoundingClientRect(),b=banner.getBoundingClientRect();
+      const ceiling=Math.max(0,b.bottom+7,topbar?.getBoundingClientRect().bottom||0);
+      const floor=nav?.offsetHeight?nav.getBoundingClientRect().top:innerHeight;
+      bubble.hidden=a.bottom<ceiling||a.top>floor;
+      if(bubble.hidden)return;
+      const left=side==="left";
+      const obstacles=[...scene.querySelectorAll(".nodepos,.startflag")].map(n=>n.getBoundingClientRect());
+      const cx=a.left+a.width/2;
+      const top=Math.max(ceiling,s.top+3),bottom=Math.min(floor,s.bottom-4);
+      const free=(x,y,w,h)=>!obstacles.some(r=>x<r.right+6&&x+w>r.left-6&&y<r.bottom+12&&y+h>r.top-7);
+      const sizes=[...new Set([216,s.width*.49,s.width*.4,s.width*.34,s.width*.3,90].map(w=>Math.max(90,Math.floor(w))))];
+      const options=[];
+      bubble.dataset.place="above";
+      for(const width of sizes){
+        const pad=s.width<360?-10:3;
+        const x=Math.min(s.right-width-pad,Math.max(s.left+pad,cx-width*.5));
+        if(!heights.has(width)){
+          bubble.style.width=width+"px";
+          heights.set(width,bubble.offsetHeight);
+        }
+        const height=heights.get(width);
+        for(const above of [true,false]){
+          const y=above?a.top-height-10:a.bottom+10;
+          if(y<top||y+height>bottom||!free(x,y,width,height))continue;
+          bubble.style.width=width+"px";
+          bubble.dataset.place=above?"above":"below";
+          bubble.style.setProperty("--tail",cx-x+"px");
+          bubble.style.left=x+"px";bubble.style.top=y+"px";
+          return;
+        }
+        options.push({width,height,x:left?s.left+pad:s.right-width-pad})
+      }
+      // Narrow screens and partially scrolled maps can leave just one clear margin.
+      let best=null;
+      for(const {width,height,x} of options){
+        for(let y=top;y+height<=bottom;y+=4){
+          if(!free(x,y,width,height))continue;
+          const overlap=Math.max(0,Math.min(a.bottom,y+height)-Math.max(a.top,y));
+          const cost=overlap*20+Math.abs(y+height/2-a.top-a.height/2)-width*.32;
+          if(!best||cost<best.cost)best={x,y,width,cost};
+        }
+      }
+      if(best){
+        bubble.dataset.place="margin";
+        Object.assign(bubble.style,{left:best.x+"px",top:best.y+"px",width:best.width+"px"});
+        return;
+      }
+      const end=banner.querySelector(".guidebtn").getBoundingClientRect().left;
+      bubble.dataset.place="banner";
+      Object.assign(bubble.style,{left:b.left+5+"px",top:Math.max(2,b.top+4)+"px",width:end-b.left-10+"px",minHeight:b.height-8+"px"});
+      if(!free(b.left+5,Math.max(2,b.top+4),bubble.offsetWidth,bubble.offsetHeight))bubble.hidden=true;
+    }
+    function update(e){
+      if(e.type==="resize")heights.clear();
+      if(!raf)raf=requestAnimationFrame(()=>{bubble.style.minHeight="";position()})
+    }
+    position();
+    window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);
+    return ()=>{cancelAnimationFrame(raf);window.removeEventListener("scroll",update);window.removeEventListener("resize",update)}
+  },[actor,side,speech]);
+  return require("react-dom").createPortal(h("div",{ref,className:"world-speech"+(speech.special?" special":""),role:"status","data-who":id},
+    h("span",null,speech.text)),document.body)
+}
+const RoadsideActivity=react_1.memo(function RoadsideActivity({id,side,world,passed}){
+  const art=roadsideActivities[id],actor=react_1.useRef(null);
+  const [speech,tap]=useGreeting(world,id,passed);
+  return h("button",{type:"button",className:"roadside-activity roadside-activity-"+side,
+    ref:actor,"data-actor":id,"aria-label":mapNames[id]+" · Ярилцах",onClick:tap},
+    h("img",{src:art.still,alt:"",width:306,height:268,draggable:false,loading:"lazy",decoding:"async",
+      onError:e=>{const img=e.currentTarget;if(img.getAttribute("src")!==art.still){img.dataset.failed="1";img.src=art.still}}}),
+    h("span",{className:"world-talk","aria-hidden":true},h("i"),h("i"),h("i")),
+    speech&&h(Reaction,{key:speech.key,id,special:speech.special}),
+    speech&&h(MapSpeech,{actor,speech,side,id}))
+});
+
+// Only a successful local claim mounts this effect. It never updates the store.
+function GemFlight({amount}){
+  const layer=react_1.useRef(null);
+  react_1.useLayoutEffect(()=>{
+    const root=layer.current,dialog=root.closest("dialog"),source=dialog.querySelector(".lootArt");
+    const balance=document.querySelector('[data-stat="gem"]');
+    const header=balance?.getBoundingClientRect();
+    const onScreen=header&&header.top>=0&&header.bottom<dialog.getBoundingClientRect().top;
+    const target=onScreen?balance:dialog.querySelector(".lootBalance");
+    if(!target||!root.animate)return;
+    if(onScreen)dialog.style.setProperty("--clear-top",header.bottom+4+"px");
+    const a=source.getBoundingClientRect(),b=target.querySelector("img").getBoundingClientRect();
+    const x=a.left+a.width/2,y=a.top+a.height*.45,dx=b.left+b.width/2-x,dy=b.top+b.height/2-y;
+    const animations=[];
+    function clean(){
+      animations.forEach(a=>a.cancel());dialog.style.removeProperty("--clear-top");
+    }
+    const frame=(x,y,scale,angle,opacity)=>({transform:"translate("+x+"px,"+y+"px) rotate("+angle+"deg) scale("+scale+")",opacity});
+    Array.from(root.children).forEach((gem,i)=>{
+      const spread=(i-(root.children.length-1)/2)*21;
+      animations.push(gem.animate([
+        frame(x,y,.25,0,0),
+        {...frame(x+spread,y-38-Math.abs(spread)/3,1.25,spread,1),offset:.24},
+        {...frame(x+dx*.57+spread,y+dy*.62-48,1.03,-spread,1),offset:.65},
+        frame(x+dx,y+dy,.72,0,1)
+      ],{duration:625,delay:275+65*i,easing:"ease-in-out"}))
+    });
+    animations.push(target.animate([{scale:"1"},{scale:"1.23",backgroundColor:"#32c6ff45",offset:.38},{scale:"1"}],{delay:875,duration:430}));
+    animations.push(dialog.querySelector(".lootBurst").animate([{opacity:0,transform:"scale(.28)"},{opacity:1,offset:.36},{opacity:0,transform:"scale(1.16)"}],{duration:570,delay:240}));
+    window.addEventListener("resize",clean);
+    window.addEventListener("scroll",clean,true);
+    document.addEventListener("visibilitychange",clean);
+    return ()=>{
+      clean();window.removeEventListener("resize",clean);
+      window.removeEventListener("scroll",clean,true);
+      document.removeEventListener("visibilitychange",clean)
+    }
+  },[]);
+  return h("div",{className:"gem-trail",ref:layer,"aria-hidden":true},
+    Array.from({length:Math.min(5,amount)},(_,i)=>h(Art_1.Art,{key:i,name:"gem",size:24})))
 }
 
 const mapBiomes = ["fern", "snow", "fossil", "mushroom", "lagoon"];
@@ -22662,9 +23212,15 @@ function mapBiomeFor(chapter) {
 }
 
 function Learn() {
-  const [unit, setUnit] = (0, react_1.useState)(0);
+  const world=react_1.useMemo(newConversation,[]);
+  const [receipt,setReceipt]=react_1.useState(null);
+  react_1.useEffect(()=>{
+    if(receipt===null)return;
+    const expiry=setTimeout(()=>setReceipt(null),1450);
+    return ()=>clearTimeout(expiry);
+  },[receipt]);
   const [secId, setSecId] = (0, react_1.useState)(() => { try { const v = account.read("dinolingo-section"); return sec_1.sections.some((x) => x.id === v) ? v : "s1"; } catch (e) { return "s1"; } });
-  function pickSection(id) { setSecId(id); setChaptersOpen(false); setNode(null); setUnit(0); refs.current = []; try { account.change("dinolingo-section", id); } catch (e) {} window.scrollTo(0, 0); }
+  function pickSection(id) { setSecId(id); setChaptersOpen(false); setNode(null); world.dismiss(); setReceipt(null); try { account.change("dinolingo-section", id); } catch (e) {} window.scrollTo(0, 0); }
   (0, react_1.useEffect)(() => { const f = (e) => pickSection(e.detail); window.addEventListener("dl-section", f); return () => window.removeEventListener("dl-section", f); }, []);
   const [chaptersOpen, setChaptersOpen] = (0, react_1.useState)(false);
   const [guide, setGuide] = (0, react_1.useState)(false);
@@ -22675,18 +23231,6 @@ function Learn() {
   const navigate = (0, router_1.useNavigate)();
   const refs = (0, react_1.useRef)([]);
   const hasRealContent = (0, prog_1.isContentReady)(courses_1.courses, units_1.units, lessons_1.lessons, questions_1.questions);
-
-  (0, react_1.useEffect)(() => {
-    const fn = () => {
-      let active = 0;
-      refs.current.forEach((el, i) => {
-        if (el && el.getBoundingClientRect().top < 210) active = i;
-      });
-      setUnit(active);
-    };
-    window.addEventListener("scroll", fn, { passive: true });
-    return () => window.removeEventListener("scroll", fn);
-  }, []);
 
   const questionIds = new Set(questions_1.questions.map(q=>q.id));
   const availability = new Map();
@@ -22704,6 +23248,11 @@ function Learn() {
   const sec = !account.dev.on&&secStat(chosen).state === "locked" ? sec_1.sections[0] : chosen;
   const unitCharacters = sec.chars, unitName = sec.units.map((x) => x.title);
   const biome = mapBiomeFor(sec.number);
+  const blocked=!!node||guide!==false||chaptersOpen;
+  const motionOff=useMapVisibility(refs,sec.id,blocked);
+  react_1.useLayoutEffect(()=>{if(blocked)world.dismiss()},[world,blocked]);
+  const last=p.lessons[p.lessons.length-1];
+  const justFinished=last&&Date.now()-Date.parse(last.finishedAt)<60000?last.lessonId:null;
   const lessonAt = (u, i) => lessons_1.lessons.find((l) => l.id === sec.units[u].lessonIds[slot[i]]);
   const ck = (u, i) => sec.id === "s1" ? "chest-" + u + "-" + i : sec.id + "-chest-" + u + "-" + i;
   const allDone = lessons_1.lessons.filter((l) => prog_1.isLessonCompleted(l, p)).length;
@@ -22831,17 +23380,26 @@ function Learn() {
     return H(UI_1.Modal,{title:"Эрдэнэсийн авдар",onClose:()=>setNode(null)},
       H("div",{className:"treasure "+(claimed?"collected":locked?"sealed":"unsealed")},
        H("div",{className:"treasureScene"},
-        H("small",null,chapterLabel(sec)+" · Хэсэг "+(u+1)),
-        H("div",{className:"lootArt"},H(Art_1.Art,{name:claimed?"chest-open":"chest",size:124}),
+        H("div",{className:"lootHeader"},H("small",null,chapterLabel(sec)+" · Хэсэг "+(u+1)),
+          H("span",{className:"lootBalance","aria-label":"Алмаазны үлдэгдэл"},H(Art_1.Art,{name:"gem",size:21}),account.dev.flag("gems")?"∞":p.gems)),
+        H("div",{className:"lootArt"},
+          H("span",{className:"lootBurst","aria-hidden":true},Array.from({length:9},(_,i)=>H("i",{key:i,style:{"--turn":i*40+"deg"}}))),H(Art_1.Art,{name:claimed?"chest-open":"chest",size:124}),
          locked&&H("b",null,H(lucide_1.Lock,{size:20}))),
         H("strong",null,H(Art_1.Art,{name:"gem",size:24}),reward+" алмааз")),
+       claimed&&receipt===key&&!motionOff&&H(GemFlight,{amount:reward}),
        H("h3",{role:"status"},claimed?"Шагналаа авлаа!":locked?"Авдар түгжээтэй байна":"Авдраа нээгээрэй!"),
        H("p",null,claimed?"Таны үлдэгдэл "+p.gems+" алмааз.":locked?"Энэ хэсгийн эхний хоёр хичээлийг дуусгахад авдар нээгдэнэ.":"Эхний хоёр хичээлээ дуусгалаа. Шагнал тань бэлэн боллоо!"),
        locked&&H("div",{className:"lootSteps"},ls.map((l,j)=>H("div",{key:l.id},real(l)==="completed"?H(lucide_1.Check,{size:18}):H("b",null,j+1),l.title))),
        H("button",{className:"primary wide",onClick:()=>{
         if(claimed||locked&&!action){setNode(null);return}
         if(locked){goLesson(action);return}
-        mutate(prev=>prev.collected.includes(key)?prev:{...prev,gems:prev.gems+reward,collected:[...prev.collected,key]});
+        let granted=false;
+        mutate(prev=>{
+          if(prev.collected.includes(key))return prev;
+          granted=true;
+          return {...prev,gems:prev.gems+reward,collected:[...prev.collected,key]};
+        });
+        if(granted){if(!motionOff)setReceipt(key);Fun.playSfx("mapChest")}
        }},claimed?"Үргэлжлүүлэх":locked?(action?"Хичээл рүү очих":"Хаах"):"Авдар нээх")));
   }
 
@@ -22849,7 +23407,7 @@ function Learn() {
   return (0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, {
     children: [
       !demo && next && next.section===sec.id ? H("section",{className:"resume"},
-        H(char_1.Character,{id:"dino",size:82,reduced:true,decorative:true}),
+        H(MapDino,{world,reduced:motionOff,blocked}),
         H("div",null,H("small",null,p.sessions?.[next.id]?"ҮРГЭЛЖЛҮҮЛЭХ":"ДАРААГИЙН ХИЧЭЭЛ"," · ",p.sessions?.[next.id]?.queue?.length??next.questionIds.length," асуулт"),
         H("h1",null,next.title),sec.units[0].lessonIds[0]!==next.id&&H("button",{className:"locate",onClick:()=>{
  const target=document.querySelector(".nodepos.current .node");
@@ -22899,33 +23457,36 @@ function Learn() {
                     (0, jsx_runtime_1.jsx)("path", { className: "path-road-sand", d: pathRoad }),
                   ],
                 }),
-                biome === "meadow" && (0, jsx_runtime_1.jsx)(RoadsideActivity, { id: companion, side: "left" }),
-                biome === "meadow" && (0, jsx_runtime_1.jsx)(RoadsideActivity, { id: charId, side: "right" }),
+                H(MemoHabitat,{biome}),
+                H(RoadsideActivity,{id:companion,side:"left",world,passed}),
+                H(RoadsideActivity,{id:charId,side:"right",world,passed}),
                 pathOffsets.map((offset, i) => {
                   const status = state(u, i), locked = status === "locked", chest = nodeKinds[i] === "chest";
                   return (0, jsx_runtime_1.jsxs)("div", {
-                    className: "nodepos " + status,
+                    className: "nodepos " + status + (chest&&p.collected.includes(ck(u,i))?" claimed":"") +
+                      (!chest&&status==="completed"&&lessonAt(u,i).id===justFinished?" recent-win":""),
                     style: { "--path-offset": offset, "--path-position": pathPositions[i] + "%" },
                     children: [
                       status === "current" && (0, jsx_runtime_1.jsx)("span", { className: "startflag"+(i===0?"":offset>0?" west":" east"), children: mn_1.t.start.toUpperCase() }),
                       (0, jsx_runtime_1.jsx)("button", {
                         type: "button",
                         
-                        "aria-label": label(u, i) + " · " + (locked ? mn_1.t.locked : status === "current" ? mn_1.t.now : mn_1.t.available),
-                        onClick: () => setNode({ u, i }),
+                        "aria-label": label(u, i) + " · " + (locked ? mn_1.t.locked : status === "current" ? mn_1.t.now : status==="completed"?"Дууссан":chest&&p.collected.includes(ck(u,i))?"Шагналаа авсан":mn_1.t.available),
+                        onClick: () => {setReceipt(null);setNode({u,i})},
+                        "aria-current": status==="current"?"step":undefined,
                         className: "node " + (chest ? "chestnode" : ""),
                         children: chest
                           ? (0, jsx_runtime_1.jsx)(Art_1.Art, { name: p.collected.includes(ck(u, i)) ? "chest-open" : "chest", size: 65 })
                           : trailSymbol(i,status),
                       }),
-                      null,
+                      locked&&H("span",{className:"world-lock","aria-hidden":true},H(lucide_1.Lock,{size:13,strokeWidth:3})),
                     ],
                   }, i);
                 }),
               ],
             }),
           ],
-        }, u);
+        }, sec.id+"-"+u);
       }),
       guide!==false && guidePanel(guide),
       node && nodeKinds[node.i]==="chest" ? chestPanel(node.u,node.i) :
@@ -22934,6 +23495,7 @@ function Learn() {
         title: label(node.u, node.i),
         onClose: () => setNode(null),
         children: [
+          state(node.u,node.i)==="completed"&&H("div",{className:"world-done"},H(lucide_1.Check,{size:18}),"Дууссан"),
           (0, jsx_runtime_1.jsxs)("p", { className: "kicker", children: [chapterLabel(sec), " · ", mn_1.t.unit, " ", node.u + 1, demo ? " · " + mn_1.t.previewOn : ""] }),
           (0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, {
                   children: [
@@ -23841,6 +24403,14 @@ function tone(ctx, freq, startOffset, dur, vol, type = "sine") {
 }
 
 const SFX_PATTERNS = {
+  mapChest: ctx => {
+    tone(ctx,392,0,.13,.055,"triangle");
+    tone(ctx,587.33,.23,.18,.06);
+    tone(ctx,783.99,.31,.22,.065,"triangle");
+    tone(ctx,987.77,.41,.26,.06);
+    tone(ctx,1318.51,.9,.28,.054);
+    tone(ctx,1567.98,1.03,.28,.045);
+  },
   select: (ctx) => {
     tone(ctx, 520, 0, 0.055, 0.045, "triangle");
   },
@@ -24473,6 +25043,7 @@ function mountActor(canvas,id,initial,reduced,memory){
 
  }}
 }
+exports.mountMapActor=mountActor;
 function QuizAvatar({characterId,state,memory,hero=false,controls,burst}){
  const id=Object.hasOwn(modelArt,characterId)?characterId:"nandia";
  const reduced=useQuizReducedMotion(),ref=R.useRef(null),stage=R.useRef(null);
