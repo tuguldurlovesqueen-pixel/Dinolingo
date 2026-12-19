@@ -246,9 +246,6 @@ option {
 .cardheading,
 .unitmeta,
 .guidebtn,
-.maplabel,
-.maplabel span,
-.maplabel button,
 .itemrow,
 .primary,
 .secondary,
@@ -551,23 +548,6 @@ option {
   box-shadow: 0 2px 0 #36730d55;
   color: #fff;
 }
-.maplabel {
-  justify-content: space-between;
-  margin: 23px 1px 12px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 800;
-}
-.maplabel span {
-  color: var(--ink);
-}
-.maplabel button {
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 4px 9px;
-  background: var(--surface);
-  font-size: 12px;
-}
 .mapscene {
   --path-step-height: 89px;
   --path-first-node: 92px;
@@ -577,7 +557,6 @@ option {
   border: 1px solid #dce6cd;
   border-radius: 22px;
   background: #f6f8ee;
-  height: calc(var(--path-first-node) + 6 * var(--path-step-height) + 68px);
   overflow: hidden;
 }
 .mapscene .nodepos {
@@ -1607,9 +1586,6 @@ dialog::backdrop {
   .mapscene .node:not(.chestnode) { width: 62px; height: 51px; }
   .unit {
     scroll-margin-top: 64px;
-  }
-  .maplabel {
-    margin: 18px 2px 10px;
   }
   .bottomnav {
     display: flex;
@@ -2896,87 +2872,16 @@ button.ownerToggle[aria-pressed=true]{background:color-mix(in srgb,#75da27 16%,v
 .victory .primary:focus-visible{outline-color:var(--brandtext)}
 </style>
 <style id="living-world">
-/* Living World · the road geometry and lesson positions remain in Learn. */
-.resume:has(.world-host){position:relative;isolation:isolate}
-.world-host,.roadside-activity{border:0;padding:0;background:none;isolation:isolate;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.world-host{position:relative;flex:0 0 82px;width:82px;aspect-ratio:1;align-self:center;z-index:1}
-.world-host canvas{position:absolute;inset:-14%;width:128%;height:128%;pointer-events:none}
-.world-host::before{content:"";position:absolute;inset:6% 0 0;border-radius:50%;background:radial-gradient(ellipse,#ffe55559,transparent 70%);z-index:-1}
-.world-host::after,.roadside-activity::before{content:"";position:absolute;bottom:3%;height:8%;width:61%;left:19.5%;border-radius:50%;background:#29632424;z-index:-1}
-.world-host .world-star,.world-habitat .glint,.world-reaction i,.lootBurst i{
+/* Environmental art and treasure particles */
+.world-habitat .glint,.lootBurst i{
  display:block;position:absolute;clip-path:polygon(50% 0,65% 34%,100% 50%,65% 66%,50% 100%,34% 66%,0 50%,34% 34%);
  background:#ffb523;aspect-ratio:1;pointer-events:none;
 }
-.world-host .world-star{width:20%;left:90%;top:2%}
-.world-host .world-star.tiny{width:13%;left:-6%;top:33%;background:#ffcf32}
-.world-hello>span,.world-speech{
- background:var(--surface);color:var(--ink);font-size:14px;font-weight:760;line-height:1.32;
- border:2px solid var(--line);border-radius:17px;box-shadow:0 3px 0 #234f291a,0 5px 16px #21362915;
- text-align:center;text-wrap:pretty;overflow-wrap:anywhere;padding:10px 12px;pointer-events:none;
-}
-.world-hello>span{position:absolute;left:calc(100% + 7px);width:min(245px,32vw);top:50%;translate:0 -50%;border-color:#8bcd4c}
-.world-hello>span:before,.world-speech:not([data-place=banner]):before{content:"";position:absolute;width:12px;height:12px;background:inherit;border:inherit;border-width:0 2px 2px 0}
-.world-hello>span:before{top:calc(50% - 7px);left:-8px;transform:rotate(135deg)}
-@media(max-width:580px),(min-width:768px) and (max-width:1150px){
- .world-host{width:64px}
- .world-hello>span{width:min(230px,calc(90vw - 120px));font-size:13px;padding:8px;line-height:1.23}
-}
-@media(max-width:359px){.world-hello>span{font-size:12px}}
 .mapscene{container-type:inline-size;--habitat-color:#78bd32}
 .mapscene.map-biome-snow{--habitat-color:#33abe1}
 .mapscene.map-biome-fossil{--habitat-color:#d77a3b}
 .mapscene.map-biome-mushroom{--habitat-color:#ad64e4}
 .mapscene.map-biome-lagoon{--habitat-color:#1abbb6}
-.roadside-activity{
- position:absolute;z-index:1;display:block;width:clamp(92px,30%,177px);aspect-ratio:306/268;
- transform-origin:50% 95%;border-radius:32%;translate:0 -50%;scroll-margin-block:185px;
-}
-.roadside-activity img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 3px 1px #282a2b14)}
-.roadside-activity-left{left:4%;top:31%}
-.roadside-activity-right{right:4%;top:59%}
-@container (min-width:560px){
- .roadside-activity{width:min(25%,178px)}
- .roadside-activity-left{left:7.5%;top:30%}
- .roadside-activity-right{right:7.5%;top:61%}
-}
-@container (max-width:355px){
- .roadside-activity-left{left:1%}
- .roadside-activity-right{right:1%}
-}
-.roadside-activity:focus-visible,.world-host:focus-visible{outline:3px solid #098acf;outline-offset:1px;border-radius:24px}
-button.roadside-activity:not(:disabled):active,button.world-host:not(:disabled):active{transform:none}
-button.roadside-activity:not(:disabled):hover,button.world-host:not(:disabled):hover{filter:none}
-.world-talk,.world-reaction svg{
- position:absolute;right:1%;top:1%;display:flex;align-items:center;gap:3px;
- padding:6px;border-radius:14px 14px 14px 4px;background:white;box-shadow:0 2px 1px #22422b30;
- transition:transform .17s ease;pointer-events:none;
-}
-.roadside-activity-right .world-talk,.roadside-activity-right .world-reaction svg{right:auto;left:0;border-radius:14px 14px 4px}
-.roadside-activity:has(.world-reaction) .world-talk{visibility:hidden}
-.world-talk i{width:5px;height:5px;border-radius:50%;background:#48615a}
-.roadside-activity:hover .world-talk{transform:translateY(-3px) scale(1.12)}
-.roadside-activity:active .world-talk{transform:scale(.9)}
-@container(max-width:510px){
- .world-talk{gap:2px;padding:5px;top:-6%;right:0}
- .world-talk i{width:4px;height:4px}
- .roadside-activity-right .world-talk{left:2%}
-}
-.world-reaction{position:absolute;inset:0;pointer-events:none}
-.world-reaction svg{width:clamp(29px,7cqw,44px);padding:3px;top:-4%;right:0}
-.world-reaction.special svg{background:#fff8c5;box-shadow:0 2px #ffad1a}
-.world-reaction i{left:45%;top:43%;width:12%;transform:rotate(var(--a)) translateY(-350%);opacity:0}
-.world-reaction i:nth-child(odd){background:#31bcf7}
-.world-speech{position:fixed;z-index:6;--speech-edge:#58b3ea;border-color:var(--speech-edge)}
-.world-speech[data-who=dino]{--speech-edge:#85cb38}
-.world-speech[data-who=nandia]{--speech-edge:#b686ef}
-.world-speech[data-who=azaa]{--speech-edge:#fca746}
-.world-speech[data-who=professor-sendee]{--speech-edge:#9095f9}
-.world-speech.special{border-color:#fdbb19;box-shadow:0 3px #e39917,0 5px 20px #ffc53055}
-.world-speech[data-place=above]:before{bottom:-8px;left:calc(var(--tail) - 7px);transform:rotate(45deg)}
-.world-speech[data-place=below]:before{top:-8px;left:calc(var(--tail) - 7px);transform:rotate(225deg)}
-.world-speech[data-place=banner]:not([hidden]){display:grid;align-items:center}
-@media(max-width:520px){.world-speech{font-size:13px;padding:8px}}
-@media(max-width:359px){.world-speech{font-size:12px;line-height:1.24;padding:7px}}
 /* Habitat illustrations stay behind controls. */
 .world-habitat{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .world-art{width:100%;overflow:visible}
@@ -3005,9 +2910,6 @@ button.roadside-activity:not(:disabled):hover,button.world-host:not(:disabled):h
 }
 [data-theme=dark] .mapscene .path-biome-art{z-index:-2}
 [data-theme=dark] .mapscene .nodepos.locked{--tile:#465e67;--rim:#233844;--mark:#c1d5db;--edge:#607a85}
-[data-theme=dark] .mapscene .world-talk{background:#304852}
-[data-theme=dark] .world-talk i{background:#e2fbff}
-[data-theme=dark] .roadside-activity::before{background:#08192552}
 /* Path interactions */
 .mapscene .world-lock{position:absolute;right:-4px;bottom:-5px;width:22px;height:22px;border-radius:50%;background:#647f78;color:white;border:2px solid #f8fff8;display:grid;place-items:center;pointer-events:none}
 .mapscene .chestnode+.world-lock{right:4px;background:#84603c}
@@ -3028,21 +2930,15 @@ dialog:has(.lootBalance)::backdrop{background:linear-gradient(transparent var(--
 .gem-trail img{position:absolute;top:-12px;left:-12px;opacity:0;filter:drop-shadow(0 2px 3px #0a477944)}
 .statsbar [data-stat=gem]{border-radius:20px}
 @media(prefers-reduced-motion:no-preference){
- :root:not([data-motion=off]) .world-host .world-star{animation:worldShine 2.3s ease 2}
- :root:not([data-motion=off]) .world-host .tiny{animation-delay:.4s}
- :root:not([data-motion=off]) .world-speech,:root:not([data-motion=off]) .world-hello>span{animation:worldSpeak .25s cubic-bezier(.18,.86,.32,1.24),worldQuiet .24s 4.16s both}
- .mapscene[data-live] .world-motif{animation-delay:var(--wait);animation-iteration-count:infinite;animation-timing-function:ease-in-out}
- .mapscene[data-live] .flutter{animation-name:worldFly;animation-duration:9s}
- .mapscene[data-live] .butterfly{animation:worldWings .52s ease-in-out infinite alternate}
- .mapscene[data-live] .leaf{animation-name:worldLeaf;animation-duration:8s}
- .mapscene[data-live] .flake{animation-name:worldSnow;animation-duration:7s}
- .mapscene[data-live] .glint{animation-name:worldShine;animation-duration:4.7s}
- .mapscene[data-live] .dust{animation-name:worldDust;animation-duration:6s}
- .mapscene[data-live] .spore{animation-name:worldFloat;animation-duration:5s}
- .mapscene[data-live] .ripple{animation-name:worldWater;animation-duration:4.5s}
- .roadside-activity[data-live] .world-reaction svg{animation:worldSpeak .34s cubic-bezier(.14,.82,.24,1.35)}
- .roadside-activity[data-live] .world-reaction i{animation:worldTwinkle .92s ease-out both}
- .roadside-activity[data-live] .world-reaction.special i{animation-iteration-count:2}
+ .mapscene .unit[data-live] .world-motif{animation-delay:var(--wait);animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+ .mapscene .unit[data-live] .flutter{animation-name:worldFly;animation-duration:9s}
+ .mapscene .unit[data-live] .butterfly{animation:worldWings .52s ease-in-out infinite alternate}
+ .mapscene .unit[data-live] .leaf{animation-name:worldLeaf;animation-duration:8s}
+ .mapscene .unit[data-live] .flake{animation-name:worldSnow;animation-duration:7s}
+ .mapscene .unit[data-live] .glint{animation-name:worldShine;animation-duration:4.7s}
+ .mapscene .unit[data-live] .dust{animation-name:worldDust;animation-duration:6s}
+ .mapscene .unit[data-live] .spore{animation-name:worldFloat;animation-duration:5s}
+ .mapscene .unit[data-live] .ripple{animation-name:worldWater;animation-duration:4.5s}
  .nodepos[data-live].current .startflag{animation:worldGuide 3s ease-in-out infinite}
  .nodepos[data-live].current .node:before{animation:worldPing 2.7s ease-out infinite}
  .nodepos[data-live].available:not(.claimed) .chestnode svg:not(.is-open),:root:not([data-motion=off]) .unsealed:has(.lootBalance) .lootArt svg{animation:worldReady 4.3s ease-in-out infinite}
@@ -3050,9 +2946,6 @@ dialog:has(.lootBalance)::backdrop{background:linear-gradient(transparent var(--
  .nodepos[data-live].recent-win .trailMark,:root:not([data-motion=off]) .world-done{animation:worldWin .66s ease-out}
  :root:not([data-motion=off]) .lockCoin{animation:worldLock .36s .08s ease-out}
 }
-@keyframes worldSpeak{from{opacity:0;transform:scale(.86) translateY(5px)}}
-@keyframes worldQuiet{from{opacity:1}to{opacity:0}}
-@keyframes worldTwinkle{0%{opacity:0;transform:rotate(var(--a)) translateY(-200%) scale(.4)}35%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-550%) scale(1.2)}}
 @keyframes worldFly{0%,100%{transform:rotate(-20deg)}29%{transform:translate(23px,17px) rotate(14deg)}56%{transform:translate(14px,-10px) rotate(-26deg)}82%{transform:translate(-10px,9px) rotate(-12deg)}}
 @keyframes worldWings{0%,10%{transform:scaleX(.64)}70%,100%{transform:scaleX(1)}}
 @keyframes worldSnow{0%{opacity:0;transform:translateY(-35px) rotate(0)}20%,74%{opacity:1}45%{transform:translate(18px,14px) rotate(58deg)}100%{opacity:0;transform:translate(-6px,78px) rotate(120deg)}}
@@ -3066,25 +2959,16 @@ dialog:has(.lootBalance)::backdrop{background:linear-gradient(transparent var(--
 @keyframes worldReady{0%,67%,100%{transform:none}76%{transform:translateY(-4px) rotate(-5deg)}82%{transform:translateY(-5px) rotate(4deg)}89%{transform:translateY(-1px) rotate(-2deg)}}
 @keyframes worldWin{0%{transform:scale(.65) rotate(-14deg)}54%{transform:scale(1.23) rotate(6deg)}}
 @keyframes worldLock{25%{transform:rotate(-7deg)}56%{transform:rotate(5deg)}77%{transform:rotate(-2deg)}}
-.resume:has(.world-hello>span) .world-host+div>:not(.locate){visibility:hidden}
-.world-speech[data-place=margin]:before{display:none}
-.world-speech[hidden]{display:none}
-@media(max-width:420px){.world-speech{font-size:12px;padding:7px 5px;line-height:1.25}}
-.map-biome-lagoon .roadside-activity-right{top:51%}
-@media(prefers-reduced-motion:no-preference){
- .roadside-activity[data-live][data-actor=dino]:has(.world-reaction.special) img{animation:worldHop .83s ease-out}
-}
-@keyframes worldHop{0%,45%,100%{translate:0 0;rotate:0deg}24%{translate:0 -8%;rotate:-5deg}68%{translate:0 -6%;rotate:5deg}}
 </style>
 <style id="map-navigation">
 /* Keep the viewport as the only vertical scroll container on the learning map. */
 body:has(.map-dock){overflow-x:clip}
-main:has(.map-dock) .unit :is(button,.mapscene){
+main:has(.map-dock) :is(.unit,.unit button){
  scroll-margin-top:calc(var(--map-start,120px) + 12px);
  scroll-margin-bottom:calc(var(--map-end,0px) + 14px);
 }
-.map-dock{position:sticky;top:0;z-index:4;padding:8px 0 12px;background:var(--bg);container-type:inline-size}
-.map-dock .unitbanner{position:relative;top:auto;z-index:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:15px;padding:14px 17px}
+.map-dock{position:sticky;top:0;z-index:4;margin:12px 0;background:transparent;border:0;box-shadow:none;container-type:inline-size}
+.map-dock .unitbanner{position:relative;top:auto;z-index:auto;box-shadow:none;border:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:15px;padding:14px 17px}
 .map-dock .chapter-trigger,.map-dock .guidebtn{
  display:inline-flex;align-items:center;justify-content:center;gap:7px;border:2px solid #ffffff82;
  background:#0002;box-shadow:0 3px #0002;color:white;height:46px;width:auto;
@@ -3103,10 +2987,36 @@ main:has(.map-dock) .unit :is(button,.mapscene){
 .map-dock .unitsteps i{width:clamp(10px,4.2cqw,23px);height:6px}
 .map-dock .unitsteps b{margin-left:3px}
 main:has(.map-dock) .resume,main:has(.map-dock) .learnheading{margin-bottom:8px}
-main:has(.map-dock) .unit{margin:0;padding:8px 0 14px;scroll-margin:0}
-main:has(.map-dock) .maplabel{margin:0 2px 10px;gap:12px}
-main:has(.map-dock) .maplabel:before{content:"";height:2px;background:var(--line);border-radius:3px;flex:1;order:1}
-main:has(.map-dock) .maplabel button{order:2;min-height:32px}
+.mapscene .unit{
+ position:relative;margin:0;scroll-margin:0;
+ height:calc(var(--path-first-node) + 6 * var(--path-step-height) + 68px);
+}
+.mapscene .path-meadow{z-index:-1}
+/* Blend the illustrated edges into the chapter background at each join. */
+.unit:not(:first-of-type){--fade-start:26px}
+.unit:not(:last-of-type){--fade-end:26px}
+.unit .path-biome-art,.unit .path-meadow,.unit .world-habitat{
+ mask-image:linear-gradient(to bottom,transparent,black var(--fade-start,0px),black calc(100% - var(--fade-end,0px)),transparent)
+}
+.unit-divider{
+ position:absolute;z-index:1;inset-inline:0;top:0;transform:translateY(-50%);
+ display:flex;align-items:center;justify-content:center;gap:12px;margin:0;
+ padding-inline:clamp(14px,5cqw,40px);font-size:clamp(13px,2.4cqw,16px);
+ font-weight:850;text-align:center;line-height:1.18;color:#394c42;
+ text-shadow:0 1px 2px #fffe,0 0 6px white;
+}
+.unit:first-of-type .unit-divider{top:24px}
+.unit-divider::before,.unit-divider::after{
+ content:"";height:1px;min-width:18px;flex:1;background:currentColor;opacity:.34
+}
+.unit-divider button{
+ color:inherit;font:inherit;text-shadow:inherit;text-wrap:balance;line-height:inherit;
+ background:transparent;border:none;box-shadow:none;padding:4px 0;
+ max-width:calc(100% - 60px);overflow-wrap:anywhere;scroll-margin-top:calc(var(--map-start,120px) + 14px)
+}
+.unit-divider button:hover{text-decoration:underline;text-underline-offset:3px}
+.unit-divider button:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:6px}
+[data-theme=dark] .unit-divider{color:#fff;text-shadow:0 1px 3px #11282e,0 0 7px #11282e}
 @container (max-width:560px){
  .map-dock .unitbanner{gap:10px;padding:11px 12px;border-radius:16px}
  .map-dock .unitmeta{font-size:11px;letter-spacing:.65px}
@@ -3121,10 +3031,9 @@ main:has(.map-dock) .maplabel button{order:2;min-height:32px}
  .map-dock .guidebtn{width:53px}
 }
 @media(max-height:490px){
- .map-dock{padding:4px 0 8px}
  .map-dock .unitbanner{padding-block:6px}
  .map-dock .unit-title>*{font-size:16px}
- .map-dock .unitsteps{display:none}
+ .map-dock .unitsteps{font-size:10px;margin-top:2px}
 }
 </style>
 </head>
@@ -22775,21 +22684,11 @@ function Dashboard() {
 function Heading({ title, sub }) {
   return (0, jsx_runtime_1.jsxs)("div", { className: "pageheading", children: [(0, jsx_runtime_1.jsx)("h1", { children: title }), sub && (0, jsx_runtime_1.jsx)("p", { children: sub })] });
 }
-function MapLabel({ unit, onClick, total }) {
-  return (0, jsx_runtime_1.jsxs)("div", {
-    className: "maplabel",
-    children: [
-      (0, jsx_runtime_1.jsxs)("span", { children: [(0, jsx_runtime_1.jsx)(lucide_1.Compass, { size: 17, "aria-hidden": "true" }), mn_1.t.map] }),
-      (0, jsx_runtime_1.jsxs)("button", { type: "button", onClick, children: [mn_1.t.unit, " ", unit + 1, " / " + (total || 3) + " ", (0, jsx_runtime_1.jsx)(lucide_1.ChevronDown, { size: 14, "aria-hidden": "true" })] }),
-    ],
-  });
-}
 exports.routes = routes;
 exports.StatsBar = StatsBar;
 exports.Frame = Frame;
 exports.Dashboard = Dashboard;
 exports.Heading = Heading;
-exports.MapLabel = MapLabel;
 
 },
 "src/pages/Learn":function(module,exports,require){
@@ -22798,15 +22697,12 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const jsx_runtime_1 = require("react/jsx-runtime");
 const react_1 = require("react");
 const router_1 = require("react-router-dom");
-const motion_1 = require("motion/react");
 const lucide_1 = require("lucide-react");
 const Art_1 = require("src/Art");
 const mn_1 = require("src/localization/mn");
 const game_1 = require("src/game");
 const UI_1 = require("src/components/UI");
-const Frame_1 = require("src/components/Frame");
 const char_1 = require("src/characters/Character");
-const scene_1 = require("src/characters/CharacterScene");
 const courses_1 = require("src/content/courses");
 const units_1 = require("src/content/units");
 const lessons_1 = require("src/content/lessons");
@@ -22817,161 +22713,20 @@ const sec_1 = require("src/sections");
 const pathOffsets = [-22, 64, 18, -70, -8, 65, -18];
 const pathPositions = pathOffsets.map((_, index) => 13 + index * 13);
 const pathPoints = pathOffsets.map((offset, index) => [150 + offset, pathPositions[index] * 7]);
-const pathRoad = pathPoints.slice(1).reduce((road, [x, y], i) => {
-  const [previousX, previousY] = pathPoints[i];
-  const bend = (y - previousY) * .58;
-  return road + ` C ${previousX} ${previousY + bend}, ${x} ${y - bend}, ${x} ${y}`;
-}, `M ${pathPoints[0].join(" ")}`);
+// Each unit retains its original 300 × 700 coordinates. The boundary curve
+// uses the same vertical tangents as the rest of the road.
+const ChapterRoad=react_1.memo(function ChapterRoad({count}){
+  const points=Array.from({length:count},(_,u)=>pathPoints.map(([x,y])=>[x,y+700*u])).flat();
+  const d=points.slice(1).reduce((road,[x,y],i)=>{
+    const [previousX,previousY]=points[i];
+    const bend=(y-previousY)*.58;
+    return road+" C "+previousX+" "+(previousY+bend)+", "+x+" "+(y-bend)+", "+x+" "+y;
+  },"M "+points[0].join(" "));
+  return h("svg",{className:"path-road",viewBox:"0 0 300 "+700*count,preserveAspectRatio:"none","aria-hidden":true},
+    h("path",{className:"path-road-shadow",d}),h("path",{className:"path-road-sand",d}))
+});
 const nodeKinds = ["lesson", "lesson", "chest", "lesson", "lesson", "lesson", "checkpoint"];
 const slot = [0, 1, null, 2, 3, 4, 5];
-require("src/real");
-
-const roadsideActivities = {
-  "nandia": {
-    "still": "./assets/27d1ce1d7af0e8817a26.webp",
-    "loop": "./assets/a07b834979dbaa09dd87.webp"
-  },
-  "professor-sendee": {
-    "still": "./assets/da63bfc5fee3de8a54cd.webp",
-    "loop": "./assets/be6ae1086433f614b2c7.webp"
-  },
-  "tugo": {
-    "still": "./assets/f3762dec62fa37b67161.webp",
-    "loop": "./assets/a4189b7bbdbe2a2015e8.webp"
-  },
-  "azaa": {
-    "still": "./assets/db242e0c696a584e2cc7.webp",
-    "loop": "./assets/ca18728a1a9582d1af31.webp"
-  },
-  "dino": {
-    "still": "./assets/d1f35417063304c34a77.webp",
-    "loop": "./assets/a745cb5d8a2bc802ad0a.webp"
-  }
-};
-const roadsideCast = Object.keys(roadsideActivities);
-
-// Local dialogue decks. A line can return only after the other lines have played.
-const mapLines = {
-  dino: [
-    "Сайн уу? Хамтдаа юу сурах вэ?",
-    "Сүүлээ савлаад бэлэн боллоо!",
-    "Нэг асуулт хамт бодъё!",
-    "Алдсан ч яах вэ, ахиад оролдоё!",
-    "Би ч бас чамтай хамт сурч байгаа шүү.",
-    "Чи надад нэг шинэ зүйл зааж өгөх үү?",
-    "Зөв хариулбал би бүжиглэнэ шүү!",
-    "Миний ой тогтоолт сүүл шиг минь урт!",
-    "Өнөөдөр юуг сонирхож байна даа?",
-    "Сониуч зан бид хоёрыг хаа хүргэх бол?",
-    "Дараагийн асуултыг би тааж үзэх үү?",
-    "Эргээд уулзах сайхан байна!",
-    "Үлэг гүрвэл ч зүүдэлдэг болов уу?"
-  ],
-  tugo: [
-    "Сайн уу? Номоо дэлгэчихлээ.",
-    "Дундаж, медиан хоёр юугаараа ялгаатай вэ?",
-    "Таамаглал байна. Одоо шалгая!",
-    "Ганц жишээгээр дүгнэх арай эрт ээ.",
-    "Тооны цаана ямар түүх байгаа бол?",
-    "Алдаа гарвал шалтгааныг нь хамт хайя.",
-    "Хамаарал байлаа гээд шалтгаан мөн үү?",
-    "Би амрахдаа ч график зурчих юм.",
-    "Сонирхолтой асуулт сайн судалгааны эхлэл шүү.",
-    "Номоо хаагаад уншсанаа санаад үзээрэй.",
-    "Хэт өндөр утга дунджийг яаж өөрчлөх бол?",
-    "Надад бодох нэг минут өгөөч!",
-    "Графикаа харахаасаа өмнө тэнхлэгийг нь уншаарай."
-  ],
-  azaa: [
-    "Сайн уу? Өнөөдөр бие чинь ямар байна?",
-    "Бага багаар урагшлах ч бас ахиц шүү.",
-    "Яарах хэрэггүй ээ. Өөрийн хэмнэлээр сур.",
-    "Нэг гүнзгий амьсгаа аваад эхэлье.",
-    "Эргэлзвэл асуултаа дахин уншаарай.",
-    "Өнөөдөр анзаарсан нэг зүйлээ сана даа.",
-    "Алдаагаа олно гэдэг бас л суралцаж буй хэрэг.",
-    "Жаахан амраад эргээд ирж болно шүү.",
-    "Нэг дор нэг л зүйлд анхааръя.",
-    "Чамайг энд харах сайхан байна.",
-    "Хэцүү санагдвал жижиг алхмаас эхэлье.",
-    "Санахгүй байгаа зүйлээ тэмдэглээд аваарай.",
-    "Анхаарал минь эрвээхэй дагаад явчихлаа!"
-  ],
-  nandia: [
-    "Сайн уу? Сорилтод бэлэн үү?",
-    "За, өнөөдөр ямар сорилттой таарах бол?",
-    "Намайг гайхшруулах ээлж чинь ирлээ!",
-    "Миний цэцэг хүртэл хичээлээ сонсож байна.",
-    "Сонголтуудыг харахаас өмнө хариугаа бодоорой!",
-    "Эхний таамаг чинь зөв байх болов уу?",
-    "Би асууя, чи тайлбарла. Тохирлоо биз?",
-    "Өөртөө итгэ. Тэгээд баримтаа шалга!",
-    "Санамсаргүй сонголтоо зөн совин гэж нэрлэхгүй шүү!",
-    "Нэг ойлголтыг таван үгээр тайлбарлаж чадах уу?",
-    "Хамгийн сонирхолтой асуултаа надад үлдээгээрэй.",
-    "Зөв хариултаас ч гоё зүйл бий. Яагаад гэдгийг мэдэх!",
-    "Өнөөдөр намайг давах уу?"
-  ],
-  "professor-sendee": [
-    "Сайн байна уу? Хичээлээ эхэлье.",
-    "Шинэ мэдлэгээ жишээгээр бататгаарай.",
-    "Асуултаа тодорхой тавьж сураарай.",
-    "Баримт, тайлбар хоёрыг ялгаж ажиглаарай.",
-    "Энэ санааг хэрхэн шалгаж болох вэ?",
-    "Дүгнэлт тань юунд тулгуурлаж байна вэ?",
-    "Өөрийн үгээр тайлбарлах нь сайн давтлага.",
-    "Нэг ойлголтыг өдөр тутмын амьдралтай холбоорой.",
-    "Таамаглалаа няцаах баримт хайж үзээрэй.",
-    "Өмнөх хичээлээс юу санаж байна вэ?",
-    "Судлаач хүн эргэлзэхээс айдаггүй.",
-    "Сайн асуулт хариултаас ч үнэ цэнтэй үе бий.",
-    "Миний самбар дээр асуултын тэмдэг багтахаа байлаа!"
-  ]
-};
-const surprises = {
-  dino:"Намайг олчихлоо! Ялалтын бүжиг хийе!",
-  tugo:"Гурван удаа товшлоо. Түүврийн хэмжээ гурав!",
-  azaa:"Нүдээ түр аниад гурван чимээ ялгаж сонсоорой.",
-  nandia:"Сорилт! Өчигдөр сурсан гурван зүйлээ нэрлэ!",
-  "professor-sendee":"Номоо хаагаад гол гурван санааг бичиж үзээрэй."
-};
-const mapNames={dino:"Дино",tugo:"Туго",azaa:"Азаа",nandia:"Нандиа","professor-sendee":"Профессор Сэндээ"};
-function newConversation(){
-  const decks={},previous={},cooldowns={};
-  let taps=0,lastId="",since=0,lastSpeech=-Infinity,active=null;
-  function line(id,passed){
-    let deck=decks[id];
-    if(!deck?.length){
-      deck=decks[id]=mapLines[id].slice();
-      if(passed)deck.push(null);
-      for(let i=deck.length-1;i>0;i--){
-        const j=Math.floor(Math.random()*(i+1));
-        [deck[i],deck[j]]=[deck[j],deck[i]];
-      }
-      if(deck[deck.length-1]===previous[id])deck.reverse()
-    }
-    let text=deck.pop();
-    if(!text)text=passed?"Энэ хэсэгт "+passed+" хичээл дуусгалаа!":deck.pop()||mapLines[id][0];
-    previous[id]=text;
-    return text;
-  }
-  return {
-    greet(id,passed,close){
-      const now=performance.now();
-      const changed=id!==lastId;
-      if(changed||now-since>4000){taps=0;lastId=id;since=now}
-      const special=++taps===3&&now>=(cooldowns[id]||0);
-      if(!special&&now-lastSpeech<(changed?180:950))return;
-      if(special){cooldowns[id]=now+20000;taps=0}
-      lastSpeech=now;
-      active?.();active=close;
-      return {text:special?surprises[id]:line(id,passed),special,key:now};
-    },
-    release(close){if(close===active)active=null},
-    dismiss(){active?.();active=null}
-  }
-}
-
 const petal=(d,fill,props)=>h("path",{d,fill,...props});
 const ink=(d,stroke,width=2)=>petal(d,"none",{stroke,strokeWidth:width,strokeLinecap:"round",strokeLinejoin:"round"});
 function worldArt(name,className,children,viewBox="0 0 40 40"){
@@ -23019,39 +22774,19 @@ function Habitat({biome}){
   return h("div",{className:"world-habitat","aria-hidden":true},...art)
 }
 const MemoHabitat=react_1.memo(Habitat);
-function Reaction({id,special}){
-  const symbols={
-    dino:petal("M20 35C-11 15 10 -1 20 12C30 -1 51 15 20 35","#ff526c"),
-    tugo:ink("M9 6H32V12M9 6L22 20L9 34H32V28","#178ae0",4),
-    azaa:petal("M20 4L25 15L37 17L28 25L30 37L20 31L10 37L12 25L3 17L15 15Z","#ffad12"),
-    nandia:petal("M22 2L6 23H17L15 38L34 14H23L27 2Z","#a451ec"),
-    "professor-sendee":h("g",null,petal("M14 28Q-1 7 20 4Q41 7 26 28Z","#ffbf21"),ink("M15 32H25M18 36H22","#614bab",3))
-  };
-  const crown=petal("M6 28L3 10L13 17L20 5L27 17L37 10L34 28ZM7 31H33V35H7Z","#ffb20a");
-  return h("span",{className:"world-reaction"+(special?" special":""),"aria-hidden":true},
-    worldArt("sign","sign",[special?crown:symbols[id]]),
-    ...Array.from({length:special?6:3},(_,i)=>h("i",{key:i,style:{"--a":(i*59-40)+"deg"}})))
-}
-
 const h=react_1.createElement;
 const Fun=require("src/fun");
-const Rig=require("src/real");
 
-// A single visibility observer for the map. Only the visible art uses animated WebP.
+// Only visible units and nodes need environmental or path animation.
 function useMapVisibility(roots,section,blocked){
   const reduced=require("src/characters/useCharacterAnimation").useReducedMotionPreference();
   react_1.useLayoutEffect(()=>{
-    const elements=roots.current.flatMap(unit=>unit?[...unit.querySelectorAll(".mapscene,.roadside-activity,.nodepos")]:[]);
+    const elements=roots.current.flatMap(unit=>unit?[unit,...unit.querySelectorAll(".nodepos")]:[]);
     const visible=new Set();
     let stopped=false;
     function refresh(el){
       const live=visible.has(el)&&!document.hidden&&!reduced&&!blocked;
       el.toggleAttribute("data-live",live);
-      if(el.dataset.actor){
-        const art=roadsideActivities[el.dataset.actor],img=el.querySelector("img");
-        const src=live&&!img.dataset.failed?art.loop:art.still;
-        if(img.getAttribute("src")!==src)img.src=src;
-      }
     }
     const sync=()=>elements.forEach(refresh);
     const observer=window.IntersectionObserver&&!reduced&&!blocked?new IntersectionObserver(entries=>{
@@ -23068,149 +22803,6 @@ function useMapVisibility(roots,section,blocked){
   },[section,blocked,reduced,roots]);
   return reduced;
 }
-function useGreeting(world,id,passed){
-  const [speech,say]=react_1.useState(null);
-  const timer=react_1.useRef(0);
-  const close=react_1.useCallback(()=>{clearTimeout(timer.current);say(null)},[]);
-  react_1.useEffect(()=>{
-    const hide=()=>{if(document.hidden)close()};
-    document.addEventListener("visibilitychange",hide);
-    return ()=>{clearTimeout(timer.current);world.release(close);document.removeEventListener("visibilitychange",hide)}
-  },[world,close]);
-  const tap=()=>{
-    const message=world.greet(id,passed,close);
-    if(!message)return;
-    say(message);timer.current=setTimeout(close,4400);
-    return message;
-  };
-  return [speech,tap]
-}
-function MapDino({world,reduced,blocked}){
-  const canvas=react_1.useRef(null),stage=react_1.useRef(null);
-  const [speech,tap]=useGreeting(world,"dino",0);
-  react_1.useLayoutEffect(()=>{
-    const el=canvas.current;
-    const actor=stage.current=Rig.mountMapActor(el,"dino","talking",reduced||blocked);
-    let timer;
-    function schedule(){
-      clearTimeout(timer);
-      if(reduced||blocked||document.hidden)return;
-      timer=setTimeout(()=>{
-        const r=el.getBoundingClientRect();
-        if(r.bottom>0&&r.top<innerHeight&&el.dataset.clip==="idle")actor.react("happy");
-        schedule()
-      },19000+Math.random()*10000)
-    }
-    schedule();document.addEventListener("visibilitychange",schedule);
-    return ()=>{actor.stop();clearTimeout(timer);document.removeEventListener("visibilitychange",schedule)}
-  },[reduced,blocked]);
-  react_1.useLayoutEffect(()=>{
-    if(!speech)return;
-    const host=canvas.current.parentElement,card=host.parentElement;
-    const bubble=host.querySelector(".world-hello>span");
-    function place(){
-      const box=host.getBoundingClientRect(),start=card.querySelector(".primary").getBoundingClientRect();
-      const next=card.querySelector(".locate")?.getBoundingClientRect();
-      const edge=start.left>box.right?start.left:card.getBoundingClientRect().right-9;
-      bubble.style.width=Math.min(250,edge-box.right-16)+"px";
-      bubble.style.top=next?Math.min(box.height/2,next.top-box.top-bubble.offsetHeight/2-6)+"px":"50%";
-    }
-    place();window.addEventListener("resize",place);
-    return ()=>window.removeEventListener("resize",place)
-  },[speech]);
-  return h("button",{type:"button",className:"world-host","aria-label":"Динотой мэндлэх",onClick:()=>{
-    const message=tap();if(message)stage.current.react(message.special?"celebration":"happy")
-  }},
-    h("canvas",{ref:canvas,width:320,height:320,"aria-hidden":true}),
-    h("span",{className:"world-hello","aria-live":"polite"},speech&&h("span",{key:speech.key},speech.text)),
-    h("span",{className:"world-star","aria-hidden":true}),
-    h("span",{className:"world-star tiny","aria-hidden":true}))
-}
-
-// Try both shoulders and measure the real text, including wrapped Cyrillic.
-// Keep dialogue inside the visible map and clear of the shared header.
-function MapSpeech({actor,speech,side,id}){
-  const ref=react_1.useRef(null);
-  react_1.useLayoutEffect(()=>{
-    const bubble=ref.current,host=actor.current,scene=host.closest(".mapscene");
-    const banner=scene.closest("main").querySelector(".map-dock");
-    const topbar=document.querySelector(".topbar"),nav=document.querySelector(".bottomnav");
-    let raf=0;
-    const heights=new Map();
-    function position(){
-      raf=0;
-      const a=host.getBoundingClientRect(),s=scene.getBoundingClientRect(),b=banner.getBoundingClientRect();
-      const ceiling=Math.max(0,b.bottom+7,topbar?.getBoundingClientRect().bottom||0);
-      const floor=nav?.offsetHeight?nav.getBoundingClientRect().top:innerHeight;
-      bubble.hidden=a.bottom<ceiling||a.top>floor;
-      if(bubble.hidden)return;
-      const left=side==="left";
-      const obstacles=[...scene.querySelectorAll(".nodepos,.startflag")].map(n=>n.getBoundingClientRect());
-      const cx=a.left+a.width/2;
-      const top=Math.max(ceiling,s.top+3),bottom=Math.min(floor,s.bottom-4);
-      const free=(x,y,w,h)=>!obstacles.some(r=>x<r.right+6&&x+w>r.left-6&&y<r.bottom+12&&y+h>r.top-7);
-      const sizes=[...new Set([216,s.width*.49,s.width*.4,s.width*.34,s.width*.3,90].map(w=>Math.max(90,Math.floor(w))))];
-      const options=[];
-      bubble.dataset.place="above";
-      for(const width of sizes){
-        const pad=s.width<360?-10:3;
-        const x=Math.min(s.right-width-pad,Math.max(s.left+pad,cx-width*.5));
-        if(!heights.has(width)){
-          bubble.style.width=width+"px";
-          heights.set(width,bubble.offsetHeight);
-        }
-        const height=heights.get(width);
-        for(const above of [true,false]){
-          const y=above?a.top-height-10:a.bottom+10;
-          if(y<top||y+height>bottom||!free(x,y,width,height))continue;
-          bubble.style.width=width+"px";
-          bubble.dataset.place=above?"above":"below";
-          bubble.style.setProperty("--tail",cx-x+"px");
-          bubble.style.left=x+"px";bubble.style.top=y+"px";
-          return;
-        }
-        options.push({width,height,x:left?s.left+pad:s.right-width-pad})
-      }
-      // Narrow screens and partially scrolled maps can leave just one clear margin.
-      let best=null;
-      for(const {width,height,x} of options){
-        for(let y=top;y+height<=bottom;y+=4){
-          if(!free(x,y,width,height))continue;
-          const overlap=Math.max(0,Math.min(a.bottom,y+height)-Math.max(a.top,y));
-          const cost=overlap*20+Math.abs(y+height/2-a.top-a.height/2)-width*.32;
-          if(!best||cost<best.cost)best={x,y,width,cost};
-        }
-      }
-      if(best){
-        bubble.dataset.place="margin";
-        Object.assign(bubble.style,{left:best.x+"px",top:best.y+"px",width:best.width+"px"});
-        return;
-      }
-      bubble.hidden=true;
-    }
-    function update(e){
-      if(e.type==="resize")heights.clear();
-      if(!raf)raf=requestAnimationFrame(()=>{bubble.style.minHeight="";position()})
-    }
-    position();
-    window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);
-    return ()=>{cancelAnimationFrame(raf);window.removeEventListener("scroll",update);window.removeEventListener("resize",update)}
-  },[actor,side,speech]);
-  return require("react-dom").createPortal(h("div",{ref,className:"world-speech"+(speech.special?" special":""),role:"status","data-who":id},
-    h("span",null,speech.text)),document.body)
-}
-const RoadsideActivity=react_1.memo(function RoadsideActivity({id,side,world,passed}){
-  const art=roadsideActivities[id],actor=react_1.useRef(null);
-  const [speech,tap]=useGreeting(world,id,passed);
-  return h("button",{type:"button",className:"roadside-activity roadside-activity-"+side,
-    ref:actor,"data-actor":id,"aria-label":mapNames[id]+" · Ярилцах",onClick:tap},
-    h("img",{src:art.still,alt:"",width:306,height:268,draggable:false,loading:"lazy",decoding:"async",
-      onError:e=>{const img=e.currentTarget;if(img.getAttribute("src")!==art.still){img.dataset.failed="1";img.src=art.still}}}),
-    h("span",{className:"world-talk","aria-hidden":true},h("i"),h("i"),h("i")),
-    speech&&h(Reaction,{key:speech.key,id,special:speech.special}),
-    speech&&h(MapSpeech,{actor,speech,side,id}))
-});
-
 // Only a successful local claim mounts this effect. It never updates the store.
 function GemFlight({amount}){
   const layer=react_1.useRef(null);
@@ -23266,7 +22858,7 @@ function UnitHeader({section,counts,openGuide,openChapters,chaptersOpen}){
   react_1.useLayoutEffect(()=>{
     const dock=host.current,root=document.documentElement;
     const bar=document.querySelector(".topbar"),nav=document.querySelector(".bottomnav");
-    const units=dock.parentElement.querySelectorAll(":scope > .unit");
+    const units=dock.parentElement.querySelectorAll(":scope > .mapscene > .unit");
     let raf=0,active=0,start=0,end=0,dirty=true;
     function track(){
       raf=0;
@@ -23325,7 +22917,6 @@ function UnitHeader({section,counts,openGuide,openChapters,chaptersOpen}){
 }
 
 function Learn() {
-  const world=react_1.useMemo(newConversation,[]);
   const [receipt,setReceipt]=react_1.useState(null);
   react_1.useEffect(()=>{
     if(receipt===null)return;
@@ -23333,7 +22924,7 @@ function Learn() {
     return ()=>clearTimeout(expiry);
   },[receipt]);
   const [secId, setSecId] = (0, react_1.useState)(() => { try { const v = account.read("dinolingo-section"); return sec_1.sections.some((x) => x.id === v) ? v : "s1"; } catch (e) { return "s1"; } });
-  function pickSection(id) { setSecId(id); setChaptersOpen(false); setNode(null); world.dismiss(); setReceipt(null); try { account.change("dinolingo-section", id); } catch (e) {} window.scrollTo(0, 0); }
+  function pickSection(id) { setSecId(id); setChaptersOpen(false); setNode(null); setReceipt(null); try { account.change("dinolingo-section", id); } catch (e) {} window.scrollTo(0, 0); }
   (0, react_1.useEffect)(() => { const f = (e) => pickSection(e.detail); window.addEventListener("dl-section", f); return () => window.removeEventListener("dl-section", f); }, []);
   const [chaptersOpen, setChaptersOpen] = (0, react_1.useState)(false);
   const [guide, setGuide] = (0, react_1.useState)(false);
@@ -23360,11 +22951,10 @@ function Learn() {
   const chosen = sec_1.sections.find((x) => x.id === secId) || sec_1.sections[0];
   const sec = !account.dev.on&&secStat(chosen).state === "locked" ? sec_1.sections[0] : chosen;
   const completedCounts=sec.units.map(su=>su.lessonIds.filter(id=>prog_1.isLessonCompleted(lessons_1.lessons.find(l=>l.id===id),p)).length);
-  const unitCharacters = sec.chars, unitName = sec.units.map((x) => x.title);
+  const unitName = sec.units.map((x) => x.title);
   const biome = mapBiomeFor(sec.number);
   const blocked=!!node||guide!==false||chaptersOpen;
   const motionOff=useMapVisibility(refs,sec.id,blocked);
-  react_1.useLayoutEffect(()=>{if(blocked)world.dismiss()},[world,blocked]);
   const last=p.lessons[p.lessons.length-1];
   const justFinished=last&&Date.now()-Date.parse(last.finishedAt)<60000?last.lessonId:null;
   const lessonAt = (u, i) => lessons_1.lessons.find((l) => l.id === sec.units[u].lessonIds[slot[i]]);
@@ -23415,7 +23005,7 @@ function Learn() {
   function mapJump(u){
     setGuide(false);setNode(null);
     requestAnimationFrame(()=>{
-      const el=refs.current[u]?.querySelector(".maplabel button");
+      const el=refs.current[u]?.querySelector(".unit-divider button");
       el?.focus({preventScroll:true});
       el?.scrollIntoView({block:"start",behavior:reduced()?"instant":"smooth"});
     });
@@ -23511,7 +23101,7 @@ function Learn() {
   return (0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, {
     children: [
       !demo && next && next.section===sec.id ? H("section",{className:"resume"},
-        H(MapDino,{world,reduced:motionOff,blocked}),
+        H(char_1.Character,{id:"dino",size:82,reduced:true,decorative:true}),
         H("div",null,H("small",null,p.sessions?.[next.id]?"ҮРГЭЛЖЛҮҮЛЭХ":"ДАРААГИЙН ХИЧЭЭЛ"," · ",p.sessions?.[next.id]?.queue?.length??next.questionIds.length," асуулт"),
         H("h1",null,next.title),sec.units[0].lessonIds[0]!==next.id&&H("button",{className:"locate",onClick:()=>{
  const target=document.querySelector(".nodepos.current .node");
@@ -23528,30 +23118,15 @@ function Learn() {
       }),
       H(UnitHeader,{key:sec.id,section:sec,counts:completedCounts,openGuide:setGuide,chaptersOpen,openChapters:()=>setChaptersOpen(true)}),
       selector,
-      sec.units.map((su, u) => {
-        const passed = completedCounts[u];
-        const charId = unitCharacters[u] || "dino";
-        const supportingCast = roadsideCast.filter((id) => id !== charId);
-        const companion = supportingCast[(sec.number + u - 1) % supportingCast.length];
-        return (0, jsx_runtime_1.jsxs)("section", {
-          ref: (el) => { refs.current[u] = el; },
-          className: "unit unit" + (u % 3),
-          children: [
-            (0, jsx_runtime_1.jsx)(Frame_1.MapLabel, { total: sec.units.length, unit: u, onClick: () => setGuide(u) }),
-            (0, jsx_runtime_1.jsxs)("div", {
-              className: "mapscene map-biome-" + biome,
-              children: [
-                (0, jsx_runtime_1.jsx)("div", { className: biome === "meadow" ? "path-meadow" : "path-biome-art", "aria-hidden": true }),
-                (0, jsx_runtime_1.jsxs)("svg", {
-                  className: "path-road", viewBox: "0 0 300 700", preserveAspectRatio: "none", "aria-hidden": true,
-                  children: [
-                    (0, jsx_runtime_1.jsx)("path", { className: "path-road-shadow", d: pathRoad }),
-                    (0, jsx_runtime_1.jsx)("path", { className: "path-road-sand", d: pathRoad }),
-                  ],
-                }),
-                H(MemoHabitat,{biome}),
-                H(RoadsideActivity,{id:companion,side:"left",world,passed}),
-                H(RoadsideActivity,{id:charId,side:"right",world,passed}),
+      H("div",{className:"mapscene map-biome-"+biome},
+        H(ChapterRoad,{count:sec.units.length}),
+        sec.units.map((su,u)=>H("section",{
+          key:sec.id+"-"+u,ref:el=>{refs.current[u]=el},className:"unit","aria-labelledby":"unit-"+su.lessonIds[0]
+        },
+          H("div",{className:biome==="meadow"?"path-meadow":"path-biome-art","aria-hidden":true}),
+          H(MemoHabitat,{biome}),
+          H("h3",{className:"unit-divider",id:"unit-"+su.lessonIds[0]},
+            H("button",{type:"button","aria-haspopup":"dialog",onClick:()=>setGuide(u)},su.title)),
                 pathOffsets.map((offset, i) => {
                   const status = state(u, i), locked = status === "locked", chest = nodeKinds[i] === "chest";
                   return (0, jsx_runtime_1.jsxs)("div", {
@@ -23559,7 +23134,7 @@ function Learn() {
                       (!chest&&status==="completed"&&lessonAt(u,i).id===justFinished?" recent-win":""),
                     style: { "--path-offset": offset, "--path-position": pathPositions[i] + "%" },
                     children: [
-                      status === "current" && (0, jsx_runtime_1.jsx)("span", { className: "startflag"+(i===0?"":offset>0?" west":" east"), children: mn_1.t.start.toUpperCase() }),
+                      status === "current" && (0, jsx_runtime_1.jsx)("span", { className: "startflag"+(offset>0?" west":" east"), children: mn_1.t.start.toUpperCase() }),
                       (0, jsx_runtime_1.jsx)("button", {
                         type: "button",
                         
@@ -23574,12 +23149,9 @@ function Learn() {
                       locked&&H("span",{className:"world-lock","aria-hidden":true},H(lucide_1.Lock,{size:13,strokeWidth:3})),
                     ],
                   }, i);
-                }),
-              ],
-            }),
-          ],
-        }, sec.id+"-"+u);
-      }),
+                })
+        ))
+      ),
       guide!==false && guidePanel(guide),
       node && nodeKinds[node.i]==="chest" ? chestPanel(node.u,node.i) :
       node && state(node.u,node.i)==="locked" ? lockedLesson(node.u,node.i) :
@@ -25135,7 +24707,6 @@ function mountActor(canvas,id,initial,reduced,memory){
 
  }}
 }
-exports.mountMapActor=mountActor;
 function QuizAvatar({characterId,state,memory,hero=false,controls,burst}){
  const id=Object.hasOwn(modelArt,characterId)?characterId:"nandia";
  const reduced=useQuizReducedMotion(),ref=R.useRef(null),stage=R.useRef(null);
