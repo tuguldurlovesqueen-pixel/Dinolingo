@@ -549,8 +549,8 @@ option {
   color: #fff;
 }
 .mapscene {
-  --path-step-height: 89px;
-  --path-first-node: 92px;
+  --path-step-height: 107px;
+  --path-first-node: 110px;
   --path-width: 300px;
   position: relative;
   isolation: isolate;
@@ -1579,8 +1579,8 @@ dialog::backdrop {
     min-height: 44px;
   }
   .mapscene {
-    --path-step-height: 82px;
-    --path-first-node: 80px;
+    --path-step-height: 98px;
+    --path-first-node: 96px;
     --path-width: 220px;
   }
   .mapscene .node:not(.chestnode) { width: 62px; height: 51px; }
@@ -2967,29 +2967,29 @@ main:has(.map-dock) :is(.unit,.unit button){
  scroll-margin-top:calc(var(--map-start,120px) + 12px);
  scroll-margin-bottom:calc(var(--map-end,0px) + 14px);
 }
-.map-dock{position:sticky;top:0;z-index:4;margin:12px 0;background:transparent;border:0;box-shadow:none;container-type:inline-size}
-.map-dock .unitbanner{position:relative;top:auto;z-index:auto;box-shadow:none;border:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:15px;padding:14px 17px}
+.map-dock{position:sticky;top:0;z-index:4;margin:8px 0;background:transparent;border:0;box-shadow:none;container-type:inline-size}
+.map-dock .unitbanner{position:relative;top:auto;z-index:auto;box-shadow:none;border:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding:10px 15px}
 .map-dock .chapter-trigger,.map-dock .guidebtn{
- display:inline-flex;align-items:center;justify-content:center;gap:7px;border:2px solid #ffffff82;
- background:#0002;box-shadow:0 3px #0002;color:white;height:46px;width:auto;
- min-width:46px;min-height:44px;padding:0 13px;border-radius:13px;font-size:15px;line-height:1.1;font-weight:900
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid #ffffff82;
+ background:#0002;box-shadow:0 3px #0002;color:white;height:38px;width:auto;
+ min-width:38px;min-height:38px;padding:0 11px;border-radius:11px;font-size:13.5px;line-height:1.1;font-weight:900
 }
 .map-dock .chapter-trigger{padding:0}
 .map-dock .chapter-trigger>svg:first-child{color:inherit}
 .map-dock .unitbanner button:hover{background:#0003}
 .map-dock .unitbanner button:active{transform:translateY(2px);box-shadow:none}
 .map-dock .unitbanner button:focus-visible{outline:3px solid white;outline-offset:2px}
-.map-dock .unitmeta{color:#fff;font-size:12px;line-height:1.3;letter-spacing:1px}
-.map-dock .unit-title{display:grid;margin:3px 0;align-items:center}
-.map-dock .unit-title>*{grid-area:1/1;margin:0;min-width:0;overflow-wrap:anywhere;font-size:clamp(19px,3.6cqw,26px);font-weight:900;line-height:1.14;letter-spacing:-.025em;text-wrap:balance}
+.map-dock .unitmeta{color:#fff;font-size:11px;line-height:1.2;letter-spacing:.8px}
+.map-dock .unit-title{display:grid;margin:2px 0;align-items:center}
+.map-dock .unit-title>*{grid-area:1/1;margin:0;min-width:0;overflow-wrap:anywhere;font-size:clamp(17px,3.2cqw,22px);font-weight:900;line-height:1.12;letter-spacing:-.025em;text-wrap:balance}
 .map-dock .unit-title>span{visibility:hidden}
-.map-dock .unitsteps{margin-top:6px;font-size:12px;line-height:1.15}
-.map-dock .unitsteps i{width:clamp(10px,4.2cqw,23px);height:6px}
+.map-dock .unitsteps{margin-top:5px;font-size:11px;line-height:1.1}
+.map-dock .unitsteps i{width:clamp(9px,3.8cqw,21px);height:5px}
 .map-dock .unitsteps b{margin-left:3px}
 main:has(.map-dock) .resume,main:has(.map-dock) .learnheading{margin-bottom:8px}
 .mapscene .unit{
  position:relative;margin:0;scroll-margin:0;
- height:calc(var(--path-first-node) + 6 * var(--path-step-height) + 68px);
+ height:calc(var(--path-first-node) + 6 * var(--path-step-height) + 80px);
 }
 .mapscene .path-meadow{z-index:-1}
 /* Blend the illustrated edges into the chapter background at each join. */
@@ -3018,17 +3018,17 @@ main:has(.map-dock) .resume,main:has(.map-dock) .learnheading{margin-bottom:8px}
 .unit-divider button:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:6px}
 [data-theme=dark] .unit-divider{color:#fff;text-shadow:0 1px 3px #11282e,0 0 7px #11282e}
 @container (max-width:560px){
- .map-dock .unitbanner{gap:10px;padding:11px 12px;border-radius:16px}
- .map-dock .unitmeta{font-size:11px;letter-spacing:.65px}
- .map-dock .chapter-trigger,.map-dock .guidebtn{min-width:44px;height:44px;padding:0;border-radius:12px}
- .map-dock .guidebtn{height:54px;flex-direction:column;gap:3px;width:60px;font-size:11px}
- .map-dock .unit-title>*{font-size:clamp(16px,5cqw,20px)}
- .map-dock .unitsteps{font-size:11px;gap:3px;margin-top:5px}
+ .map-dock .unitbanner{gap:9px;padding:8px 11px;border-radius:15px}
+ .map-dock .unitmeta{font-size:10.5px;letter-spacing:.55px}
+ .map-dock .chapter-trigger,.map-dock .guidebtn{min-width:38px;height:38px;min-height:38px;padding:0;border-radius:10px}
+ .map-dock .guidebtn{height:44px;flex-direction:column;gap:2px;width:52px;font-size:10.5px}
+ .map-dock .unit-title>*{font-size:clamp(15px,4.5cqw,18px)}
+ .map-dock .unitsteps{font-size:10.5px;gap:3px;margin-top:3px}
 }
 @container (max-width:330px){
- .map-dock .unitbanner{gap:7px;padding-inline:9px}
- .map-dock .unitmeta{font-size:10px;letter-spacing:.3px}
- .map-dock .guidebtn{width:53px}
+ .map-dock .unitbanner{gap:6px;padding-inline:8px}
+ .map-dock .unitmeta{font-size:9.5px;letter-spacing:.25px}
+ .map-dock .guidebtn{width:48px}
 }
 @media(max-height:490px){
  .map-dock .unitbanner{padding-block:6px}
@@ -22710,20 +22710,20 @@ const questions_1 = require("src/content/questions");
 const prog_1 = require("src/engine/progression");
 
 const sec_1 = require("src/sections");
+const unitRoadHeight = 840;
 const pathOffsets = [-22, 64, 18, -70, -8, 65, -18];
 const pathPositions = pathOffsets.map((_, index) => 13 + index * 13);
-const pathPoints = pathOffsets.map((offset, index) => [150 + offset, pathPositions[index] * 7]);
-// Each unit retains its original 300 × 700 coordinates. The boundary curve
-// uses the same vertical tangents as the rest of the road.
-const ChapterRoad=react_1.memo(function ChapterRoad({count}){
-  const points=Array.from({length:count},(_,u)=>pathPoints.map(([x,y])=>[x,y+700*u])).flat();
-  const d=points.slice(1).reduce((road,[x,y],i)=>{
-    const [previousX,previousY]=points[i];
-    const bend=(y-previousY)*.58;
-    return road+" C "+previousX+" "+(previousY+bend)+", "+x+" "+(y-bend)+", "+x+" "+y;
-  },"M "+points[0].join(" "));
-  return h("svg",{className:"path-road",viewBox:"0 0 300 "+700*count,preserveAspectRatio:"none","aria-hidden":true},
-    h("path",{className:"path-road-shadow",d}),h("path",{className:"path-road-sand",d}))
+const pathPoints = pathOffsets.map((offset, index) => [150 + offset, pathPositions[index] * (unitRoadHeight / 100)]);
+// Each unit has its own independent 300 × 840 winding road starting at its
+// first lesson node and ending cleanly at its trophy node.
+const unitRoadD=pathPoints.slice(1).reduce((road,[x,y],i)=>{
+  const [previousX,previousY]=pathPoints[i];
+  const bend=(y-previousY)*.58;
+  return road+" C "+previousX+" "+(previousY+bend)+", "+x+" "+(y-bend)+", "+x+" "+y;
+},"M "+pathPoints[0].join(" "));
+const UnitRoad=react_1.memo(function UnitRoad(){
+  return h("svg",{className:"path-road",viewBox:"0 0 300 "+unitRoadHeight,preserveAspectRatio:"none","aria-hidden":true},
+    h("path",{className:"path-road-shadow",d:unitRoadD}),h("path",{className:"path-road-sand",d:unitRoadD}))
 });
 const nodeKinds = ["lesson", "lesson", "chest", "lesson", "lesson", "lesson", "checkpoint"];
 const slot = [0, 1, null, 2, 3, 4, 5];
@@ -22902,7 +22902,7 @@ function UnitHeader({section,counts,openGuide,openChapters,chaptersOpen}){
     h("div",{className:"unitbanner"},
       h("button",{type:"button",className:"chapter-trigger","aria-label":"Бүлэг сонгох","aria-haspopup":"dialog",
         "aria-expanded":chaptersOpen,title:"Бүлэг сонгох · "+section.title,onClick:openChapters},
-        h(lucide_1.Layers,{size:23,"aria-hidden":true})),
+        h(lucide_1.Layers,{size:20,"aria-hidden":true})),
       h("div",{className:"unit-info"},
         h("div",{className:"unitmeta"},label),
         h("div",{className:"unit-title"},
@@ -22911,7 +22911,7 @@ function UnitHeader({section,counts,openGuide,openChapters,chaptersOpen}){
           section.units.map(u=>h("span",{key:u.lessonIds[0],"aria-hidden":true},u.title))),
         h("div",{className:"unitsteps"},unit.lessonIds.map((id,k)=>h("i",{key:id,className:k<done?"filled":""})),h("b",null,done," / ",unit.lessonIds.length))),
       h("button",{type:"button",className:"guidebtn","aria-haspopup":"dialog",onClick:()=>openGuide(index)},
-        h("svg",{width:22,height:22,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinejoin:"round","aria-hidden":true},
+        h("svg",{width:19,height:19,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinejoin:"round","aria-hidden":true},
           h("path",{d:"M12 6Q8 3 2 4.5V19Q8 17.5 12 20Q16 17.5 22 19V4.5Q16 3 12 6V20"})),
         h("span",null,mn_1.t.guide))))
 }
@@ -23119,12 +23119,12 @@ function Learn() {
       H(UnitHeader,{key:sec.id,section:sec,counts:completedCounts,openGuide:setGuide,chaptersOpen,openChapters:()=>setChaptersOpen(true)}),
       selector,
       H("div",{className:"mapscene map-biome-"+biome},
-        H(ChapterRoad,{count:sec.units.length}),
         sec.units.map((su,u)=>H("section",{
           key:sec.id+"-"+u,ref:el=>{refs.current[u]=el},className:"unit","aria-labelledby":"unit-"+su.lessonIds[0]
         },
           H("div",{className:biome==="meadow"?"path-meadow":"path-biome-art","aria-hidden":true}),
           H(MemoHabitat,{biome}),
+          H(UnitRoad,null),
           H("h3",{className:"unit-divider",id:"unit-"+su.lessonIds[0]},
             H("button",{type:"button","aria-haspopup":"dialog",onClick:()=>setGuide(u)},su.title)),
                 pathOffsets.map((offset, i) => {
