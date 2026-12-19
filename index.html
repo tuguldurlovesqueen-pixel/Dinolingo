@@ -3076,6 +3076,57 @@ dialog:has(.lootBalance)::backdrop{background:linear-gradient(transparent var(--
 }
 @keyframes worldHop{0%,45%,100%{translate:0 0;rotate:0deg}24%{translate:0 -8%;rotate:-5deg}68%{translate:0 -6%;rotate:5deg}}
 </style>
+<style id="map-navigation">
+/* Keep the viewport as the only vertical scroll container on the learning map. */
+body:has(.map-dock){overflow-x:clip}
+main:has(.map-dock) .unit :is(button,.mapscene){
+ scroll-margin-top:calc(var(--map-start,120px) + 12px);
+ scroll-margin-bottom:calc(var(--map-end,0px) + 14px);
+}
+.map-dock{position:sticky;top:0;z-index:4;padding:8px 0 12px;background:var(--bg);container-type:inline-size}
+.map-dock .unitbanner{position:relative;top:auto;z-index:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:15px;padding:14px 17px}
+.map-dock .chapter-trigger,.map-dock .guidebtn{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;border:2px solid #ffffff82;
+ background:#0002;box-shadow:0 3px #0002;color:white;height:46px;width:auto;
+ min-width:46px;min-height:44px;padding:0 13px;border-radius:13px;font-size:15px;line-height:1.1;font-weight:900
+}
+.map-dock .chapter-trigger{padding:0}
+.map-dock .chapter-trigger>svg:first-child{color:inherit}
+.map-dock .unitbanner button:hover{background:#0003}
+.map-dock .unitbanner button:active{transform:translateY(2px);box-shadow:none}
+.map-dock .unitbanner button:focus-visible{outline:3px solid white;outline-offset:2px}
+.map-dock .unitmeta{color:#fff;font-size:12px;line-height:1.3;letter-spacing:1px}
+.map-dock .unit-title{display:grid;margin:3px 0;align-items:center}
+.map-dock .unit-title>*{grid-area:1/1;margin:0;min-width:0;overflow-wrap:anywhere;font-size:clamp(19px,3.6cqw,26px);font-weight:900;line-height:1.14;letter-spacing:-.025em;text-wrap:balance}
+.map-dock .unit-title>span{visibility:hidden}
+.map-dock .unitsteps{margin-top:6px;font-size:12px;line-height:1.15}
+.map-dock .unitsteps i{width:clamp(10px,4.2cqw,23px);height:6px}
+.map-dock .unitsteps b{margin-left:3px}
+main:has(.map-dock) .resume,main:has(.map-dock) .learnheading{margin-bottom:8px}
+main:has(.map-dock) .unit{margin:0;padding:8px 0 14px;scroll-margin:0}
+main:has(.map-dock) .maplabel{margin:0 2px 10px;gap:12px}
+main:has(.map-dock) .maplabel:before{content:"";height:2px;background:var(--line);border-radius:3px;flex:1;order:1}
+main:has(.map-dock) .maplabel button{order:2;min-height:32px}
+@container (max-width:560px){
+ .map-dock .unitbanner{gap:10px;padding:11px 12px;border-radius:16px}
+ .map-dock .unitmeta{font-size:11px;letter-spacing:.65px}
+ .map-dock .chapter-trigger,.map-dock .guidebtn{min-width:44px;height:44px;padding:0;border-radius:12px}
+ .map-dock .guidebtn{height:54px;flex-direction:column;gap:3px;width:60px;font-size:11px}
+ .map-dock .unit-title>*{font-size:clamp(16px,5cqw,20px)}
+ .map-dock .unitsteps{font-size:11px;gap:3px;margin-top:5px}
+}
+@container (max-width:330px){
+ .map-dock .unitbanner{gap:7px;padding-inline:9px}
+ .map-dock .unitmeta{font-size:10px;letter-spacing:.3px}
+ .map-dock .guidebtn{width:53px}
+}
+@media(max-height:490px){
+ .map-dock{padding:4px 0 8px}
+ .map-dock .unitbanner{padding-block:6px}
+ .map-dock .unit-title>*{font-size:16px}
+ .map-dock .unitsteps{display:none}
+}
+</style>
 </head>
 <body><dialog id="installDino" aria-labelledby="installHeading">
 <button class="iconbtn ix" aria-label="Хаах">×</button>
@@ -23077,12 +23128,12 @@ function MapDino({world,reduced,blocked}){
 }
 
 // Try both shoulders and measure the real text, including wrapped Cyrillic.
-// When a sticky banner or a lesson leaves too little space, use the banner's text area.
+// Keep dialogue inside the visible map and clear of the shared header.
 function MapSpeech({actor,speech,side,id}){
   const ref=react_1.useRef(null);
   react_1.useLayoutEffect(()=>{
     const bubble=ref.current,host=actor.current,scene=host.closest(".mapscene");
-    const banner=scene.closest(".unit").querySelector(".unitbanner");
+    const banner=scene.closest("main").querySelector(".map-dock");
     const topbar=document.querySelector(".topbar"),nav=document.querySelector(".bottomnav");
     let raf=0;
     const heights=new Map();
@@ -23135,10 +23186,7 @@ function MapSpeech({actor,speech,side,id}){
         Object.assign(bubble.style,{left:best.x+"px",top:best.y+"px",width:best.width+"px"});
         return;
       }
-      const end=banner.querySelector(".guidebtn").getBoundingClientRect().left;
-      bubble.dataset.place="banner";
-      Object.assign(bubble.style,{left:b.left+5+"px",top:Math.max(2,b.top+4)+"px",width:end-b.left-10+"px",minHeight:b.height-8+"px"});
-      if(!free(b.left+5,Math.max(2,b.top+4),bubble.offsetWidth,bubble.offsetHeight))bubble.hidden=true;
+      bubble.hidden=true;
     }
     function update(e){
       if(e.type==="resize")heights.clear();
@@ -23211,6 +23259,71 @@ function mapBiomeFor(chapter) {
   return chapter === 1 ? "meadow" : mapBiomes[(chapter - 2) % mapBiomes.length];
 }
 
+// One sticky card owns its own scroll state. Browsing never writes to the game.
+function UnitHeader({section,counts,openGuide,openChapters,chaptersOpen}){
+  const host=react_1.useRef(null);
+  const [index,setIndex]=react_1.useState(0);
+  react_1.useLayoutEffect(()=>{
+    const dock=host.current,root=document.documentElement;
+    const bar=document.querySelector(".topbar"),nav=document.querySelector(".bottomnav");
+    const units=dock.parentElement.querySelectorAll(":scope > .unit");
+    let raf=0,active=0,start=0,end=0,dirty=true;
+    function track(){
+      raf=0;
+      if(dirty){
+        const inset=bar&&getComputedStyle(bar).position==="sticky"?bar.offsetHeight:0;
+        start=inset+dock.offsetHeight;
+        end=nav?.offsetHeight||0;
+        dock.style.top=inset+"px";
+        root.style.setProperty("--map-start",start+"px");
+        root.style.setProperty("--map-end",end+"px");
+        dirty=false;
+      }
+      // The divider crossing the midpoint of the usable map changes the unit
+      // in either direction. Check every boundary to support long jumps too.
+      const line=start+Math.max(0,root.clientHeight-start-end)/2;
+      let next=0;
+      for(let i=1;i<units.length;i++){
+        if(units[i].getBoundingClientRect().top>line)break;
+        next=i;
+      }
+      if(window.scrollY<1)next=0;
+      else if(window.scrollY+root.clientHeight>=root.scrollHeight-2)next=units.length-1;
+      if(active!==next){active=next;setIndex(next)}
+    }
+    const queue=()=>{if(!raf)raf=requestAnimationFrame(track)};
+    const resize=()=>{dirty=true;queue()};
+    const observer=window.ResizeObserver?new ResizeObserver(resize):null;
+    for(const el of [bar,nav,dock,dock.parentElement,...units])if(el)observer?.observe(el);
+    window.addEventListener("scroll",queue,{passive:true});
+    window.addEventListener("resize",resize);
+    track();
+    return ()=>{
+      window.removeEventListener("scroll",queue);window.removeEventListener("resize",resize);
+      observer?.disconnect();cancelAnimationFrame(raf);
+      root.style.removeProperty("--map-start");root.style.removeProperty("--map-end");
+    }
+  },[section]);
+  const unit=section.units[index],done=counts[index];
+  const label=mn_1.t.part.toUpperCase()+" "+section.number+" · "+mn_1.t.unit.toUpperCase()+" "+(index+1);
+  return h("header",{ref:host,className:"map-dock unit"+index%3,"data-unit":index+1},
+    h("div",{className:"unitbanner"},
+      h("button",{type:"button",className:"chapter-trigger","aria-label":"Бүлэг сонгох","aria-haspopup":"dialog",
+        "aria-expanded":chaptersOpen,title:"Бүлэг сонгох · "+section.title,onClick:openChapters},
+        h(lucide_1.Layers,{size:23,"aria-hidden":true})),
+      h("div",{className:"unit-info"},
+        h("div",{className:"unitmeta"},label),
+        h("div",{className:"unit-title"},
+          h("h2",null,unit.title),
+          // Reserve the tallest wrap in this chapter so a title swap never shifts the map.
+          section.units.map(u=>h("span",{key:u.lessonIds[0],"aria-hidden":true},u.title))),
+        h("div",{className:"unitsteps"},unit.lessonIds.map((id,k)=>h("i",{key:id,className:k<done?"filled":""})),h("b",null,done," / ",unit.lessonIds.length))),
+      h("button",{type:"button",className:"guidebtn","aria-haspopup":"dialog",onClick:()=>openGuide(index)},
+        h("svg",{width:22,height:22,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinejoin:"round","aria-hidden":true},
+          h("path",{d:"M12 6Q8 3 2 4.5V19Q8 17.5 12 20Q16 17.5 22 19V4.5Q16 3 12 6V20"})),
+        h("span",null,mn_1.t.guide))))
+}
+
 function Learn() {
   const world=react_1.useMemo(newConversation,[]);
   const [receipt,setReceipt]=react_1.useState(null);
@@ -23246,6 +23359,7 @@ function Learn() {
   };
   const chosen = sec_1.sections.find((x) => x.id === secId) || sec_1.sections[0];
   const sec = !account.dev.on&&secStat(chosen).state === "locked" ? sec_1.sections[0] : chosen;
+  const completedCounts=sec.units.map(su=>su.lessonIds.filter(id=>prog_1.isLessonCompleted(lessons_1.lessons.find(l=>l.id===id),p)).length);
   const unitCharacters = sec.chars, unitName = sec.units.map((x) => x.title);
   const biome = mapBiomeFor(sec.number);
   const blocked=!!node||guide!==false||chaptersOpen;
@@ -23261,17 +23375,7 @@ function Learn() {
   const chapterOptions = [
     ...sec_1.sections,
   ];
-  const selector = H("div", { className: "chapter-picker" },
-    H("button", {
-      type: "button", className: "chapter-trigger", "aria-haspopup": "dialog",
-      "aria-expanded": chaptersOpen, onClick: () => setChaptersOpen(true),
-    },
-      H(lucide_1.Layers, { size: 22, "aria-hidden": true }),
-      H("span", { className: "chapter-text" },
-        H("small", null, chapterLabel(sec) + " / " + chapterOptions.length),
-        H("strong", null, sec.title)),
-      H(lucide_1.ChevronDown, { size: 20, "aria-hidden": true })),
-    chaptersOpen && H(UI_1.Modal, { title: "Бүлэг сонгох", onClose: () => setChaptersOpen(false) },
+  const selector = chaptersOpen && H(UI_1.Modal, { title: "Бүлэг сонгох", onClose: () => setChaptersOpen(false) },
       H("div", { className: "chapter-list" },
         chapterOptions.map((chapter) => {
           const st = secStat(chapter);
@@ -23295,7 +23399,7 @@ function Learn() {
             locked ? null
               : H("span", {className: "chapter-action"}, selected ? "Сонгосон" : st.state === "completed" ? "Давтах" : "Сонгох"));
         })),
-      H("p", { className: "chapter-overall" }, "Нийт ахиц: " + allDone + "/" + lessons_1.lessons.length + " хичээл")));
+      H("p", { className: "chapter-overall" }, "Нийт ахиц: " + allDone + "/" + lessons_1.lessons.length + " хичээл"));
   const next = lessons_1.lessons.find((l) => real(l) === "available");
   const state = (u, i) => {
     if (demo&&!account.dev.on) return !u && i < 2 ? ["completed", "current"][i] : "locked";
@@ -23308,12 +23412,12 @@ function Learn() {
   const goLesson=l=>navigate(demo&&!account.dev.on?"/studio":"/lesson/"+l.id);
   const listFor=u=>sec.units[u].lessonIds.map(id=>lessons_1.lessons.find(l=>l.id===id)).filter(Boolean);
   const reduced=()=>document.documentElement.dataset.motion==="off"||matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function mapJump(u,selector){
+  function mapJump(u){
     setGuide(false);setNode(null);
     requestAnimationFrame(()=>{
-      const el=refs.current[u]?.querySelector(selector);
+      const el=refs.current[u]?.querySelector(".maplabel button");
       el?.focus({preventScroll:true});
-      el?.scrollIntoView({block:"center",behavior:reduced()?"instant":"smooth"});
+      el?.scrollIntoView({block:"start",behavior:reduced()?"instant":"smooth"});
     });
   }
   function guidePanel(u){
@@ -23332,7 +23436,7 @@ function Learn() {
           H(locked?lucide_1.Lock:lucide_1.ChevronRight,{size:18,"aria-label":locked?"Түгжээтэй":"Нээх"}));
        })),
        terms.length>0&&H("details",{key:u,className:"sgterms"},H("summary",null,"Гол ойлголтууд"),terms.map((g,i)=>H("div",{key:i},H("strong",null,g.term),H("p",null,g.definition),g.example&&H("small",null,"Жишээ: "+g.example)))),
-       H("button",{className:"secondary wide",onClick:()=>mapJump(u,".guidebtn")},"Газрын зураг дээр харах")));
+       H("button",{className:"secondary wide",onClick:()=>mapJump(u)},"Газрын зураг дээр харах")));
   }
   function trailSymbol(i,status){
     const path=(d,props={})=>H("path",{d,fill:"currentColor",...props});
@@ -23422,9 +23526,10 @@ function Learn() {
           (0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsx)("h1", { children: mn_1.t.path }), (0, jsx_runtime_1.jsx)("p", { children: mn_1.t.course })] }),
         ],
       }),
+      H(UnitHeader,{key:sec.id,section:sec,counts:completedCounts,openGuide:setGuide,chaptersOpen,openChapters:()=>setChaptersOpen(true)}),
       selector,
       sec.units.map((su, u) => {
-        const passed = su.lessonIds.filter(id=>prog_1.isLessonCompleted(lessons_1.lessons.find(l=>l.id===id),p)).length;
+        const passed = completedCounts[u];
         const charId = unitCharacters[u] || "dino";
         const supportingCast = roadsideCast.filter((id) => id !== charId);
         const companion = supportingCast[(sec.number + u - 1) % supportingCast.length];
@@ -23432,19 +23537,6 @@ function Learn() {
           ref: (el) => { refs.current[u] = el; },
           className: "unit unit" + (u % 3),
           children: [
-            (0, jsx_runtime_1.jsxs)("div", {
-              className: "unitbanner",
-              children: [
-                (0, jsx_runtime_1.jsxs)("div", {
-                  children: [
-                    (0, jsx_runtime_1.jsxs)("div", { className: "unitmeta", children: [(0, jsx_runtime_1.jsx)(lucide_1.Layers, { size: 15, "aria-hidden": "true" }), mn_1.t.part.toUpperCase(), " ", sec.number, (0, jsx_runtime_1.jsx)("i", { "aria-hidden": "true" }), mn_1.t.unit.toUpperCase(), " " + (u + 1)] }),
-                    (0, jsx_runtime_1.jsx)("h2", { children: unitName[u] }),
-                    H("div",{className:"unitsteps"},su.lessonIds.map((id,k)=>H("i",{key:id,className:k<passed?"filled":""})),H("b",null,passed," / ",su.lessonIds.length)),
-                  ],
-                }),
-                (0, jsx_runtime_1.jsxs)("button", { type: "button", className: "guidebtn", onClick: () => setGuide(u), children: [(0, jsx_runtime_1.jsx)("span", { children: mn_1.t.guide })] }),
-              ],
-            }),
             (0, jsx_runtime_1.jsx)(Frame_1.MapLabel, { total: sec.units.length, unit: u, onClick: () => setGuide(u) }),
             (0, jsx_runtime_1.jsxs)("div", {
               className: "mapscene map-biome-" + biome,
