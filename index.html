@@ -3204,6 +3204,18 @@ const account = (() => {
     appId: "1:980191159621:web:0907c4c7ce2825b0c94a2c"
   };
   const $ = id => document.getElementById(id);
+  const maintenanceEnabled = true;
+  function maintenance(retry=false){
+    clearTimeout(statusTimer);
+    $('root').hidden=true;
+    $('root').inert=true;
+    $('login').hidden=true;
+    $('maintenance').hidden=false;
+    $('gateRetry').hidden=!retry;
+    $('gateExit').textContent=user?'Данс солих':'Буцах';
+    $('gateStatus').textContent=retry?'Эрх шалгаж чадсангүй. Дахин оролдоно уу.':'';
+    $('gateExit').focus({preventScroll:true});
+  }
   const game = 'dinolingo-v1', section = 'dinolingo-section';
   let user, sdk, auth, setup;
   let mounted = false;
@@ -3310,7 +3322,7 @@ const account = (() => {
     const response=await fetch('/api/developer',{method:'POST',cache:'no-store',redirect:'error',
       headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
     if(run!==epoch||!same()||person!==user||leaving)throw Error();
-    if([401,403].includes(response.status))revoke();
+    if([401,403].includes(response.status)){revoke();throw Object.assign(Error(),{denied:response.status===403})}
     if(!response.ok)throw Error();
     const result=await response.json();
     if(result.uid!==person.uid||run!==epoch||!same())throw Error();
@@ -3325,21 +3337,23 @@ const account = (() => {
     if(!on)dispatchEvent(new CustomEvent('dl-section',{detail:read(section)||'s1'}));
   }
   async function authorize(){
-    if(!mounted||!globalThis.crypto?.subtle||!same()||checking||leaving||!user.emailVerified||!user.email)return;
-    // Only a request filter. Authorization comes from the signed-in server check.
-    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(user.email));
-    if(Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')!=='556313c10defc77c5998ff93258f083a79ffa97eda37199889b069ab43aa0675'||checking||!same()||leaving)return;
+    if(!same()||checking||leaving)return false;
     checking=true;
     try{
-      const next=await founderRequest({action:'verify'});
+      const next=await limit(founderRequest({action:'verify'}),16000);
       if(!Number.isInteger(next.expires)||next.expires*1000<=Date.now())throw Error();
       grant=next;
-      if(!trial&&read('dl-dev-mode')==='1')setMode(true,false);
+      if(mounted&&!trial&&read('dl-dev-mode')==='1')setMode(true,false);
       signal();
-    }catch{revoke()}
+      return true;
+    }catch(error){
+      revoke();
+      if(maintenanceEnabled&&!leaving)maintenance(!error.denied);
+      return false;
+    }
     finally{
       checking=false;clearTimeout(leaseTimer);
-      if(same()&&!leaving)leaseTimer=setTimeout(authorize,grant?Math.max(5000,Math.min(300000,grant.expires*1000-Date.now()-30000)):60000);
+      if(same()&&!leaving&&(!maintenanceEnabled||grant))leaseTimer=setTimeout(authorize,grant?Math.max(5000,Math.min(300000,grant.expires*1000-Date.now()-30000)):60000);
     }
   }
   const dev=Object.freeze({
@@ -3353,8 +3367,8 @@ const account = (() => {
     update(fn){if(!testing())return;trial.live=fn(trial.live);signal()},
 
   });
-  window.addEventListener('online',authorize);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&same())authorize()});
+  window.addEventListener('online',()=>{if(mounted&&$('maintenance').hidden)authorize()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mounted&&same()&&$('maintenance').hidden)authorize()});
 
   function change(name,value) {
     if(muting||(testing()&&name===section))return;
@@ -3363,6 +3377,7 @@ const account = (() => {
   }
   function enter(mode) {
     if(mounted)return;
+    if(maintenanceEnabled&&(mode!=='google'||!ownerOK())){maintenance();return}
     if(mode==='google')check();
     localStorage.setItem('dl-test-mode',mode);sessionStorage.removeItem('dl-test-mode');
     clearTimeout(statusTimer);
@@ -3376,7 +3391,8 @@ const account = (() => {
     __req('src/main');mounted=true;
     $('login').hidden=true;
     if(mode==='google'){
-      authorize();
+      if(!maintenanceEnabled)authorize();
+      else if(read('dl-dev-mode')==='1')setMode(true,false);
       watch=sdk.onAuthStateChanged(auth,()=>{
         if(!leaving&&!same()){
           revoke();
@@ -3407,7 +3423,12 @@ const account = (() => {
         screen('signedOut');return;
       }
       screen('loadingProgress');
-      user=person;check();enter('google');
+      user=person;check();
+      if(maintenanceEnabled){
+        localStorage.setItem('dl-test-mode','google');
+        if(!await authorize()){if($('maintenance').hidden)maintenance(true);return}
+      }
+      enter('google');
     }catch(e){
       if(!restore || (e.code && e.code.startsWith?.('auth/') && e.code!=='auth/network-request-failed'))sessionStorage.removeItem('dl-test-google-redirect');
       screen('recoverableError','Аккаунтыг нээж чадсангүй. Сүлжээгээ шалгаад дахин оролдоорой.');
@@ -3438,6 +3459,17 @@ const account = (() => {
     },
     start(){
       try{initColors()}catch{loginTheme()}
+      $('gateRetry').onclick=()=>location.reload();
+      $('gateExit').onclick=async()=>{
+        $('gateExit').disabled=true;
+        try{
+          leaving=true;watch?.();revoke();
+          if(auth)await sdk.signOut(auth);
+          localStorage.removeItem('dl-test-mode');sessionStorage.removeItem('dl-test-mode');
+          sessionStorage.removeItem('dl-test-google-redirect');location.replace(location.pathname+location.search+'#/');
+          location.reload();
+        }catch{leaving=false;$('gateExit').disabled=false;$('gateStatus').textContent='Данснаас гарч чадсангүй. Дахин оролдоно уу.'}
+      };
       $('google').onclick=()=>sign(false);
       const retry=()=>{if(!sdk)location.reload();else sign()};
       $('retry').onclick=retry;
@@ -3455,6 +3487,94 @@ const account = (() => {
     }});
 })();
 </script>
+<style>
+#maintenance:not([hidden]){position:fixed;inset:0;z-index:2147483646;overflow:auto;overscroll-behavior:contain;color:white;background:#193746;text-align:center}
+#maintenance .shop-room{height:100%;display:grid;grid-template-rows:1.45fr 1fr;background:radial-gradient(ellipse at top,#35576a,#193746 85%)}
+#maintenance .workshop{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 75%,#208480,#0d5356 72%,#093f47);box-shadow:inset 0 -9px #0a4045,inset 0 -16px #196c69;overflow:hidden;min-height:255px}
+#maintenance .roof{position:absolute;inset:0 0 auto;height:clamp(26px,5vh,60px);background:repeating-linear-gradient(66deg,transparent 0 8vw,#b87031 8vw 11vw,#884820 11vw 12vw),linear-gradient(#59341f 66%,#935529 66%);box-shadow:0 7px #062f3930}
+#maintenance .lamp{position:absolute;top:0;left:21%;width:clamp(33px,5vw,78px);height:31%;transform-origin:50% 0;animation:shopSwing 6s ease-in-out infinite alternate}
+#maintenance .lamp.right{left:auto;right:21%;animation-delay:-4s}
+#maintenance .lamp:before{content:"";position:absolute;left:48%;width:7%;height:86%;background:#21343a}
+#maintenance .lamp:after{content:"";position:absolute;left:0;bottom:0;width:100%;aspect-ratio:1;border:4px solid #45332a;border-radius:50%;box-shadow:0 -1.05em 0 -.6em #393133,0 0 32px 9px #ffce5670,0 0 84px 30px #ffc53c26;background:linear-gradient(transparent 45%,#634225 46% 52%,transparent 53%),radial-gradient(ellipse 35% 90%,transparent 66%,#80522d 68% 78%,transparent 80%),radial-gradient(#fff8b2,#ffcf43)}
+@keyframes shopSwing{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+#maintenance .props{position:absolute;bottom:0;left:4%;width:21%;height:78%}
+#maintenance .props.right{left:auto;right:4%}
+#maintenance .worker{position:absolute;width:min(55vw,59vh,650px);max-height:85%;aspect-ratio:1.2;bottom:4%;left:50%;transform:translateX(-50%);height:auto;display:grid;place-items:end center}
+#maintenance .worker:before{content:"";position:absolute;bottom:0;left:18%;right:18%;height:8%;background:#052f3f66;border-radius:50%}
+#maintenance .worker img{position:relative;max-width:100%;width:auto;height:100%;min-height:0;object-fit:contain;object-position:bottom}
+#maintenance .tool{position:absolute;overflow:visible;width:45%;bottom:5%;left:-13%;transform-origin:77% 34%;animation:tighten 3.2s ease-in-out infinite}
+@keyframes tighten{0%,55%,100%{transform:rotate(0)}22%,39%{transform:rotate(-9deg)}}
+#maintenance .tool .spark{animation:flashTool 3.2s infinite}
+@keyframes flashTool{0%,17%,45%,100%{opacity:0}22%,38%{opacity:1}}
+#maintenance .message{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(18px,3vh,38px) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom));gap:clamp(12px,2vh,24px)}
+#maintenance .brand{width:min(66vw,45vh,420px);filter:brightness(1.58) saturate(1.18)}
+#maintenance h1{margin:0;font-size:clamp(24px,3vw,44px);line-height:1.17;font-weight:900;letter-spacing:-.035em;text-wrap:balance;color:white}
+#maintenance p{margin:0;line-height:1.5;color:#c5dde6;font-size:clamp(15px,1.55vw,19px);max-width:38ch;text-wrap:balance}
+#maintenance nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:6px auto}
+#maintenance button{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#294e60;border:2px solid #648898;box-shadow:0 4px #102b39;color:#fff;font-weight:800;border-radius:16px;padding:12px 24px;min-height:48px;cursor:pointer}
+#maintenance button[hidden],#maintenance p:empty{display:none}
+#maintenance button:hover{background:#376477}
+#maintenance button:active{transform:translateY(3px);box-shadow:0 1px #102b39}
+#maintenance button:focus-visible{outline:3px solid #b3ef00;outline-offset:4px}
+#maintenance #gateStatus{color:#ffe094}
+@media(max-aspect-ratio:9/10){
+ #maintenance .shop-room{grid-template-rows:1.2fr 1fr}
+ #maintenance .worker{width:min(77vw,49vh);bottom:5%}
+ #maintenance .props{left:-9%;width:30%;height:68%}
+ #maintenance .props.right{right:-9%}
+ #maintenance .lamp{left:10%;height:29%}
+ #maintenance .lamp.right{right:10%}
+ #maintenance h1{max-width:16ch;font-size:clamp(24px,6.7vw,42px)}
+ #maintenance .message{gap:clamp(14px,2.5vh,28px)}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #maintenance .shop-room{grid-template-columns:47% 53%;grid-template-rows:auto}
+ #maintenance .worker{width:36vw;bottom:8%}
+ #maintenance .props{display:none}
+ #maintenance .lamp{left:7%;height:24%;width:29px}
+ #maintenance .lamp.right{right:7%}
+ #maintenance .message{padding:16px max(18px,env(safe-area-inset-right));gap:10px}
+ #maintenance h1{font-size:clamp(20px,3.6vw,30px)}
+ #maintenance .brand{width:55%}
+ #maintenance button{padding:8px 12px;min-height:44px;font-size:14px}
+}
+@media(max-height:670px) and (orientation:portrait){#maintenance .message{padding:12px 15px 16px;gap:9px}#maintenance .brand{width:51vw}#maintenance .workshop{min-height:200px}#maintenance .message p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#maintenance *{animation:none!important}}
+</style>
+<main id="maintenance" hidden aria-labelledby="repairTitle">
+<div class="shop-room">
+<div class="workshop" aria-hidden="true">
+<div class="roof"></div><i class="lamp"></i><i class="lamp right"></i>
+<svg class="props" viewBox="0 0 240 340" preserveAspectRatio="xMinYMax meet">
+<g stroke="#99b5b9" stroke-width="8"><path d="M26 62L166 164M166 62L26 164M26 179L166 281M166 179L26 281"/></g>
+<g fill="#ffbd45"><rect x="5" y="47" width="183" height="19" rx="5"/><rect x="5" y="162" width="183" height="19" rx="5"/><rect x="5" y="277" width="183" height="19" rx="5"/></g>
+<path d="M27 20V330M165 31V330" stroke="#c7d7d9" stroke-width="13" stroke-linecap="round"/>
+<path d="M16 330H38M154 330H176" stroke="#233842" stroke-width="14" stroke-linecap="round"/>
+<rect x="93" y="117" width="48" height="45" rx="6" fill="#f7ebd3"/><path d="M93 118h48v21q-7-12-14 1t-12-3-22 0" fill="#29b8a3"/><ellipse cx="117" cy="117" rx="24" ry="4" fill="#a3d7cc"/>
+<path d="M50 270h85M63 259h70" stroke="#e2952c" stroke-width="10" stroke-linecap="round"/>
+</svg>
+<svg class="props right" viewBox="0 0 240 340" preserveAspectRatio="xMaxYMax meet">
+<path d="M66 312l28-191M41 308L66 166" stroke="#eea330" stroke-width="25"/>
+<path d="M63 312l28-191M38 308L63 166" stroke="#ffce62" stroke-width="19"/>
+<path d="M173 125l55 201M120 125l55 201" stroke="#a75326" stroke-width="17"/>
+<path d="M120 125h53M111 168h52M99 210h53M89 252h53M77 295h53" stroke="#d5e0e3" stroke-width="12"/>
+<path d="M68 326l52-201h53l-51 201" stroke="#ff9024" stroke-width="18" fill="none" stroke-linejoin="round"/>
+<path d="M57 322h21m34 0h21m84 0h21" stroke="#24323a" stroke-width="16"/>
+<rect x="4" y="273" width="59" height="53" rx="6" fill="#ffc453"/><path d="M4 274h59v16q-9-7-14 3t-13 0-14-3-18-4" fill="#23b09d"/><rect x="0" y="270" width="67" height="6" fill="#e3e5c9" rx="3"/>
+</svg>
+<div class="worker"><img src="./assets/e40a10548f82eb37c5f0.webp" alt="">
+<svg class="tool" viewBox="0 0 200 124">
+<g transform="rotate(-33 100 68)"><path fill="#859aa7" d="M49 63h112a13 13 0 0 1 0 26H49z"/><path fill="#dae5ec" d="M48 59h114a11 11 0 1 1 0 22H48a30 30 0 0 1-49 3h27l10-14-10-14H0a30 30 0 0 1 48 3"/><circle cx="161" cy="70" r="5" fill="#385765"/></g>
+<path class="spark" d="M24 43l-13-7M41 33L32 17M60 30l1-17" stroke="#ffda26" stroke-width="8" stroke-linecap="round"/></svg>
+</div></div>
+<section class="message">
+<img class="brand" src="./assets/625e75feb2ead58de160.png" alt="Dinolingo">
+<h1 id="repairTitle">Вэбсайтыг сайжруулж байна :)</h1>
+<p>Хичээлүүд түр хаалттай байна. Дараа дахин зочлоорой!</p>
+<p role="status" id="gateStatus"></p>
+<nav><button id="gateRetry" hidden>Дахин шалгах</button><button id="gateExit">Данс солих</button></nav>
+</section></div>
+</main>
 <div id="root"></div>
 <script>window.__DL={"section":1,"title":"Бүлэг 1","language":"mn-MN","question_count":9,"glossary":[],"units":[{"unit":1,"title":"Хэсэг 1","lessons":[{"lesson":1,"id":"test-u1-l1","title":"Туршилт","questions":[{"id":"test-1","number":1,"unit":1,"lesson":1,"type":"single_choice","type_mn":"Нэг зөв хариулт","question":"Асуулт 1","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"options":[{"id":"t1o0","text":"A"},{"id":"t1o1","text":"B"},{"id":"t1o2","text":"Зөв хариулт"},{"id":"t1o3","text":"D"}],"correct_option_ids":["t1o2"]},{"id":"test-2","number":2,"unit":1,"lesson":1,"type":"scenario_choice","type_mn":"Нөхцөл байдал шинжлэх","question":"Асуулт 2","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"context":"Нөхцөл байдлын жишээ.","options":[{"id":"t2o0","text":"A"},{"id":"t2o1","text":"Зөв хариулт"},{"id":"t2o2","text":"C"},{"id":"t2o3","text":"D"}],"correct_option_ids":["t2o1"]},{"id":"test-3","number":3,"unit":1,"lesson":1,"type":"short_answer","type_mn":"Богино хариулт","question":"Асуулт 3. Зөв хариулт гэж бичнэ үү.","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"input_mode":"text","accepted_answers":["Зөв хариулт"]},{"id":"test-4","number":4,"unit":1,"lesson":1,"type":"true_false","type_mn":"Үнэн / Худал","question":"Асуулт 4. Үнэн гэж сонгоно уу.","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"options":[{"id":"t4o0","text":"Үнэн"},{"id":"t4o1","text":"Худал"}],"correct_option_ids":["t4o0"]},{"id":"test-5","number":5,"unit":1,"lesson":1,"type":"matching","type_mn":"Холбох","question":"Асуулт 5. Ижил хосуудыг холбоно уу.","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"left_items":[{"id":"t5l0","text":"A"},{"id":"t5l1","text":"B"},{"id":"t5l2","text":"C"},{"id":"t5l3","text":"D"}],"right_items":[{"id":"t5r0","text":"A"},{"id":"t5r1","text":"B"},{"id":"t5r2","text":"C"},{"id":"t5r3","text":"D"}],"correct_pairs":[{"left_id":"t5l0","right_id":"t5r0"},{"left_id":"t5l1","right_id":"t5r1"},{"left_id":"t5l2","right_id":"t5r2"},{"left_id":"t5l3","right_id":"t5r3"}]},{"id":"test-6","number":6,"unit":1,"lesson":1,"type":"multiple_choice","type_mn":"Олон зөв хариулт","question":"Асуулт 6. Зөв хариултуудыг сонгоно уу.","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"options":[{"id":"t6o0","text":"Зөв хариулт 1"},{"id":"t6o1","text":"B"},{"id":"t6o2","text":"Зөв хариулт 2"},{"id":"t6o3","text":"D"}],"correct_option_ids":["t6o0","t6o2"]},{"id":"test-7","number":7,"unit":1,"lesson":1,"type":"ordering","type_mn":"Дараалал тогтоох","question":"Асуулт 7. Зөв дараалалд оруулна уу.","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"items":[{"id":"t7i0","text":"1"},{"id":"t7i1","text":"2"},{"id":"t7i2","text":"3"},{"id":"t7i3","text":"4"}],"correct_order":["t7i0","t7i1","t7i2","t7i3"]},{"id":"test-8","number":8,"unit":1,"lesson":1,"type":"classification","type_mn":"Ангилан ялгах","question":"Асуулт 8. Ангилан ялгана уу.","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"items":[{"id":"t8i0","text":"A1"},{"id":"t8i1","text":"A2"},{"id":"t8i2","text":"B1"},{"id":"t8i3","text":"B2"}],"categories":[{"id":"t8c0","text":"A"},{"id":"t8c1","text":"B"}],"correct_categories":[{"item_id":"t8i0","category_id":"t8c0"},{"item_id":"t8i1","category_id":"t8c0"},{"item_id":"t8i2","category_id":"t8c1"},{"item_id":"t8i3","category_id":"t8c1"}]},{"id":"test-9","number":9,"unit":1,"lesson":1,"type":"fill_blank","type_mn":"Хоосон зай нөхөх","question":"Асуулт 9. ___","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"options":[{"id":"t9o0","text":"A"},{"id":"t9o1","text":"B"},{"id":"t9o2","text":"Зөв хариулт"},{"id":"t9o3","text":"D"}],"correct_option_ids":["t9o2"]}]}]}]};</script>
 <script>

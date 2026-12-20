@@ -13,7 +13,7 @@ async function identity(token){
  assert(h?.alg==='RS256'&&typeof h.kid==='string'&&c?.aud===project&&c.iss==='https://securetoken.google.com/'+project);
  assert([c.iat,c.exp,c.auth_time].every(Number.isInteger)&&c.exp>now&&c.iat<=now&&c.auth_time<=now);
  assert(typeof c.sub==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(c.sub)&&!c.firebase?.tenant);
- const owner=c.email;
+ const owner=c.email?.toLowerCase();
  assert(typeof owner==='string'&&createHash('sha256').update(owner).digest('hex')===ownerHash);
  assert(c.firebase?.sign_in_provider==='google.com'&&c.email_verified===true);
  if(process.env.DINOLINGO_OWNER_UID)assert(c.sub===process.env.DINOLINGO_OWNER_UID);
@@ -26,8 +26,8 @@ async function identity(token){
  const lookup=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=AIzaSyD5d5tW_CR2l1nO8_X4Kn4NqyHTt-0p2Dg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:token}),signal:AbortSignal.timeout(5000)});
  assert(lookup.ok,lookup.status>=500?503:403);
  const u=(await lookup.json()).users?.[0];
- assert(u&&u.localId===c.sub&&!u.disabled&&u.emailVerified===true&&u.email===owner&&Number(u.validSince||0)<=c.auth_time);
- assert(u.providerUserInfo?.some(p=>p.providerId==='google.com'&&p.email===owner&&c.firebase.identities?.['google.com']?.includes(p.rawId||p.federatedId)));
+ assert(u&&u.localId===c.sub&&!u.disabled&&u.emailVerified===true&&u.email?.toLowerCase()===owner&&Number(u.validSince||0)<=c.auth_time);
+ assert(u.providerUserInfo?.some(p=>p.providerId==='google.com'&&p.email?.toLowerCase()===owner&&c.firebase.identities?.['google.com']?.includes(p.rawId||p.federatedId)));
  return c;
 }
 module.exports=async function(req,res){
