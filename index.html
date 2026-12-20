@@ -3659,63 +3659,148 @@ dialog.giftDialog{animation:none;margin:auto;padding:28px 22px 34px;box-sizing:b
 <style>
 .myprofile header{flex-wrap:wrap;gap:15px;padding:0 20px 20px;overflow:hidden}
 .avCover{position:relative;display:grid;place-items:center;overflow:hidden;background-image:radial-gradient(circle at 12% 115%,#ffffff36 0 23%,transparent 23.3%),radial-gradient(circle at 95% 0,#ffffff30 0 19%,transparent 19.3%)}
-.myprofile button.avCover{flex:0 0 calc(100% + 40px);height:clamp(180px,28vh,255px);margin:0 -20px;border:0;padding:0;border-radius:0}
+.myprofile .avCover{flex:0 0 calc(100% + 40px);height:clamp(180px,28vh,255px);margin:0 -20px;border:0;padding:0;border-radius:0}
 .avCover>svg{position:absolute;inset:0;margin:auto;max-width:100%}
-.avCover>b,.avDice{position:absolute;right:14px;top:14px;display:flex;gap:7px;align-items:center;color:#144761;background:#fff;padding:9px 13px;border-radius:15px;font-weight:900;box-shadow:0 3px #17526e40;font-size:14px}
-button.avCover:hover>b,.avDice:hover{background:#eefaff}
-button.avCover:focus-visible{outline:4px solid #1273bb;outline-offset:-5px}
+.avEdit>b,.avDice{position:absolute;right:14px;top:14px;display:flex;gap:7px;align-items:center;color:#144761;background:#fff;padding:9px 13px;border-radius:15px;font-weight:900;box-shadow:0 3px #17526e40;font-size:14px}
+.avEdit:hover>b,.avDice:hover{background:#eefaff}
+.myprofile .avCover>button{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;transform:none}
+.myprofile .avCover>.avReact{margin:auto auto 0;width:auto;height:100%;max-width:78%;aspect-ratio:.82}
+.avEdit>b{z-index:2}
+.avCover>button:focus-visible{outline:4px solid #1273bb;outline-offset:-5px}
 .myprofile .pidentity{flex:1 1 0}
 body:has(.avStudio[open]){overflow:hidden}
-dialog.avStudio{--outline:#e5e5e5;--active:#84d7fa;--wash:#ddf4ff;--hover:#f7f7f7;--paper:#fff;margin:auto;border:0;border-radius:24px;padding:0;width:min(671px,96vw);height:min(735px,95dvh);max-height:96dvh;max-width:98vw;background:var(--paper);color:var(--ink);box-shadow:0 20px 100px #00182855;font:inherit}
-[data-theme="dark"] dialog.avStudio{--outline:#37464f;--active:#3189ad;--wash:#1c313b;--hover:#202f36;--paper:#131f24}
-.avStudio[open]{display:flex;flex-direction:column}
-.avStudio::backdrop{background:#071820a0}
-.avBar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 14px;gap:3px;font-size:clamp(13px,3.6vw,18px)}
-.avStudio button{font-weight:850;color:inherit;border:0;padding:10px 14px;border-radius:12px;font-size:inherit;cursor:pointer;background:none}
-.avBar button:first-child{color:var(--muted);border:2px solid var(--outline);box-shadow:0 2px var(--outline);padding:8px 12px}
-.avBar button.avSave{background:#58cc02;color:#143900;box-shadow:0 3px #46a302}
-.avStudio .avCover{flex:none;height:clamp(110px,calc(100% - 440px),295px);background-image:none}
-.avStudio button.avDice{color:#075a85;background:white;padding:9px}
-.avStudio [role=alert]{text-align:center;font-weight:800;padding:6px}
-.avControls{display:grid;grid-template-columns:202px 1fr;min-height:0;flex:1;grid-template-rows:100%}
-.avCategories,.avPane{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--outline) transparent}
-.avCategories{display:grid;gap:6px;align-content:start;padding:13px 11px;border-right:2px solid var(--outline)}
-.avCategories button{text-align:left;white-space:nowrap;font-size:15px;padding:9px 10px}
-.avControls button{border:2px solid transparent}
-.avControls button:hover{background:var(--hover);filter:none}
-.avPane{padding:18px 17px 22px 18px}
-.avPane h3{margin:0 0 15px;font-weight:850;font-size:18px;line-height:1.45;color:var(--ink)}
-.avOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 19px;align-items:start}
-.avOptions button{padding:0;aspect-ratio:1.01538;border-color:var(--outline);box-shadow:0 2px var(--outline);overflow:hidden;width:100%;position:relative}
-.avOptions svg{position:absolute;inset:0}
-.avOptions.palette{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
-.palette span{display:block;position:absolute;inset:10%;border-radius:8px}
-.avControls button[aria-pressed=true]{border-color:var(--active);background:var(--wash);box-shadow:0 2px var(--active)}
-.avCategories button[aria-pressed=true]{box-shadow:none}
-.avControls button:active{transform:translateY(2px);box-shadow:none}
-@media(max-width:664px){
- .avControls{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
- .avCategories{display:flex;padding:10px;border:0;border-bottom:2px solid var(--outline)}
- .avCategories button{padding:7px 10px;font-size:14px}
+dialog.avStudio{
+ --av-line:#dce6ea;--av-mark:#008cc8;--av-pick:#e6f7ff;--av-icon:#748d99;--av-ink:#203940;--av-base:#fff;--av-bg:#f4faf9;
+ position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;
+ padding:0;margin:0;border:0;font:inherit;background:var(--av-bg);color:var(--av-ink)
+}
+[data-theme=dark] dialog.avStudio{
+ --av-line:#354950;--av-mark:#42d0ff;--av-pick:#173849;--av-icon:#829aa3;--av-ink:#f1f8fa;--av-base:#15252c;--av-bg:#0f1c22
+}
+.avStudio::backdrop{background:var(--bg)}
+.avStudio[open]{display:grid;grid-template-columns:100%;grid-template-rows:100%;place-items:center;border-radius:0}
+.avDesk{width:min(1080px,calc(100vw - 72px));height:min(782px,calc(100dvh - 72px));display:flex;flex-direction:column;gap:22px}
+.avStudio button{border:0;padding:0;color:inherit;font:inherit;cursor:pointer;background:none;box-shadow:none;margin:0;touch-action:manipulation}
+.avStudio button:not(:disabled):hover{filter:none}
+.avStudio button:disabled{cursor:default;opacity:.4}
+.avStudio button:focus-visible{outline:3px solid var(--av-mark);outline-offset:-3px}
+.avBar,.avHistory,.avStudio .avTool,.avStudio .avSave,.avHello{display:flex;align-items:center;justify-content:center}
+.avBar{gap:10px;flex:none;height:50px}
+.avBar strong{margin-right:auto;font-weight:900;font-size:24px;letter-spacing:-.5px}
+.avBar .avTool{width:44px;height:44px;border-radius:14px;color:var(--av-ink)}
+.avBar .avTool:hover:not(:disabled){background:var(--av-line)}
+.avBar .avTool:active:not(:disabled){transform:translateY(2px)}
+.avBar svg,.avHello svg{width:23px;height:23px}
+.avBar .av-back svg{width:28px;height:28px}
+.avHistory{gap:4px;border-right:2px solid var(--av-line);padding-right:10px}
+.avBar .avSave{height:44px;border-radius:14px;gap:9px;min-width:154px;padding:0 18px;background:#70d815;color:#123d20;font-size:16px;font-weight:900;box-shadow:0 4px #4cab0d;margin:-4px 0 0 10px}
+.avBar .avSave:hover:not(:disabled){background:#83e623}
+.avBar .avSave:active:not(:disabled){box-shadow:0 1px #4cab0d;transform:translateY(3px)}
+.avLayout{
+ display:grid;grid-template-columns:1fr 1fr;grid-template-rows:100%;flex:1;min-height:0;
+ border-radius:26px;overflow:hidden;background:var(--av-base);border:2px solid var(--av-line);box-shadow:0 14px 48px #0b35390c
+}
+.avLayout .avStage{position:relative;border-radius:0;overflow:hidden;width:100%;height:100%;isolation:isolate}
+.avStage>svg{width:100%;height:100%;position:absolute;inset:0}
+.avStage .avSparks{opacity:.6;pointer-events:none}
+.avHello{position:absolute;left:18px;top:18px;width:44px;height:44px;color:#1b4355;background:#fffffff2;border-radius:50%;box-shadow:0 3px 0 #11213326}
+.avStage:hover .avHello{background:white}
+.avStage:active .avHello{transform:translateY(2px)}
+.avControls{min-height:0;min-width:0;display:flex;flex-direction:column;border-left:2px solid var(--av-line)}
+.avCategories{flex:none;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;padding:0 12px;border-bottom:2px solid var(--av-line)}
+.avCategories button{position:relative;display:grid;place-items:center;color:var(--av-icon);height:70px;border-radius:9px}
+.avCategories button svg{width:min(37px,88%);height:40px}
+.avCategories button:after{content:'';position:absolute;bottom:-2px;left:10%;right:10%;height:3px;border-radius:3px;background:transparent}
+.avCategories button[aria-selected=true],.avCategories button:hover{color:var(--av-mark)}
+.avCategories button[aria-selected=true]:after{background:var(--av-mark)}
+.avPane{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--av-line) transparent;padding:26px clamp(18px,2.5vw,34px) 36px;outline-offset:-4px}
+.avSection+.avSection{margin-top:30px}
+.avPane h3{margin:0 0 15px;font-size:18px;line-height:1.35;font-weight:850;color:inherit}
+.avOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;align-items:start}
+.avOptions button{padding:0;aspect-ratio:1.05;border:2px solid var(--av-line);border-radius:16px;box-shadow:0 2px var(--av-line);overflow:hidden;width:100%;position:relative}
+.avOptions button:not(:disabled):hover{background:var(--av-bg);border-color:var(--av-icon)}
+.avOptions button>svg{position:absolute;inset:0}
+.avOptions.avPalette{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1.38vw,19px)}
+.avPalette button{aspect-ratio:1;border-radius:14px}
+.avPalette span{display:grid;place-items:center;position:absolute;inset:10%;border-radius:8px}
+.avPalette span svg{color:#fff;filter:drop-shadow(0 1px 2px #16324a80);width:65%;stroke-width:3.5}
+.avOptions button[aria-pressed=true],.avOptions button[aria-pressed=true]:hover:not(:disabled){border-color:var(--av-mark);background:var(--av-pick);box-shadow:0 2px var(--av-mark)}
+.avOptions button:active{transform:translateY(2px);box-shadow:none}
+.avStudio [role=alert]{text-align:center;font-weight:850;color:var(--av-ink);background:var(--av-base);padding:9px;border-radius:12px}
+@media(max-width:960px),(max-height:620px){
+ .avDesk{width:calc(100vw - 32px);height:calc(100dvh - 32px);gap:14px}
+ .avBar{height:44px}
+ .avLayout{grid-template-columns:minmax(0,46%) minmax(0,54%);border-radius:18px}
+ .avCategories{padding:0 6px;gap:0}
+ .avCategories button{height:56px}
+ .avPane{padding:16px}
+ .avOptions,.avOptions.avPalette{gap:11px}
+ .avOptions button{border-radius:12px}
+ .avHello{left:12px;bottom:12px;top:auto}
+}
+@media(max-width:760px) and (min-height:501px){
+ .avDesk{height:100dvh;width:100%;min-height:0;gap:0;padding-top:env(safe-area-inset-top);background:var(--av-base)}
+ .avBar{padding:7px 12px;height:65px;gap:4px}
+ .avBar strong{font-size:18px;letter-spacing:-.3px}
+ .avBar .avTool{width:38px;height:40px;border-radius:10px}
+ .avBar .av-back{width:32px;justify-content:start}
+ .avBar .av-back svg{width:23px}
+ .avBar .avSave{min-width:0;padding:0 14px;height:36px;margin-left:4px;border-radius:11px;font-size:14px;gap:5px}
+ .avBar .avSave svg{display:none}
+ .avHistory{padding:0 4px 0 0;gap:0}
+ .avLayout{grid-template-columns:100%;grid-template-rows:clamp(154px,39dvh,415px) minmax(0,1fr);border:none;border-radius:0}
+ .avControls{border:0}
+ .avPane{padding:18px 20px calc(30px + env(safe-area-inset-bottom))}
+ .avPane h3{font-size:17px;margin-bottom:13px}
+ .avSection+.avSection{margin-top:24px}
+ .avOptions{gap:13px}
+ .avOptions.avPalette{gap:12px}
+ .avPalette button{border-radius:10px}
+ .avPalette span{inset:9%;border-radius:6px}
+ .avCategories button svg{width:min(33px,85%)}
+ .avHello{width:38px;height:38px}
+ .avHello svg{width:20px;height:20px}
+ .myprofile .avCover{height:225px}
+ .myprofile .avCover>.avReact{height:178px}
+ .myprofile .avCover>svg{height:178px;margin-bottom:0}
+ .avEdit>b{top:7px;right:8px;padding:7px 10px}
+}
+@media(max-width:490px) and (min-height:501px){
+ .avDesk{position:relative}
+ .avHistory{position:absolute;z-index:1;right:10px;top:calc(76px + env(safe-area-inset-top));border:0;border-radius:12px;padding:0;background:#ffffffe8;box-shadow:0 2px #1233}
+ .avHistory .avTool{color:#193f4f}
+ .avStage .avSparks{width:85%;left:7.5%}
+ .avStudio .avHistory button:disabled{opacity:.32}
+}
+@media(max-height:500px){
+ .avDesk{width:100%;height:100%;padding:8px 12px;gap:7px}
+ .avBar{height:40px;gap:4px}
+ .avBar strong{font-size:17px}
+ .avBar .avSave{font-size:14px;min-width:0;height:33px;padding:0 12px;margin-left:4px}
+ .avBar .avTool{width:34px;height:34px}
+ .avLayout{grid-template-columns:39% 61%}
+ .avCategories button{height:43px}
+ .avCategories button svg{width:min(29px,80%)}
+ .avHello{width:32px;height:32px}
+ .avHello svg{width:17px;height:17px}
+}
+@media(max-width:370px){
+ .avBar{padding:6px 8px;gap:2px}
+ .avBar strong{font-size:16px}
  .avPane{padding:14px}
- .avPane h3{margin-bottom:10px;font-size:17px}
- .avOptions,.avOptions.palette{gap:12px}
- .avBar{padding:10px}
- .avStudio .avCover{height:clamp(118px,34%,282px)}
- .myprofile button.avCover{height:225px}
- .myprofile button.avCover>svg{height:178px;margin-bottom:0}
- .avCover>b{top:7px;right:8px;padding:7px 10px}
+ .avOptions.avPalette{gap:8px}
 }
-@media(max-height:480px){
- .avStudio[open]{display:grid;grid-template-columns:35% 65%;grid-template-rows:auto 1fr}
- .avBar,.avStudio [role=alert]{grid-column:1/-1}
- .avStudio .avCover{height:100%}
- .avControls{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
- .avCategories{display:flex;padding:6px}
- .avPane{padding:10px}
- .avOptions,.avOptions.palette{gap:10px}
- .avStudio button.avDice{top:4px;right:4px;padding:4px}
+/* Avatar poses use the live SVG rig. These transitions belong to the editor controls. */
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-motion=off]) .avStage .avSparks path:nth-child(-n+4){animation:avShine 3s ease-in-out infinite alternate}
+ :root:not([data-motion=off]) .avStage .avSparks path:nth-child(even){animation-delay:-2s}
+ :root:not([data-motion=off]) .avStage{transition:background-color .18s}
+ :root:not([data-motion=off]) .avCategories button svg{transition:transform .18s}
+ :root:not([data-motion=off]) .avCategories button[aria-selected=true] svg{transform:translateY(-2px)}
+ :root:not([data-motion=off]) .avOptions button[aria-pressed=true] span svg{animation:avCheck .22s ease-out}
 }
+@keyframes avShine{from{opacity:.42}to{opacity:1}}
+@keyframes avCheck{0%{transform:scale(.3)}70%{transform:scale(1.15)}}
 </style>
 <script src="./avatar-v1.js?v=2"></script>
 <script>
@@ -25278,6 +25363,599 @@ exports.Panel=function(){
 };
 },
 
+"src/avatar/motion":function(module,exports,require){
+'use strict'
+// Local coordinates in the existing SVG art. Measured once per silhouette.
+// Arm radius, rest rotation and raised elbow bearing belong to the shoulder socket.
+const bodies=exports.bodies=[
+ [11,16,11,6,13,68],[14,21,17,7,13,59],[15,26,21,8,12,50],
+ [19,32,26,9,11,45],[36,39,33,10,10,39],[36,44,38,11.8,9,37]
+].map(([neck,width,mid,r,rest,raise])=>({neck,width,mid,r,rest,raise}))
+const clamp=(n,lo=0,hi=1)=>Math.min(hi,Math.max(lo,n))
+const mix=(a,b,t)=>a+(b-a)*t
+const ease=t=>t*t*(3-2*t)
+const ramp=(x,a,b)=>ease(clamp((x-a)/(b-a)))
+const round=n=>Math.round(n*1000)/1000
+const ratio=n=>Math.round(n*100000)/100000
+const deg=Math.PI/180
+const shift=(x,y)=>'translate('+round(x)+' '+round(y)+')'
+const tilt=(angle,x=0,y=0)=>'rotate('+round(angle)+' '+x+' '+y+')'
+const scale=(x,y)=>'scale('+ratio(x)+' '+ratio(y)+')'
+// Nonuniform Hermite interpolation. Tangents vanish only at extrema, holds and endpoints.
+function curve(keys){
+ const slope=i=>(keys[i+3]-keys[i+1])/(keys[i+2]-keys[i])
+ const tangents=[]
+ for(let i=0;i<keys.length;i+=2){
+  const a=i?slope(i-2):0,b=i+2<keys.length?slope(i):0
+  tangents.push(a*b>0?2*a*b/(a+b):0)
+ }
+ return time=>{
+  if(time<=keys[0])return keys[1]
+  for(let i=0;i<keys.length-2;i+=2){
+   if(time>keys[i+2])continue
+   const dt=keys[i+2]-keys[i],u=(time-keys[i])/dt
+   return mix(keys[i+1],keys[i+3],ease(u))+dt*u*(1-u)*((1-u)*tangents[i/2]-u*tangents[i/2+1])
+  }
+  return keys[keys.length-1]
+ }
+}
+// Seconds in the actor's local clock. The track mask assigns each channel once.
+// Body (weight, lean, lift, compression), gesture, face and gaze share a cue,
+// with independent holds and accents. Loose parts trail their own parent below.
+const profiles=exports.profiles={
+ balanced:{tempo:1,body:1,face:1,rest:1},
+ calm:{tempo:.89,body:.76,face:.9,rest:1.12},
+ playful:{tempo:1.13,body:1.1,face:1.07,rest:.88},
+ confident:{tempo:1.04,body:1.06,face:.96,rest:.98},
+ supportive:{tempo:.95,body:.93,face:1.04,rest:1},
+ reserved:{tempo:.92,body:.65,face:.83,rest:1.17}
+}
+const neutral=Object.freeze({
+ weight:0,lean:0,lift:0,compress:0,turn:0,dip:0,shrug:0,
+ reach:0,both:0,wave:0,wrist:0,
+ gazeX:0,gazeY:0,joy:0,open:0,care:0,think:0,surprise:0,
+ brow:0,arch:0,squint:0,blink:0,
+ width:0,bend:0,teeth:0,tongue:0,skew:0,cheek:0,wink:0,lid:0,blush:0,roundness:0
+})
+const channels=Object.keys(neutral)
+const clips=Object.create(null)
+function cue(name,priority,tracks){
+ const length=Math.max(...Object.values(tracks).map(a=>a.at(-2)))
+ clips[name]={name,priority,length,tracks:Object.entries(tracks).map(([k,v])=>[k,curve(v)])}
+}
+cue('listening',1,{
+ gazeX:[0,0,.17,1.9,.97,1.4,1.24,0],arch:[0,0,.23,.78,1.21,0],
+ turn:[0,0,.23,-.6,.53,4,1.1,3,1.52,0],lean:[.12,0,.62,1.8,1.48,0],
+ dip:[.6,0,.86,1.35,1.1,-.4,1.34,0]
+})
+cue('waiting',1,{
+ gazeX:[0,0,.19,-1.7,.84,-1.6,1.05,0],gazeY:[0,0,.18,.84,1.1,0],
+ weight:[.12,0,.83,-1.65,1.32,-1.52,2,0],shrug:[.2,0,.82,-.83,1.82,0],
+ turn:[.15,0,.64,-2.4,1.1,-2,1.68,0]
+})
+cue('thinking',2,{
+ width:[0,0,.37,6,1.95,5.5,2.45,0],bend:[0,0,.4,-2,2.03,-1.55,2.45,0],skew:[0,0,.51,1.2,2.35,0],
+ gazeX:[0,0,.16,-2.3,1.1,-2.3,1.29,.9,1.91,.9,2.13,0],
+ gazeY:[0,0,.21,-2.55,1.8,-2,2.13,0],
+ arch:[0,0,.33,1.22,1.22,.8,1.56,-.46,2.28,0],
+ think:[0,0,.34,1,1.94,.92,2.45,0],squint:[0,0,.51,.23,1.7,.17,2.39,0],
+ turn:[0,0,.15,-.6,.65,5.2,1.22,4.6,1.75,3.2,2.43,0],
+ dip:[0,0,.17,.8,.56,-1.35,1.94,-1,2.2,.35,2.47,0],
+ weight:[.15,0,.72,-1.7,1.87,-1.45,2.5,0],shrug:[.19,0,.58,1.45,2.21,0]
+})
+cue('greeting',3,{
+ width:[.08,0,.33,13,.59,16,1.48,14,2,0],bend:[.07,0,.29,4.8,1.67,4,2,0],
+ cheek:[.16,0,.43,.62,1.44,.72,1.91,0],teeth:[.18,0,.44,.94,1.35,.78,1.6,0],tongue:[.22,0,.5,.96,1.5,0],
+ gazeX:[0,0,.11,1.65,.32,0],brow:[0,0,.14,1.24,.53,.55,.9,.84,1.63,0],
+ joy:[0,0,.26,.88,.64,1,1.35,.89,1.75,.52,2,0],
+ open:[0,0,.21,1.8,.49,10.5,.81,7.5,1.24,8.7,1.6,0],
+ lean:[0,0,.22,-1.35,.61,2.7,1.22,1.85,1.73,-.35,1.97,0],
+ turn:[0,0,.17,-1.3,.55,4.6,1.07,2.1,1.42,3.2,1.83,-.48,2,0],
+ dip:[.08,0,.25,1.45,.51,-.8,.85,.36,1.42,0],
+ shrug:[0,0,.17,-1.1,.41,2.2,.76,1.1,1.32,1.55,1.74,-.63,1.96,0],
+ reach:[.14,0,.28,.13,.52,.94,.64,1,1.3,.97,1.44,.88,1.74,.06,1.88,0],
+ wave:[.34,0,.54,-.82,.79,.93,1.04,-1,1.29,.62,1.53,-.33,1.68,0],
+ wrist:[.38,0,.62,-.85,.85,.95,1.11,-1,1.36,.72,1.6,-.46,1.82,0],
+ squint:[.55,0,.88,.25,1.4,0]
+})
+cue('goodbye',3,{
+ width:[0,0,.37,13,1.35,12,1.85,0],bend:[0,0,.23,4.9,1.48,4,1.85,0],
+ joy:[0,0,.29,.82,1.31,.75,1.85,0],brow:[0,0,.21,.79,1.32,0],
+ dip:[0,0,.23,-.76,.55,1.87,.93,-.32,1.52,0],
+ turn:[0,0,.19,1,.63,-4.4,1.23,-3.55,1.86,0],
+ lean:[0,0,.26,.85,.74,-1.45,1.78,0],
+ both:[.13,0,.32,.15,.62,.96,.8,1,1.16,.9,1.68,0],
+ wave:[.34,0,.64,.7,.99,-.78,1.36,.32,1.52,0],
+ wrist:[.37,0,.71,1,1.08,-.97,1.42,.58,1.63,0]
+})
+// Each smile has a lip contour and an eye/posture score. Width is half the
+// span in face units, open is the depth below the upper lip. Gaze and brow
+// lead the corners, which lead the lower lids, which lead the shoulders.
+function expression(name,lip,eyes,body,extras={},length=1.55){
+ const [width,bend,open,teeth,tongue,skew]=lip
+ const [brow,arch,lid,squint,cheek]=eyes
+ const [turn,dip,shrug]=body
+ const beat=(v,start,peak,end=length)=>[start,0,peak,v,end*.64,v*.93,end,0]
+ cue(name,3,{
+  joy:beat(1,.045,.26),width:beat(width,.1,.32),bend:beat(bend,.06,.24),
+  open:beat(open,.16,.38,length*.9),teeth:beat(teeth,.17,.36,length*.9),
+  tongue:beat(tongue,.21,.42,length*.9),skew:beat(skew,.08,.29),
+  brow:beat(brow,0,.15,length*.88),arch:beat(arch,.025,.24),
+  lid:beat(lid,0,.19),squint:beat(squint,.14,.39),cheek:beat(cheek,.19,.42),
+  turn:[0,0,.14,-.16*turn,.46,turn,.82,.78*turn,length,0],
+  dip:beat(dip,.13,.39),shrug:beat(shrug,.18,.49),...extras
+ })
+}
+expression('relaxed',[8,2,0,0,0,.6],[-.38,0,.56,.1,.13],[-1.9,1,-1.25])
+expression('gentle',[10,3.6,0,0,0,-1.6],[.45,.24,.17,.14,.36],[2.7,.6,-.8])
+expression('friendly',[13,3.9,6,.73,.5,-.8],[.86,.09,.05,.21,.48],[-3,-.62,-1])
+expression('wide',[18,6.7,0,0,0,.3],[.49,0,.1,.36,.9],[2.1,-1,-1.3])
+expression('grin',[17.6,4.1,8,1,0,-1.1],[1,.24,.14,.41,.89],[3.7,-1,1],{
+ teeth:[.13,0,.32,1.82,1,1.72,1.36,0]})
+expression('closed',[14,5.4,1,0,0,0],[.75,0,.25,1.25,.98],[-4,1.23,-1])
+expression('wink',[12,4.6,3.8,.65,0,-4],[.65,-.91,.08,.07,.61],[5,1.1,1.5],{
+ wink:[.16,0,.29,1,.58,1,.76,0],turn:[0,0,.15,-1.35,.34,6.4,.64,4.9,1.19,0],
+ dip:[0,0,.14,-.66,.34,1.7,.67,-.38,1.06,0]})
+expression('curious',[5,1,4,0,.08,1.8],[.64,1.3,-.17,0,.04],[-5.5,-.86,.45],{
+ roundness:[.08,0,.34,.66,.9,.6,1.55,0],gazeX:[0,0,.17,1.86,.69,1.72,.94,0]})
+expression('surprised',[5.8,0,12,0,.62,.2],[1.67,0,-.51,0,.02],[-3,-2.1,2.4],{
+ surprise:[0,0,.13,1,.57,.91,.84,0],roundness:[0,0,.19,1,.62,1,.89,0],
+ width:[.05,0,.23,5.7,.61,5.3,.94,11,1.55,0],bend:[.59,0,.9,3.9,1.54,0],
+ open:[.085,0,.25,12,.56,10,.86,0],dip:[0,0,.09,.5,.29,-2.35,.65,.37,1,0]})
+expression('confident',[12.4,3.3,0,0,0,-4.4],[.61,1.24,.4,.18,.36],[-3.8,-1.86,1],{
+ dip:[0,0,.2,-1.6,.43,2.34,.67,-1.64,1,-.97,1.55,0]})
+expression('shy',[7.7,3.46,0,0,0,1.97],[.16,.46,.38,.23,.66],[4,2.3,1.55],{
+ gazeX:[0,0,.18,-1.9,.93,-1.6,1.17,0],gazeY:[0,0,.31,2.12,.83,2,1.26,0],
+ blush:[.15,0,.48,.8,1,.7,1.55,0]})
+expression('embarrassed',[10,2,5,1.47,0,3.6],[.91,-.84,.26,.45,.94],[-5,1.8,2.85],{
+ blush:[0,0,.35,1,.99,.96,1.55,0],care:[.07,0,.29,.68,1.31,0],
+ gazeX:[0,0,.19,1.92,.7,1.82,.87,-1.3,1.31,0]})
+expression('sleepy',[5,1.2,2.2,0,0,-.65],[-.36,0,.89,.12,.04],[3,2.7,-1.7],{
+ blink:[.54,0,.78,1,1.01,1,1.34,0],dip:[0,0,.32,1.6,.91,3.7,1.31,-.55,1.74,0]},1.74)
+expression('attentive',[7,1.7,0,0,0,0],[1.16,.11,-.21,0,.16],[.62,-.7,.52],{
+ gazeY:[0,0,.13,.92,.34,0],dip:[0,0,.13,-.72,.34,1.69,.58,-.37,.83,0]})
+expression('excited',[15,3.35,12.6,.99,.9,2.4],[1.45,-.21,-.33,.08,.28],[4.19,-1.64,2.44],{
+ compress:[0,0,.19,.033,.41,-.027,.72,.012,1.05,0],lean:[0,0,.21,-1.06,.53,1.89,1.38,0]})
+cue('adjust',1,{turn:[0,0,.15,-.65,.39,1.72,.77,0],dip:[0,0,.24,.7,.64,0]})
+cue('blink',1,{blink:[0,0,.071,1,.094,1,.19,0],brow:[0,0,.19,.43,.52,0]})
+
+// Uneven laugh accents. The lips stay smiling between breaths. The second
+// shoulder peak trails the jaw, and the chin continues settling after release.
+cue('chuckle',3,{
+ joy:[.03,0,.22,1,.87,.91,1.34,0],width:[.08,0,.26,11,.41,13,.64,10,.8,11.5,1,10,1.34,0],
+ bend:[.05,0,.26,4.5,.86,4,1.34,0],open:[.24,0,.39,6.45,.57,2.1,.715,4.2,.96,0],
+ skew:[.09,0,.32,-2.45,1.24,0],teeth:[.23,0,.35,.65,.65,.4,.94,0],tongue:[.29,0,.44,.71,.76,.32,.93,0],
+ brow:[0,0,.13,.82,.54,.33,1.08,0],cheek:[.13,0,.37,.83,.82,.7,1.24,0],
+ squint:[.14,0,.38,1,.54,.89,.71,.94,.96,.26,1.25,0],
+ turn:[0,0,.21,-.88,.45,3.66,.86,2.23,1.34,0],dip:[.08,0,.26,-.86,.43,1.37,.61,.12,.76,1,1.19,0],
+ shrug:[.09,0,.23,1,.42,1.94,.61,.28,.78,1.15,1.19,0],
+ compress:[.18,0,.43,.021,.58,-.005,.756,.013,1.12,0]
+})
+function laugh(big){
+ const m=big?1.22:1
+ const tracks={
+  joy:[.035,0,.18,.83,.32,1,1.21,1,1.49,.87,1.81,0],
+  width:[.07,0,.18,9,.32,15,.49,big?20:17,.65,14,.81,big?18:15.8,1.04,13.4,1.36,14.2,1.81,0],
+  bend:[.055,0,.17,3,.31,5.4,.51,3.5,.68,4.8,.82,3.3,1.29,5,1.81,0],
+  open:[.19,0,.31,3.5,.48,big?15.8:12.3,.56,big?14.9:10.7,.68,4.4,.81,big?12.4:9.9,.96,4.7,1.045,6.7,1.29,0],
+  skew:[.08,0,.28,-1.15,.49,big?5.4:1.2,.86,big?2:-.94,1.33,-1.6,1.77,0],
+  teeth:[.2,0,.33,.69,.45,1,.7,.79,.85,1,1.14,.63,1.29,0],
+  tongue:[.27,0,.43,1,.59,1,.68,.45,.8,.98,1.1,.68,1.25,0],
+  brow:[0,0,.128,1.24,.31,.48,.52,1.02,.92,.62,1.42,0],
+  cheek:[.12,0,.41,1,1.02,.92,1.38,.58,1.73,0],
+  squint:[.08,0,.26,.33,.429,1.24,.93,1.17,1.11,.53,1.28,.19,1.68,0],
+  turn:[0,0,.25,-1.6,.53,big?6.4:4.6,.74,2.8,.91,3.74,1.34,1.82,1.84,0],
+  dip:[0,0,.286,1.46,.49,-2.38*m,.665,.94,.832,-1.54,.994,.63,1.08,-.57,1.38,.47,1.83,0],
+  shrug:[.12,0,.32,1.61,.495,3.27*m,.689,-.33,.856,2.38*m,.989,.45,1.094,1.22,1.4,-.73,1.87,0],
+  compress:[.12,0,.3,.029,.47,-.013,.634,.036*m,.821,-.009,.949,.023,1.075,.001,1.19,.011,1.52,0],
+  lean:[.08,0,.31,-.81,.57,1.64*m,1.01,.6,1.43,-.32,1.83,0]
+ }
+ if(big){
+  tracks.blush=[.22,0,.55,.55,1.1,.43,1.71,0]
+  tracks.weight=[.08,0,.32,-.8,.59,1.67,1.13,.8,1.67,0]
+  for(const values of Object.values(tracks))for(let i=0;i<values.length;i+=2)values[i]*=1.1
+ }
+ cue(big?'joyful':'laugh',3,tracks)
+}
+laugh(false)
+laugh(true)
+const random=(min,max)=>min+Math.random()*(max-min)
+const faceKeys=['joy','open','care','think','surprise','brow','arch','squint','blink','width','bend','teeth','tongue','skew','cheek','wink','lid','blush','roundness']
+const rests=['waiting','listening','waiting','relaxed','waiting','listening','shy','sleepy']
+function director(studio){
+ const pose={...neutral}
+ let profile=profiles.balanced
+ let active=null,from=null,time=0,blend=0,direction=1,glance=null
+ let now=0,blink=-1,nextBlink=random(3,6.5),second=false
+ let inhale=0,period=random(3.5,5),nextLook=random(5,10),nextGesture=random(12,23)
+ const breath=curve([0,0,.17,.36,.4,1,.51,.94,.87,0,1,0])
+ const quiet=curve([0,0,.1,1,.72,.87,1,0])
+ function start(state,force=false){
+  const clip=clips[state]
+  if(state!=='idle'&&!clip)return false
+  if(!force&&active&&clip&&(active.priority>clip.priority||active===clip&&time<.25))return false
+  if(state==='attentive'||state==='waiting')direction*=-1
+  // Capture even a partially blended interruption. Never queue stale reactions.
+  from={...pose};time=0;active=clip||null
+  blend=from.reach||from.both ? .235:.185
+  glance=null;nextLook=now+(clip?.length||0)+random(5,10)
+  nextGesture=now+(clip?.length||0)+clamp(random(12,23)*profile.rest,12,25)
+  return true
+ }
+ function advance(dt,reduced){
+  now+=dt
+  time+=dt*profile.tempo
+  if(!reduced&&!active&&!from){
+   if(now>=nextGesture){
+    const pool=studio?3:rests.length
+    start(rests[Math.floor(Math.random()*pool)])
+   }
+   else if(now>=nextLook){
+    glance={at:now,x:(Math.random()<.5?-1:1)*random(1,1.85),y:random(-.83,1.25),duration:random(1,1.85)}
+    nextLook=now+random(5,12)
+   }
+  }
+  Object.assign(pose,neutral)
+  if(active){
+   for(const [key,value] of active.tracks)pose[key]=value(time)
+   if(active===clips.attentive||active===clips.waiting){
+    pose.turn*=direction;pose.weight*=direction;pose.gazeX*=direction
+   }
+   for(const k of ['brow','arch','cheek','blush','skew','bend'])pose[k]*=profile.face
+   if(time>=active.length)active=null
+  }else if(glance){
+   const u=(now-glance.at)/glance.duration
+   pose.gazeX=glance.x*quiet(u);pose.gazeY=glance.y*quiet(u)
+   pose.turn=.86*glance.x*quiet((u-.13)*1.16)
+   if(u>=1)glance=null
+  }
+  if(from){
+   for(const k of channels){
+    const fast=faceKeys.includes(k)||k.startsWith('gaze')
+    pose[k]=mix(from[k],pose[k],ramp(time,0,fast ? .185:blend))
+   }
+   if(time>=blend)from=null
+  }
+  if(!reduced){
+   if(now>=nextBlink&&(!active||(active.priority<=2&&active!==clips.blink))){
+    blink=now
+    second=!second&&Math.random()<.12
+    nextBlink=now+(second ? .285:random(3.25,6.7))
+   }
+   const t=now-blink
+   pose.blink=Math.max(pose.blink,ramp(t,0,.063)*(1-ramp(t,.085,.178)))
+   inhale+=dt/period
+   if(inhale>=1){inhale--;period=random(3.5,5.5)}
+  }
+  return pose
+ }
+ return {start,advance,pose,
+  configure(name){if(Object.hasOwn(profiles,name)){profile=profiles[name]}},
+  get strength(){return profile.body},get breath(){return breath(inhale)},
+  get busy(){return !!(active||from)},get state(){return active?.name||'idle'},
+  get quiet(){return !active&&!from&&!glance&&now-blink>.21&&nextBlink-now>.08}}
+}
+// Attribute writes on the mounted rig only. No React updates or layout queries in a frame.
+function put(el,name,value){
+ if(!el)return
+ const text=String(value)
+ if(el.getAttribute(name)!==text)el.setAttribute(name,text)
+}
+function tf(el,value){put(el,'transform',value)}
+function opacity(el,v){put(el,'opacity',round(clamp(v)))}
+function path(el,d){put(el,'d',d)}
+function joints(root){
+ const result={heads:[],bodyGroups:[],pupils:[],lids:[],hoops:[]}
+ for(const el of root.querySelectorAll('[data-joint]')){
+  const k=el.dataset.joint
+  if(k==='head')result.heads.push(el)
+  else if(k==='body')result.bodyGroups.push(el)
+  else if(k==='pupil'||k==='hoop'){
+   // pair() mirrors the second child. Counter-mirror its gaze or swing.
+   let sign=1
+   for(let parent=el.parentNode;parent!==root;parent=parent.parentNode)
+    if(parent.getAttribute('transform')==='scale(-1 1)')sign*=-1
+   result[k+'s'].push([el,sign])
+  }else if(k==='lid')result.lids.push(el)
+  else result[k]=el
+ }
+ // Cache the authored bounds and natural bias once per art change. These
+ // local units stay independent of screen size, parent transforms and zoom.
+ const box=result.restMouth.getBBox()
+ const type=result.restMouth.dataset.shape
+ const cx=box.x+box.width/2,cy=box.y+box.height/2
+ result.identity={cx,cy,w:Math.max(6,box.width),h:Math.max(3,box.height),
+  bias:clamp(cx*.41,-3.1,3.1),span:clamp(.85+box.width*.009,.91,1.15),
+  slant:type==='teeth'||type==='laugh'?2.15:clamp(cx*.25,-1.5,1.5)}
+ return result
+}
+// Art-directed projected joint positions in shoulder space. The elbow tucks
+// towards the ribs as the palm crosses the picture plane. A full-width body
+// needs more depth at this point than a narrow one. Solve each link between
+// its *own* endpoints, so sleeve, cuff and hand never use different pivots.
+const arc=curve([0,0,.23,.36,.5,1,.76,.51,1,0])
+const raisePalm=curve([0,0,.23,.12,.5,.43,.81,.89,1,1])
+const elbowLead=curve([0,0,.25,.39,.56,.83,.84,1,1,1])
+function arm(j,side,b,up,a,strength){
+ if(!j[side+'Arm'])return
+ const {width:w,r,rest,raise}=b
+ const u=clamp(up),bend=elbowLead(u),sweep=arc(u)
+ const shrug=a.shrug*strength*(side==='left'?1:.78)
+ const reveal=j[side+'Reveal']
+ if(reveal)opacity(reveal,ramp(u,0,.29))
+ const accent=a.wave*strength
+ const restX=25*Math.sin(rest*deg),restY=25*Math.cos(rest*deg)
+ const out=(25-(r-6)*1.65)*Math.sin(raise*deg)
+ const ex=mix(w+restX,w+out,bend)-sweep*Math.max(0,w-25)*.58
+ const ey=mix(restY,25*Math.cos(raise*deg)-4.5,bend)-sweep*2
+ const shoulder=Math.atan2(ex-w,ey)/deg
+ const upper=Math.hypot(ex-w,ey)
+ // Wrist passes outside the elbow during the turn. Foreshorten toward the
+ // viewer instead of flipping a nearly zero-length forearm on the broad rig.
+ const x=mix(w+restX+28*Math.sin(rest*deg),52-3.75*accent,u)
+ const wx=mix(x,49.5,sweep)
+ const dy=28*Math.cos((rest+(178-rest)*u)*deg)
+ const dx=wx-ex,length=Math.hypot(dx,dy),bearing=Math.atan2(dx,dy)/deg
+ const hand=mix(rest,177+16*a.wrist*strength,raisePalm(u))
+ const curl=.24*sweep,spread=u*(1-curl)
+ tf(j[side+'Shoulder'],shift(0,-shrug+(reveal?6*(1-bend):0)))
+ tf(j[side+'Arm'],tilt(shoulder))
+ put(j[side+'Upper'],'height',round(upper+r+6))
+ tf(j[side+'Socket'],shift(0,upper))
+ tf(j[side+'Elbow'],tilt(bearing-shoulder))
+ put(j[side+'Sleeve'],'height',round(r+length+2.25))
+ tf(j[side+'Wrist'],shift(0,length)+tilt(hand-bearing))
+ tf(j[side+'Palm'],scale(1+.1*curl+.07*spread,1-.32*sweep))
+ path(j[side+'Digits'],'M-4 6L'+round(-5-1.4*spread)+' '+round(17-6*curl)+
+  'M-1 8L-1.5 '+round(19-7*curl)+'M2 8L'+round(2.5+spread)+' '+round(18-6*curl)+
+  'M5 7L'+round(6+1.65*spread)+' '+round(15-5*curl)+'M-4 5L'+round(-9+6*curl)+' '+round(10+2*curl))
+}
+// Use the actual two eyes from the chosen mood. Each half of the compound
+// aperture has its own upper lid, cheek line and closure. Even a wink leaves
+// the other pupil intact. Lens masks are outside this local coordinate space.
+function eyes(j,p,a){
+ if(!j.shutter)return
+ const family=Math.floor(p[3]/3)
+ const curve=clamp(a.squint*1.55+a.cheek*.55)
+ const wake=clamp(a.joy+.89*a.surprise+.31*a.think+.45*a.brow)
+ const large=family===6||family===7
+ const half=(large?18:15.5)+26*(1-ramp(Math.abs(a.lid)+a.cheek+a.squint+a.blink,0,.3))
+ const shy=family===9||family===10||family===11||family===13||family===16||family===17
+ let mask=''
+ for(const sign of [-1,1]){
+  const wink=sign<0?clamp(a.wink):0
+  const closed=Math.max(a.blink,wink,ramp(a.squint,.17,.93))
+  const center=sign*(p[7]?14:large?15:12)
+  const line=round(28-1.6*a.cheek)
+  const peak=round(line+1-10.9*Math.max(wink,curve))
+  const up=round((1-closed)*Math.max(1,half-13*a.lid+1.7*a.surprise-4*a.squint))
+  const down=round((1-closed)*Math.max(1,half-9*a.cheek-3*a.squint))
+  const x=sign<0?-37:0,x2=x+37
+  const top=round(line-up),bottom=round(line+down)
+  const arch=round((peak-line)*closed+3.6*clamp(a.lid)*(1-closed))
+  const lower=round(arch-6*a.cheek*(1-closed))
+  // A two-sided curved mask, with no uncovered gap at complete closure.
+  mask+='M'+x+' '+top+'Q'+center+' '+round(top+arch)+' '+x2+' '+top+
+   'V'+bottom+'Q'+center+' '+round(bottom+lower)+' '+x+' '+bottom+'Z'
+  const lash=sign<0?j.leftLash:j.rightLash
+  const span=large?9.6:8.2
+  path(lash,'M'+(center-span)+' '+line+'Q'+center+' '+peak+' '+(center+span)+' '+line)
+  opacity(lash,ramp(closed,.62,.96))
+ }
+ path(j.shutter,mask)
+ for(const [pupil,sign] of j.pupils){
+  const limit=family===0?1:family===4||family===5||family===8?1.25:2.04
+  tf(pupil,shift(sign*clamp(a.gazeX,-limit,limit),a.gazeY-.95*a.cheek))
+ }
+ if(shy)for(const lid of j.lids)tf(lid,family>=16?shift(0,-wake*11.8):shift(0,12)+scale(1,1-.84*wake)+shift(0,-12))
+}
+function act(j,p,a){
+ eyes(j,p,a)
+ const {brow,arch,care,cheek,blush}=a
+ const energy=clamp(a.joy+a.think+a.surprise)
+ const h=10-2.6*brow
+ const inner=h-3.35*care,outer=h+2.76*care
+ path(j.brows,'M-21 '+round(outer-2*arch)+'Q-14 '+round(h-4-3*arch)+' -6 '+round(inner-arch)+
+  'M6 '+round(inner+2*arch)+'Q14 '+round(h-4+4*arch)+' 21 '+round(outer+arch))
+ opacity(j.brows,Math.max(energy,brow*.85,Math.abs(arch)))
+ opacity(j.cheeks,clamp(.24*cheek+.7*blush))
+ tf(j.cheeks,shift(0,-2.35*cheek))
+ mouth(j,p,a,energy)
+}
+// The rest drawing can be a stroked line, a grin or even a sideways pout.
+// Contract it to a common seam before handing off to a single four-cubic
+// silhouette. No simultaneous copies of the saved and temporary mouths.
+function mouth(j,p,a,energy){
+ const {cx,cy,w,h,bias,span,slant}=j.identity
+ const seam=ramp(energy,0,.26)
+ const show=energy>=.26
+ const hasHair=p[12]===1
+ const base=hasHair?52.7:p[10]===3?51.8:49.5
+ tf(j.restMouth,shift(mix(cx,bias,seam),mix(cy,base,seam))+
+  scale(mix(1,10/w,seam),mix(1,2.55/h,seam))+shift(-cx,-cy))
+ opacity(j.restMouth,show?0:1)
+ opacity(j.voice,show?1:0)
+ if(j.moustache)tf(j.moustache,shift(0,39)+scale(1,1-.57*ramp(energy,0,.78))+shift(0,-39))
+ if(!show)return
+ const u=ramp(energy,.26,.78)
+ const circle=clamp(a.roundness)
+ const w0=clamp(a.width*span,5,20.6)
+ const width=mix(5,w0,u)
+ const x=bias*(1-.62*circle)+5*a.think
+ const skew=(a.skew+slant*a.joy)*u
+ const l=round(x-width),r=round(x+width)
+ const depth=clamp(a.open*u,0,16)
+ const bend=a.bend*u
+ const thick=1.85+depth*.97
+ // Lift the corners before opening, then roll the lower lip down and
+ // slightly to one side. The surprised pose rounds both upper corners.
+ const y=base-2.5*clamp(bend/4)-2.33*clamp(depth/12)+.83*a.think+circle*2.85
+ const top=y+bend-.24*depth*circle
+ const bottom=Math.min(62.45,top+thick)
+ const left=round(y-skew*.5),right=round(y+skew*.5)
+ const rounding=.06+.55*circle
+ const handle=width*(1-rounding)
+ const center=round(x+skew*.52)
+ const shoulder=round(y+.48*(bottom-y))
+ const rim=.75+1.72*clamp(depth/10)+circle*1.35
+ const cavity='M'+l+' '+left+
+  'C'+l+' '+round(left-rim)+' '+round(x-.53*handle)+' '+round(top-1.4-.38*skew)+' '+round(x)+' '+round(top-1.4)+
+  'C'+round(x+.53*handle)+' '+round(top-1.4+.38*skew)+' '+r+' '+round(right-rim)+' '+r+' '+right+
+  'C'+r+' '+round(shoulder+skew*.46)+' '+round(center+width*.54)+' '+round(bottom)+' '+center+' '+round(bottom)+
+  'C'+round(center-width*.54)+' '+round(bottom)+' '+l+' '+round(shoulder-skew*.46)+' '+l+' '+left+'Z'
+ path(j.lip,cavity);path(j.lipMask,cavity)
+ const teeth=clamp(a.teeth,0,1.85)
+ const edge=round(top-1.6+Math.min(4.86,depth*.48)*teeth)
+ const inset=.9*width
+ path(j.teeth,'M'+round(x-inset)+' 32H'+round(x+inset)+'V'+round(edge-2+.5*skew)+
+  'Q'+round(x+inset)+' '+round(edge+skew*.39)+' '+round(x+.56*width)+' '+edge+
+  'Q'+round(x)+' '+round(edge+1.5)+' '+round(x-.56*width)+' '+round(edge-.25*skew)+
+  'Q'+round(x-inset)+' '+round(edge-.48*skew)+' '+round(x-inset)+' '+round(edge-2-.48*skew)+'Z')
+ opacity(j.teeth,ramp(teeth,0,.4)*ramp(depth,1.4,3.7))
+ tf(j.tongue,shift(x-width*.29,bottom+1)+scale(width*.73,Math.max(1,depth*.51)))
+ opacity(j.tongue,clamp(a.tongue)*ramp(depth,2.5,5))
+}
+function poseRig(j,p,a,breath,strength,trail){
+ const b=bodies[p[1]]
+ const sy=1-(a.compress-.009*a.shrug)*strength+breath*.008
+ const lean=a.lean*strength
+ const dip=a.dip*(b.neck===36 ? .6 : 1)*strength
+ const angle=a.turn*strength*(b.neck===36 ? .78 : 1)
+ // Both drawing passes (behind and in front of the face) get the same
+ // waist and shoulder matrices. The neck socket follows the scaled chest
+ // without passing its scale to the jaw, hair, glasses or earrings.
+ const waist=shift(a.weight*strength,-a.lift*strength)
+ const chest=tilt(lean,0,125)
+ const torso=chest+shift(0,125)+scale(1/sy,sy)+shift(0,-125)
+ const neck=chest+shift(0,63*(1-sy)+dip)+tilt(angle,0,62)
+ tf(j.root,waist)
+ for(const part of j.heads)tf(part,neck)
+ for(const part of j.bodyGroups)tf(part,torso)
+ tf(j.hair,tilt(trail,0,10))
+ tf(j.tail,tilt(-3*trail,14,70))
+ for(const [hoop,sign] of j.hoops)tf(hoop,tilt(-sign*3.6*trail,-39,33))
+ const face=a.lid||a.cheek||a.wink||a.blush||a.blink||a.gazeX||a.gazeY||a.arch||a.brow||a.joy||a.care||a.think||a.squint||a.surprise||a.open
+ if(face||!j.rest)act(j,p,a)
+ j.rest=!face
+ for(const side of ['left','right']){
+  const u=side==='left'?a.reach:a.both
+  const moving=u||a.shrug
+  if(moving||!j[side+'Still'])arm(j,side,b,u,a,strength)
+  j[side+'Still']=!moving
+ }
+}
+// Only visible, live portraits own a player. A shared frame request services
+// the visible set. Hidden tabs, covered banners and reduced idle use no frames.
+const awake=new Set()
+let ticket=0
+function tick(stamp){
+ ticket=0
+ for(const step of awake)step(stamp)
+ if(awake.size)ticket=requestAnimationFrame(tick)
+}
+function schedule(step,on){
+ if(on){
+  awake.add(step)
+  if(!ticket)ticket=requestAnimationFrame(tick)
+ }else{
+  awake.delete(step)
+  if(!awake.size&&ticket){cancelAnimationFrame(ticket);ticket=0}
+ }
+}
+exports.bind=function bind(svg,initial,studio){
+ const media=matchMedia('(prefers-reduced-motion: reduce)')
+ const root=document.documentElement
+ const runner=director(studio)
+ const weak=navigator.hardwareConcurrency<=2
+ let rig=joints(svg),p=initial,visible=true,paused=false,dead=false,reduced=false
+ let last=null,trail=0,slow=0,protect=0,pending=0,choice=null
+ const gentle={...neutral}
+ function draw(dt){
+  if(pending>0&&(pending-=dt)<=0&&!runner.busy&&choice)runner.start(choice)
+  let a=runner.advance(dt,reduced)
+  if(reduced||protect){
+   if(reduced){
+    for(const k of faceKeys)gentle[k]=k==='squint'?0:a[k]*(k==='brow' ? .76:1)
+    a=gentle
+   }
+   if(protect){
+    a={...a,blink:0,gazeX:0,gazeY:0}
+    for(const k of faceKeys)a[k]=0
+    protect=Math.max(0,protect-dt)
+   }
+  }
+  const strength=runner.strength*(studio?1:.78)
+  const lead=strength*(a.turn+a.lean+.42*a.lift)
+  trail+= (lead-trail)*(1-Math.exp(-dt/.094))
+  if(Math.abs(trail-lead)<.001)trail=lead
+  poseRig(rig,p,a,reduced?0:runner.breath,strength,clamp((trail-lead)*.38,-1.35,1.35))
+  put(svg,'data-action',runner.state)
+ }
+ function frame(stamp){
+  const ms=last===null?0:stamp-last
+  const interval=runner.quiet||weak||slow>=6||reduced?31:14
+  if(last!==null&&ms<interval)return
+  if(!runner.quiet&&!weak)slow=clamp(slow+(ms>39?1:-.25),0,10)
+  last=stamp
+  draw(clamp(ms/1000,0,.075))
+  if(reduced&&!runner.busy)sync()
+ }
+ function sync(){
+  const off=media.matches||root.dataset.motion==='off'
+  if(reduced!==off){
+   reduced=off;trail=0;pending=0;protect=0
+   draw(0)
+  }
+  const run=!dead&&visible&&!paused&&!document.hidden&&(!reduced||runner.busy)
+  if(!run)last=null
+  schedule(frame,run)
+ }
+ function play(state,force=false){
+  if(dead||!runner.start(state,force))return false
+  pending=0;protect=0
+  sync()
+  return true
+ }
+ function update(next,covered){
+  paused=!!covered
+  if(next!==p){
+   const changed=next.reduce((n,v,i)=>n+Number(v!==p[i]),0)
+   const diff=i=>next[i]!==p[i]
+   if(studio&&changed){
+    const face=diff(3)||diff(2)||diff(8)||diff(10)||diff(12)
+    choice=face?null:diff(7)||diff(6)?'blink':diff(5)||diff(14)?'adjust':diff(17)||diff(15)?'gentle':null
+    pending=!reduced&&choice ? .34:0
+    if(face){
+     runner.start('idle')
+     protect=reduced?0:.72
+    }
+   }
+   p=next;rig=joints(svg)
+   draw(0)
+  }
+  sync()
+ }
+ const intersection=typeof IntersectionObserver!=='undefined'&&new IntersectionObserver(entries=>{
+  visible=entries.at(-1).isIntersecting;sync()
+ })
+ if(intersection)intersection.observe(svg)
+ const settings=new MutationObserver(sync)
+ settings.observe(root,{attributes:true,attributeFilter:['data-motion']})
+ document.addEventListener('visibilitychange',sync)
+ if(media.addEventListener)media.addEventListener('change',sync)
+ else media.addListener(sync)
+ function dispose(){
+  dead=true;schedule(frame,false)
+  if(intersection)intersection.disconnect()
+  settings.disconnect()
+  document.removeEventListener('visibilitychange',sync)
+  if(media.removeEventListener)media.removeEventListener('change',sync)
+  else media.removeListener(sync)
+ }
+ draw(0);sync()
+ return {update,play,cancel:()=>play('idle'),dispose,configure:runner.configure}
+}
+},
 "src/avatar/art":function(module,exports,require){
 const R=require('react'),h=R.createElement,{limits,valid}=window.DinoAvatar
 const colors={
@@ -25307,8 +25985,8 @@ const bodies=[
  'M-15 58H15V74Q22 77 25 88L31 110H-31L-25 88Q-22 77-15 74Z',
  'M-15 58H15V69Q25 69 30 85L38 110H-38L-30 85Q-25 69-15 69Z',
  'M-19 58H19V74Q39 83 44 110H-44Q-39 83-19 74Z',
- 'M-36 49H36V74Q46 77 53 94L61 110H-61L-53 94Q-46 77-36 74Z',
- 'M-36 49H36V73H44Q66 73 72 110H-72Q-66 73-44 73H-36Z'
+ 'M-33 49H33L36 63V74Q46 77 53 94L61 110H-61L-53 94Q-46 77-36 74V63Z',
+ 'M-33 49H33L36 63V73H44Q66 73 72 110H-72Q-66 73-44 73H-36V63Z'
 ]
 function clothing(body,shirt,color){
  const w=[12,18,23,26,37,44][body]
@@ -25326,20 +26004,20 @@ function hairStyle(i,c){
  const P=d=>path(c,d),D=(x,y,r)=>dot(c,x,y,r),B=(x,y,w,z,r)=>box(c,x,y,w,z,r)
  const side=pair(path(c,'M-36 21V15Q-36 7-29 4Q-23 9-27 18Q-29 21-36 21Z'))
  const fade=h('g',{opacity:.4},side)
- const part=P('M-36 21V15Q-36-.3-21-.3H21Q36-.3 36 15V21Q34 8 22 8H13Q5 8 0 3Q-5 8-13 8H-22Q-34 8-36 21Z')
- const under=P('M-36 21V9Q-36-2-22-2H22Q36-2 36 9V21Q30 21 30 14Q29 1 16 1H-16Q-29 1-30 14Q-30 21-36 21Z')
- const short=P('M-36 19V11Q-36-10-16-10H17Q36-10 36 11V21Q30 21 30 13Q29 0 16 0H-16Q-29 0-30 13Q-30 21-36 21Z')
- const sweep=P('M-36 20V12Q-36 0-24 0Q-19-16-2-12Q-8-9-6-7Q2-15 16-10Q22-7 17-4Q36-4 36 10V21Q30 21 30 13Q29 0 17 0Q25 6 14 9Q0 14-10 1Q-29-3-30 14Q-30 20-36 20')
+ const part=P('M-36.6 21V15Q-36.6-1-21-1H21Q36.6-1 36.6 15V21Q33 8 22 8H13Q5 8 0 3Q-5 8-13 8H-22Q-33 8-36.6 21Z')
+ const under=P('M-36.5 21V9Q-36.5-2-22-2H22Q36.5-2 36.5 9V21Q30 21 30 14Q29 1 16 1H-16Q-29 1-30 14Q-30 21-36 21Z')
+ const short=P('M-36.5 21V11Q-36.5-10-16-10H17Q36.5-10 36.5 11V21Q30 21 30 13Q29 0 16 0H-16Q-29 0-30 13Q-30 21-36 21Z')
+ const sweep=P('M-36.5 20V12Q-36.5 0-24 0Q-19-16-2-12Q-8-9-6-7Q2-15 16-10Q22-7 17-4Q36-4 36 10V21Q30 21 30 13Q29 0 17 0Q25 6 14 9Q0 14-10 1Q-29-3-30 14Q-30 20-36 20')
  const waves=P('M0-11C-12-23-38-17-44 3C-46 13-61 20-57 40C-55 46-51 46-54 55Q-55 62-49 59L0 54L49 59Q55 62 54 55C51 46 55 46 57 40C61 20 46 13 44 3C38-17 12-23 0-11Z')
- const curtain=P('M0-11C-14-23-37-15-43 4Q-46 14-36 33Q-19 29-16 9Q-13-4 0 3Q13-4 16 9Q19 29 36 33Q46 14 43 4C37-15 14-23 0-11Z')
+ const curtain=P('M0-11C-14-23-37-15-43 4Q-46 14-38 33Q-19 29-16 9Q-13-4 0 3Q13-4 16 9Q19 29 38 33Q46 14 43 4C37-15 14-23 0-11Z')
  const bob=P('M-49 88Q-50 50-49 17C-49-13-22-25 0-13C25-25 49-11 49 17V88Z')
  const puff=P('M-46 22Q-46-6-21-9C-6-35 18-29 29-12C48-18 65-3 54 20C65 43 51 53 29 51H-28Q-61 51-51 27Z')
- const coil=P('M-36 28Q-20 30-11 12C-3-4 1 13 18 1Q22 16 36 21V-3Q19-23-15-12Q-40-4-36 28Z')
+ const coil=P('M-38 28Q-20 30-11 12C-3-4 1 13 18 1Q22 16 38 21V-3Q19-23-15-12Q-40-4-36 28Z')
  const scallop=group(D(-28,-3,9),D(-14,-6,9),D(0,-7,9),D(14,-6,9),D(28,-3,9))
  const long=P('M-61 88C-51 68-72 61-56 37C-46 20-52 6-42-6C-28-25-7-18 4-10C24-24 46-9 48 9C50 30 71 33 57 61Q54 69 61 88Z')
  const bangs=P('M-37 22L-37-3H37V22H-9L-13 12L-17 22Z')
- const fluffy=P('M-36 21Q-25 24-19 15L-17 22Q-2 20 6 7Q13 17 28 18L29 13Q31 22 38 23V-1Q18-21-18-10L-36 0Z')
- const split=P('M-36 18Q-35 8-23 8H-13Q-5 8 0 2Q5 8 13 8H20Q35 8 36 20V-2H-36Z')
+ const fluffy=P('M-39 20C-34 22-23 22-19 14L-17 21Q-2 19 6 6Q13 16 27 17Q29 17 29 13Q31 22 39 22V2Q24-20 1-11Q-18-18-39 4Z')
+ const split=P('M-37.5 19Q-34 8-23 8H-13Q-5 8 0 2Q5 8 13 8H20Q34 8 37.5 19V-2H-37.5Z')
  const longCurls=P('M-46 88Q-65 85-58 63Q-71 49-58 30Q-65 2-39-4Q-27-35 1-28Q14-27 25-12C46-16 61-4 56 19Q69 33 59 49Q67 73 48 81L49 88Z')
  const plaits=pair(group(D(-30,12,6),D(-22,3,5.8),D(-8,2,5),path('#ffbe48','M-32 5L-26 0L-22 6L-28 11Z')))
  const roots=pair(group(P('M-36 17Q-36 11-31 6Q-19 18-30 17ZM-29 4Q-25 0-17 0Q-16 16-29 4ZM-15 0H-1Q-1 15-15 0Z')))
@@ -25367,11 +26045,11 @@ function hairStyle(i,c){
  case 15:return [null,group(fade,P('M-42 12C-47-12-29-23-8-14C9-28 42-18 42 13Q0 0-42 12'))]
  case 16:return [null,P('M-36 21V8Q-36-10-22-10Q-17-23-2-20L-5-17Q5-23 19-17L18-12Q36-9 36 9V21H33Q35-1 20 2Q0 8-20 2Q-35-1-33 21Z')]
  case 17:return [null,group(under,D(-15,1,8),ellipse(c,11,-3,18,13),P('M-28-5L-32-13L-25-11L-23-17L-13-6Z'))]
- case 18:return [null,P('M-36 21V9Q-36-10-16-10Q-11-24 4-24H16Q37-24 37-2V21Q29 21 29 10H20Q3 10-2-2H-17Q-30-2-30 12Q-30 20-36 21Z')]
+ case 18:return [null,P('M-37 21V9Q-37-10-16-10Q-11-24 4-24H16Q37-24 37-2V21Q29 21 29 10H20Q3 10-2-2H-17Q-30-2-30 12Q-30 20-37 21Z')]
  case 19:return [null,P('M-36 21V5C-35-31-6-39 16-27L15-23Q35-19 31-9Q39-5 36 20H33Q35 0 22 2Q0 9-22 2Q-35 0-33 21Z')]
  case 20:return [pair(P('M-32 34L-50 50Q-54 55-42 55Q-52 73-40 70L-14 60Z')),sweep]
- case 21:return [P('M-55 83L-43 15Q-40-21-4-21Q34-22 40 18L55 83Z'),P('M-43 42V14Q-38-24-4-20Q31-20 41 13H18Q0 13-10 1V71H-43Z')]
- case 22:return [null,group(fade,P('M-18-10Q-17-16-6-19L23-33Q27-34 26-21Q54-18 57 11L49 10Q55 30 44 48Q40 51 35 45Z'))]
+ case 21:return [P('M-55 83L-43 10Q-40-21-4-21Q34-22 41 11L55 83Z'),P('M-43 42V14Q-38-24-4-20Q31-20 41 13H26Q-2 13-23 1L-26 71H-43Z')]
+ case 22:return [null,group(fade,P('M-18-10Q-17-16-6-19L23-33Q27-34 26-21Q54-18 57 11L49 10Q55 30 44 43Q38 46 33 36Q19 6-18-10Z'))]
  case 23:return [group(D(34,22,22),D(31,38,18)),group(fade,D(10,-6,18),D(23,3,18),D(34,12,12))]
  case 24:return [P('M-51 55V11C-51-9-28-27 0-12C28-27 51-9 51 11V55Z'),split]
  case 25:return [waves,curtain]
@@ -25385,12 +26063,12 @@ function hairStyle(i,c){
  case 33:return [long,fluffy]
  case 34:return [long,part]
  case 35:return [long,curtain]
- case 36:return [P('M-31 88Q-45 70-55 57Q-69 36-48 17Q-60 8-45 8Q-31-32-8-21Q12-33 27-13L45 8Q60 8 48 17Q69 36 55 57Q45 70 31 88Z'),P('M-48 20Q-15 20-5 0Q12 22 43 20L22-3Q-12-32-33-8Z')]
+ case 36:return [P('M-31 88Q-45 70-55 57Q-69 36-48 17Q-60 8-45 8Q-31-32-8-21Q12-33 27-13L45 8Q60 8 48 17Q69 36 55 57Q45 70 31 88Z'),P('M-48 20Q-15 20-5 0Q12 22 43 20L25-6Q-11-33-33-8Z')]
  case 37:return [P('M-52 88V24Q-52-18-15-18H15Q52-18 52 24V88Z'),bangs]
  case 38:return [longCurls,fluffy]
  case 39:return [longCurls,coil]
  case 40:return [group(longCurls,D(-14,-8,12),D(12,-11,17),D(36,-5,18)),group(fade,D(20,-5,14),D(34,4,15),D(43,15,16))]
- case 41:return [pair(group(D(-32,4,24),D(-41,18,20),D(-32,35,21),D(-16,0,29),B(-39,-13,39,70,15))),null]
+ case 41:return [group(B(-14,-16,28,61,8),pair(group(D(-32,4,24),D(-41,18,20),D(-32,35,21),D(-16,0,29),B(-39,-13,39,70,15)))),null]
  case 42:return [P('M-13 63Q-37 81-65 71Q-54 44-54 6C-54-24-14-39 8 2Z'),part]
  case 43:return [group(B(-49,-20,60,99,19),D(-34,29,21)),part]
  case 44:return [group(D(-22,-1,24),D(-38,6,20),D(-40,30,21),D(-35,52,20)),part]
@@ -25403,8 +26081,8 @@ function hairStyle(i,c){
  case 51:return [pair(group(B(-62,-5,57,92,19),D(-29,-4,16),D(-43,1,16),D(-14,68,10))),part]
  case 52:return [pair(group(B(-61,-13,49,89,16),D(-23,-4,17),B(-50,50,15,40,3))),under]
  case 53:return [group(pair(knot),pair(D(-33,30,28)),pair(D(-22,52,27)),D(0,54,32)),under]
- case 54:return [group(move('translate(0 -3) scale(1.12)',tufts),pair(move('translate(-6 5) scale(.83)',knot))),group(under,pair(path('#ffffff40','M-13-7L-9-7L-7 0L-11 0Z')))]
- case 55:return [group(move('scale(.77)',tufts),pair(D(-28,-10,10)),pair(D(-41,11,10)),pair(P('M-45 10L-33-6L-29-15L-18-6L-8-8L-2 0L-30 12Z'))),under]
+ case 54:return [group(B(-27,-7,54,12,5),move('translate(0 -3) scale(1.12)',tufts),pair(move('translate(-6 5) scale(.83)',knot))),group(under,pair(path('#ffffff40','M-13-7L-9-7L-7 0L-11 0Z')))]
+ case 55:return [group(B(-25,-4,50,10,5),move('scale(.77)',tufts),pair(D(-28,-10,10)),pair(D(-41,11,10)),pair(P('M-45 10L-33-6L-29-15L-18-6L-8-8L-2 0L-30 12Z'))),under]
  case 56:return [pair(P('M-34 25Q-36 42-50 46Q-55 52-45 53Q-53 64-43 62Q-36 72-28 60Z')),roots]
  case 57:return [braid,roots]
  case 58:return [wrap,roots]
@@ -25424,17 +26102,19 @@ function hairStyle(i,c){
  }
 }
 // Expression families share the same eye and mouth anchors across every skin tone.
-function expression(m,iris,skin){
+function expression(m,iris,skin,frames,live){
+ const part=(name,...children)=>live?node(name,...children):group(...children)
+ const lid=(...parts)=>part('lid',...parts)
  const family=Math.floor(m/3)
- const warm=tint(skin,.87),lips='#952622'
+ const warm=skin==='#f3a07e'?'#d87850':tint(skin,.81),lips='#852626'
  const nose=path(warm,'M-3.4 39Q0 29 3.4 39C5 45-5 45-3.4 39')
- const pupil=(x,y)=>group(box(iris,x-3.6,y-6,7.2,12,3.6),dot(white,x-2.6,y-4.7,1.65))
+ const pupil=(x,y)=>part('pupil',box(iris,x-3.7,y-6.1,7.4,12.2,3.7),dot(white,x-2.4,y-4.4,1.85))
  const normal=(x=-8.6,y=26)=>group(box(white,-20.5,12.8,17.8,24,8.9),pupil(x,y))
  const star=(x,y,r,fill=white)=>move('translate('+x+' '+y+') scale('+r+')',path(fill,'M0-1Q.1-.1 1 0Q.1.1 0 1Q-.1.1-1 0Q-.1-.1 0-1'))
  const dazzled=group(dot(white,-14.5,28,17),dot('#fac000',-14.5,28,12),path('#ef5838','M-26 32Q-30 17-12 16L-4 23L-19 39Z'),path('#ff922b','M-26 32L-10 17L-5 20L-21 38Z'),dot(white,-19,24,3.3),star(-12,29,6),star(-19,34,2.8))
- const half=group(normal(-9,26),box(warm,-21,12,19,18,9),box(warm,-21,21,19,6,0))
+ const half=group(normal(-9,26),lid(box(warm,-21,12,19,18,9),box(warm,-21,21,19,6,0)))
  const cheerful=group(path(white,'M-31 34C-34 5-3 4 0 25L0 35Q-14 30-31 34'),path(iris,'M-27 33C-28 12-5 10-3 34Q-14 30-27 33'),dot(white,-20,24,3),star(-11,29,5,'#c6edff'))
- const sleepy=group(normal(-9,26),path(skin,'M-23 9H-2V27H-23Z'))
+ const sleepy=group(normal(-9,26),lid(path(skin,'M-23 9H-2V27H-23Z')))
  let eyes
  switch(family){
  case 0:eyes=group(normal(-6.6),move('translate(23 0)',normal(-6.6)),m===0&&path(skin,'M-22 29Q-11 31-6 39H-22Z'));break
@@ -25444,16 +26124,20 @@ function expression(m,iris,skin){
  case 5:case 8:eyes=pair(group(path(white,'M-26 27C-28 10-1 13-2 32Q-13 26-26 27'),pupil(-8,26),path(skin,'M-22 27Q-11 27-3 33V35H-22Z')));break
  case 6:eyes=group(dazzled,move('translate(29 0)',dot(white,-14.5,28,17),dot('#15c38d',-14.5,28,12),path('#ffca00','M-26 32Q-29 18-13 16L-8 17Z'),path('#8553c8','M-23 36L-6 19Q4 30-11 40H-19Z'),dot(white,-19,24,3.3),star(-12,29,6),star(-19,34,2.8)));break
  case 7:eyes=pair(cheerful);break
- case 9:eyes=pair(group(normal(-9,26),path(warm,'M-21 12H-12Q-2 12-2 27H-21Z')));break
- case 10:eyes=pair(group(normal(-9,26),box(warm,-20.5,13,18,18,9),box(warm,-20.5,23,18,8,0),line(white,1.4,'M-20 31H-3')));break
+ case 9:eyes=pair(group(normal(-9,26),lid(path(warm,'M-21 12H-12Q-2 12-2 27H-21Z'))));break
+ case 10:eyes=pair(group(normal(-10,28),lid(box(warm,-21,12,19,17,8),box(warm,-21,22,19,7,0))));break
  case 11:eyes=pair(half);break
- case 12:eyes=pair(group(normal(-9,26),ellipse(warm,-12,32,10,6),path(skin,'M-24 27Q-13 23-2 28V35Q-11 26-24 27')));break
+ case 12:eyes=pair(group(
+  path(warm,'M-30 27C-30 6-2 6-2 27L-5 28Z'),
+  path(white,'M-27 25Q-18 17-5 22V29Q-16 26-27 29Z'),
+  path(iris,'M-16 19.9Q-10 19.8-3 22.5V30Q-12 26.4-20 28Q-14 26-16 19.9'),
+  path(warm,'M-27 29Q-16 26-5 29C-9 39-23 38-27 29')));break
  case 13:eyes=group(pair(half),line(warm,2.8,'M-21 10Q-18 6-12 7M4 19Q13 23 20 22'));break
- case 14:eyes=group(pair(group(box(white,-24,24,21,6,3),path(iris,'M-9 24H-3V28Q-8 29-9 24Z'),line(warm,1.8,'M-15 15Q-5 15-3 10M-29 34L-23 39V50'))),line(warm,2,'M-8 63Q-4 66 0 63Q4 66 8 63'));break
+ case 14:eyes=group(pair(group(box(white,-24,24,21,6,3),path(iris,'M-14 24H-7V28Q-12 30-14 24Z'),line(warm,1.8,'M-15 15Q-5 15-3 10M-29 34L-23 39V50'))),line(warm,2,'M-8 63Q-4 66 0 63Q4 66 8 63'));break
  case 15:eyes=group(line(white,3.7,'M-22 26L-4 31M4 31L19 26'),line(iris,3.8,'M-7 30L-4 31M19 26H21'),line(warm,2.4,'M-25 24Q-17 24-1 29M4 20Q6 15 13 14'));break
- case 16:eyes=pair(group(sleepy,path(skin,'M-23 25H-2V28Q-15 31-23 23Z'),line(warm,1,'M-1 21V25')));break
- case 17:eyes=group(pair(sleepy),line(warm,4,'M-23 27H23'));break
- case 18:eyes=group(pair(group(dot(white,-10.7,25,11.3),dot(iris,-8.5,26,2.5))),ellipse('#9df5ee',-29,34,2,3.5),ellipse('#9df5ee',29,20,2,3.5));break
+ case 16:eyes=pair(group(sleepy,lid(path(skin,'M-23 25H-2V28Q-15 31-23 23Z'),line(warm,1,'M-1 21V25'))));break
+ case 17:eyes=group(pair(sleepy),lid(line(warm,4,'M-23 27H23')));break
+ case 18:eyes=group(pair(group(dot(white,-10.7,25,11.3),part('pupil',dot(iris,-8.5,26,2.5)))),ellipse('#9df5ee',-29,34,2,3.5),ellipse('#9df5ee',29,20,2,3.5));break
  }
  const mouthTypes=['small','smile','laugh','smile','laugh','teeth','smile','laugh','teeth','wide','sad','oh','grin','tongue','smile','laugh','oh','pout','drool','sad','smile','tongue','laugh','teeth','pout','smile','laugh','smile','frown','flat','smile','hm','sad','smile','teeth','sad','wide','kiss','frown','smile','hm','oh','kiss','smile','oh','hm','smile','wide','frown','flat','tongue','smile','wide','hm','flat','kiss','smile']
  let mouth
@@ -25475,22 +26159,36 @@ function expression(m,iris,skin){
  case 'hm':mouth=stroke('M3 47Q11 42 12 49');break
  case 'kiss':mouth=stroke('M-2 45C7 42 8 51 2 51Q4 55-1 55M-2 51H3',2.4);break
  }
- return group(eyes,nose,mouth)
+ // Reserve independent vertical space for the mouth, including wide and tall smiles.
+ const type=mouthTypes[m]
+ const large=family===6
+ const safeEyes=large?move(frames?'translate(0 5) scale(.88 .72)':'translate(0 1) scale(.99 .9)',eyes):eyes
+ if(frames||large||family===7){
+  if(type==='grin')mouth=move('translate(0 23) scale(.86 .62)',mouth)
+  else if(type==='wide')mouth=move('translate(0 5.7)',mouth)
+  else if(['laugh','smile','small','tongue','pout','teeth'].includes(type))
+   mouth=move('translate(0 11) scale(.96 .85)',mouth)
+ }
+ return {eyes:safeEyes,nose,mouth,type}
 }
 function details(i,skin){
  const color=tint(skin,.87)
  if(i===1)return group(line(color,1.8,'M-10 8H10M-8 57Q-5 52-1 57'),pair(line(color,1.8,'M-31 25L-24 28L-31 30M-14 39Q-21 45-20 53')))
  if(i===2)return pair(group(dot(color,-27,37,1.5),dot(color,-24,43,1.5),dot(color,-19,40,1.5)))
 }
-function glasses(i,c){
+function glasses(i,c,skin,eyes,id){
  const dark=i>=4,kind=(i-1)%3
- const lens=dark?'#374960':'#ffffff10'
- const d=kind===0?'M-33 14H-14Q-3 14-3 25Q-3 40-16 40Q-29 40-29 24Q-29 19-33 19Z':
- kind===1?'M-33 20H-9Q-3 20-3 26Q-3 36-9 36H-24Q-29 36-29 31L-30 24H-33Z':null
- return group(line(c,4,'M-4 27H4'),pair(group(
-  d?h('path',{d,fill:lens,stroke:c,strokeWidth:2.6,strokeLinejoin:'round'}):h('circle',{cx:-16,cy:26,r:12.8,fill:lens,stroke:c,strokeWidth:2.5}),
-  !d&&dot(c,-31,26,3.5),dot('#ffffff90',-31,[16.5,22,26][kind],1.25),
-  dark&&line('#ffffff19',2.5,kind===1?'M-23 30L-17 24M-16 31L-10 25':'M-23 28L-16 20M-17 32L-10 24'))))
+ const d=kind===0?'M-29 23Q-29 13-18 13H-15Q-3 13-3 25Q-3 39-16 39Q-29 39-29 24Z':
+ kind===1?'M-29 20Q-29 17-25 17H-9Q-3 17-3 23Q-3 36-9 36H-23Q-28 36-29 30Z':null
+ const shape=props=>d?h('path',{d,...props}):h('circle',{cx:-16,cy:26,r:12.8,...props})
+ // Clip to each lens instead of painting eyelids over the frame or letting hair cover the eyes.
+ const mask=!dark&&h('clipPath',{id},shape({}),shape({transform:'scale(-1 1)'}))
+ return group(mask,d&&pair(box(c,-35,kind===0?11.9:15.9,16,8.2,4)),pair(shape({fill:dark?'#304259':skin})),
+  !dark&&h('g',{clipPath:'url(#'+id+')'},eyes),
+  line(c,2.6,'M-4 26Q0 23 4 26'),pair(group(
+   shape({fill:'none',stroke:c,strokeWidth:2.35,strokeLinejoin:'round'}),
+   !d&&dot(c,-31,26,3.5),dot('#ffffff70',-31,[16,20,26][kind],1.25),
+   dark&&line('#ffffff19',2.5,kind===1?'M-23 30L-17 24M-16 31L-10 25':'M-23 28L-16 20M-17 32L-10 24'))))
 }
 function facialHair(i,c,skin){
  switch(i){
@@ -25534,14 +26232,72 @@ function hairLayers(style,color){
  }
  return hairCache.get(key)
 }
-function render(p,tile){
+// Only live portraits get joints. The static path still renders the saved artwork directly.
+const node=(name,...children)=>h('g',{'data-joint':name},...children)
+const hidden=(name,...children)=>h('g',{'data-joint':name,opacity:0},...children)
+function actingEyes(eyes,id){
+ const maskId=id+'-lid'
+ const lash=name=>h('path',{'data-joint':name,fill:'none',stroke:'#422e2a',strokeWidth:3.1,strokeLinecap:'round',opacity:0})
+ return group(
+  h('clipPath',{id:maskId},h('path',{'data-joint':'shutter',d:'M-37 -10H37V70H-37Z'})),
+  h('g',{clipPath:'url(#'+maskId+')'},eyes),lash('leftLash'),lash('rightLash'))
+}
+function actingMouth({mouth,type},skin,id,beard,hairColor){
+ const base=beard===2||beard===6?hairColor:skin
+ const [red,green,blue]=base.slice(1).match(/../g).map(c=>parseInt(c,16))
+ const dark=.3*red+.59*green+.11*blue<105
+ const maskId=id+'-lip'
+ return group(
+  h('g',{'data-joint':'restMouth','data-shape':type},mouth),
+  h('clipPath',{id:maskId},h('path',{'data-joint':'lipMask'})),
+  hidden('voice',h('path',{'data-joint':'lip',fill:dark?'#861f28':'#96242b',stroke:dark?'#e87b68':'none',strokeWidth:.84}),
+   h('g',{clipPath:'url(#'+maskId+')'},
+    node('tongue',ellipse('#f95a62',0,0,1,1)),
+    h('path',{'data-joint':'teeth',fill:white}))))
+}
+function sleeve(side,measure,c,skin){
+ const {width,r,rest}=measure, tintColor=tint(c,.88)
+ // Local coordinates start at the shoulder, elbow and wrist respectively.
+ // Each sleeve overlaps the pivot. Even at a folded elbow, the hand stays on the cuff.
+ const palm=group(box(skin,-6,-1,12,16,6),
+  h('path',{'data-joint':side+'Digits',fill:'none',stroke:skin,strokeWidth:4,strokeLinecap:'round'}))
+ return move('scale('+(side==='left'?1:-1)+' 1) translate('+(-width)+' '+(73+r)+')',
+  node(side+'Shoulder',h('g',{'data-joint':side+'Arm',transform:'rotate('+rest+')'},
+   h('rect',{'data-joint':side+'Upper',fill:c,x:-r,y:-r,width:2*r,height:31+r,rx:r}),
+   h('g',{'data-joint':side+'Socket',transform:'translate(0 25)'},
+    node(side+'Elbow',
+     h('rect',{'data-joint':side+'Sleeve',fill:c,x:-r,y:-r,width:2*r,height:31+r,rx:r*.78}),
+     h('g',{'data-joint':side+'Wrist',transform:'translate(0 28)'},node(side+'Palm',palm),
+      box(tintColor,-r,-4,r*2,6,2)))))))
+}
+function torso(b,shirt,c,skin){
+ const measure=require('src/avatar/motion').bodies[b]
+ const {width:w,neck,mid}=measure
+ const cuff=tint(c,.88),pants=c==='#424242'?'#555555':'#35465e'
+ const trim=shirt===2?cuff:'#ffffffd9'
+ // Taper beneath a wide jaw so a tilted head cannot expose a shirt edge through the hair.
+ const collar=b>=4?'M-1 50H33L36 63V73':'M-1 50H'+neck+'V73'
+ const half=path(c,collar+'H'+w+'L'+(w+1)+' 125H-1Z')
+ const trunk=group(
+  box(pants,-w,112,w*2,49,14),pair(box('#0002',mid*.4,123,4,9,1)),
+  pair(half),
+  shirt===1&&path(trim,'M0 83L4 91L13 93L6 99L8 108L0 104L-8 108L-6 99L-13 93L-4 91Z'),
+  shirt===2&&group(pair(path(trim,'M0 82L-18 74Q-26 68-20 61H0Z')),pair(line(white,2,'M-6 81V96')),box(cuff,-mid*.7,105,mid*1.4,17,5)),
+  shirt===3&&group(...[87,101,115].map(y=>box(trim,-w-1,y,2*w+2,5,0))),
+  shirt===4&&group(pair(path(white,'M-12 62L-15 81L0 74L0 62Z')),dot(cuff,0,86,2),dot(cuff,0,97,2),dot(cuff,0,108,2)))
+ return [trunk,sleeve('left',measure,c,skin),sleeve('right',measure,c,skin)]
+}
+function render(p,tile,studio,motion,clipId){
  const [s,b,e,m,d,f,l,g,q,j,n,k,a,v,t,u,,shirt,x]=p
  const skin=colors.skin[s],fabric=colors.fabric[u]
  const full=!tile,body=tile==='body',dressed=full||body||tile==='shirt'
  const face=full||tile==='mood'||tile==='nose'||tile==='frames'
+ const frames=(full||tile==='frames')?g:0
  const hat=(full||tile==='hat')?t:0
  const hair=dressed||tile==='hair'||tile==='extra'
- const [back,front]=hair&&hat<6?hairLayers(f,d):[]
+ const [rawBack,front]=hair&&hat<6?hairLayers(f,d):[]
+ const back=rawBack&&hat?group(h('clipPath',{id:clipId+'b'},box(white,-72,1,144,110,0)),
+   h('g',{clipPath:'url(#'+clipId+'b)'},rawBack)):rawBack
  const [headBack,headFront]=hat?headwear(hat,colors.cap[v]):[]
  const beard=(full||tile==='beard')?a:0
  const jewel=(full||tile==='ear')?j:0
@@ -25551,34 +26307,67 @@ function render(p,tile){
  const band=accessory===1
  const wrap=hat===7||hat===8
  const bangs=hair&&!hat&&[27,31,37,69].includes(f)
- const lowFringe=hair&&!hat&&[13,17,23,25,26,28,32,33,35,36,38,39,70].includes(f)
+ const lowFringe=hair&&!hat&&[13,17,22,23,28,32,33,36,38,39].includes(f)
+ const curtain=hair&&!hat&&[25,26,35,70].includes(f)
  const faceLayer=child=>bangs?move('translate(0 14) scale(1 .76)',child):
-   lowFringe?move('translate(0 6) scale(.91 .9)',child):child
- return group(back,headBack,dressed&&clothing(b,body?0:shirt,fabric),
-  !wrap&&(!hair||hat||![21,25,26,27,30,31,32,33,35,36,37,39,41,69,70].includes(f))&&pair(dot(skin,-37.6,27.6,7.8)),
-  jewel>=4&&!wrap&&pair(ring(earColor,2.6,-39,40,7.2)),
-  box(skin,-36,0,72,64,14.5),dressed&&b>=4&&box(skin,-36,46,72,18,0),
+   lowFringe?move('translate(0 8) scale(.91 .86)',child):
+   curtain&&!frames?move('translate(0 5) scale(.91 .91)',child):child
+ const part=(name,child)=>motion?node(name,child):child
+ const pivot=child=>motion?node('head',child):child
+ const features=face&&expression(m,colors.eyes[e],skin,frames,motion)
+ const wide=dressed&&b>=4
+ const jaw=wide?path(skin,'M-36 64V15Q-36 0-21 0H21Q36 0 36 15V64Z'):box(skin,-36,0,72,64,14.5)
+ const covered=hair&&!hat&&[21,25,26,27,30,31,32,33,35,36,37,39,41,69,70].includes(f)
+ const ears=!wrap&&(!covered||jewel>0)
+ const ringOnNose=nose===1?dot(gold,3.8,39,2):nose===2?dot('#f6ece5',3.8,39,2):ring('#c69157',1.25,0,42,3.2)
+ const eyeLayer=face&&(motion?actingEyes(features.eyes,clipId):features.eyes)
+ const fringe=hat===4||hat===5?pair(path(colors.dye[d],'M-36 5H-23Q-23 20-36 20Z')):!hat&&front
+ const head=group(
+  ears&&pair(dot(skin,-37.6,27.6,7.8)),
+  jewel>=4&&!wrap&&pair(part('hoop',ring(earColor,2.6,-39,40,7.2))),
+  jaw,
   beard!==0&&beard!==1&&facialHair(beard,colors.facialTint[k],skin),
   (full||tile==='detail')&&details(q,skin),
-  face&&faceLayer(expression(m,colors.eyes[e],skin)),
-  beard===1&&facialHair(1,colors.facialTint[k],skin),
-  !!nose&&faceLayer(nose===1?dot(gold,3.8,39,2):nose===2?dot('#f6ece5',3.8,39,2):ring('#c69157',1.25,0,42,3.2)),
-  !hat&&front,hat===4||hat===5?pair(path(colors.dye[d],'M-36 5H-23Q-23 20-36 20Z')):null,
-  headFront,
-  (full||tile==='frames')&&g!==0&&faceLayer(glasses(g,colors.frameTint[l])),
+  motion&&faceLayer(hidden('cheeks',pair(ellipse('#fb7366',-24,39,7.8,3.6)))),
+  face&&faceLayer(group(!frames&&eyeLayer,features.nose,motion?actingMouth(features,skin,clipId,beard,colors.facialTint[k]):features.mouth)),
+  beard===1&&(motion?node('moustache',facialHair(1,colors.facialTint[k],skin)):facialHair(1,colors.facialTint[k],skin)),
+  !!nose&&faceLayer(ringOnNose),
+  motion&&faceLayer(h('path',{'data-joint':'brows',fill:'none',stroke:tint(skin,.62),strokeWidth:2.25,strokeLinecap:'round',opacity:0})),
+  fringe,headFront,
+  !!frames&&faceLayer(glasses(frames,colors.frameTint[l],skin,eyeLayer,clipId)),
   !!jewel&&jewel<4&&!wrap&&pair(dot(earColor,-38.4,30.8,2.25)),
-  band&&group(line(ink,5,'M-44 31V12C-44-37 44-37 44 12V31'),pair(group(box(ink,-51,16,16,29,7),box('#44a1cd',-52,20,8,21,4)))),
-  accessory===2&&group(box('#d74753',-27,62,54,11,5),box('#d74753',9,69,12,29,5),box('#ffc700',9,87,12,4,0)))
+  band&&group(line(ink,5,'M-44 31V12C-44-37 44-37 44 12V31'),pair(group(box(ink,-51,16,16,29,7),box('#44a1cd',-52,20,8,21,4)))))
+ const [outfit,left,right]=studio?torso(b,shirt,fabric,skin):[dressed&&clothing(b,body?0:shirt,fabric)]
+ const scarf=accessory===2&&group(box('#d74753',-27,62,54,11,5),part('tail',group(box('#d74753',9,69,12,29,5),box('#ffc700',9,87,12,4,0))))
+ const rear=(back||headBack)&&pivot(group(back&&part('hair',back),headBack))
+ if(!motion)return group(rear,outfit,head,scarf)
+ // Back and front of the head share the same transform around the shirt.
+ // A small continuation of the hem fills the profile crop when the shoulders lift.
+ const hem=!studio&&dressed&&box(fabric,-[23,31,38,44,61,72][b],109.9,[46,62,76,88,122,144][b],12,0)
+ return node('root',rear,node('body',hem,outfit),pivot(head),node('body',scarf,studio?left:hidden('leftReveal',sleeve('left',require('src/avatar/motion').bodies[b],fabric,skin)),
+  studio?right:hidden('rightReveal',sleeve('right',require('src/avatar/motion').bodies[b],fabric,skin))))
 }
-const Portrait=R.memo(function Portrait({p,tile,size=36,banner=false}){
+function Live({p,studio,actor,paused,children,...props}){
+ const svg=R.useRef(null),engine=R.useRef(null)
+ R.useLayoutEffect(()=>{
+  const current=engine.current=require('src/avatar/motion').bind(svg.current,p,studio)
+  if(actor)actor.current=current
+  return ()=>{current.dispose();engine.current=null;if(actor)actor.current=null}
+ },[studio,actor])
+ R.useLayoutEffect(()=>{engine.current.update(p,paused)},[p,paused,studio,actor])
+ return h('svg',{...props,ref:svg},children)
+}
+const Portrait=R.memo(function Portrait({p,tile,size=36,banner=false,studio=false,actor,paused}){
+ const clipId=R.useId()
  const empty=!valid({v:2,p})
  const torso=tile==='body'||tile==='shirt'
- const area=empty?'-80 -50 160 160':tile?(torso?'-78.75 -50 157.5 157.5':'-63 -40 126 126'):banner?'-78 -46 156 156':'-58 -27 116 116'
- return h('svg',{width:size,height:size,viewBox:area,preserveAspectRatio:'xMidYMax meet','aria-hidden':true,
+ const area=studio?'-70 -47 140 190':empty?'-80 -50 160 160':tile?(torso?'-78.75 -50 157.5 157.5':'-63 -40 126 126'):banner?'-78 -46 156 156':'-58 -27 116 116'
+ const live=banner&&!empty
+ return h(live?Live:'svg',{...(live?{p,studio,actor,paused}:{}),className:banner?'avLive':undefined,width:size,height:size,viewBox:area,preserveAspectRatio:'xMidYMax meet','aria-hidden':true,
  style:{display:'block',flexShrink:0,borderRadius:banner||tile?0:'50%',background:banner||tile?'transparent':empty?'#cff3ff':colors.bg[p[16]]}},
  empty?group(h('g',{fill:'#82d6f7',stroke:'#45b4db',strokeWidth:3,strokeDasharray:'9 6',strokeLinejoin:'round',strokeLinecap:'round'},
- h('path',{d:'M-31 112L-23 78Q-39 75-39 48Q-57 47-51 29Q-50 24-45 22C-53-12-22-30-8-22C15-43 49-15 44 22Q61 42 39 48Q39 75 23 78L31 112'})),line(white,5,'M-11 35H11M0 24V46')):render(p,tile))
-},(a,b)=>a.tile===b.tile&&a.size===b.size&&a.banner===b.banner&&String(a.p)===String(b.p))
+ h('path',{d:'M-31 112L-23 78Q-39 75-39 48Q-57 47-51 29Q-50 24-45 22C-53-12-22-30-8-22C15-43 49-15 44 22Q61 42 39 48Q39 75 23 78L31 112'})),line(white,5,'M-11 35H11M0 24V46')):render(p,tile,studio,banner,clipId))
+},(a,b)=>a.tile===b.tile&&a.size===b.size&&a.banner===b.banner&&a.studio===b.studio&&a.actor===b.actor&&a.paused===b.paused&&String(a.p)===String(b.p))
 exports.colors=colors
 exports.Portrait=Portrait
 },
@@ -25587,7 +26376,7 @@ const R=require('react'),h=R.createElement,{valid,limits,read}=window.DinoAvatar
 const {Portrait,colors}=require('src/avatar/art')
 const path=(fill,d)=>h('path',{d,fill})
 const keys=Object.keys(limits)
-const initial=[10,5,0,6,0,25,1,0,0,0,0,0,0,0,0,8,6,0,0]
+const initial=[10,5,1,36,0,25,7,1,0,0,0,0,0,0,0,8,20,0,0]
 const guestKey='dinolingo-guest-avatar-v1'
 const listeners=new Set()
 const subscribe=fn=>{listeners.add(fn);return ()=>listeners.delete(fn)}
@@ -25626,15 +26415,51 @@ function Mine({size,fallback}){
  const {p}=useLook()
  return p?h(Portrait,{size,p}):fallback
 }
+const tapChoices=[
+ ['gentle',11],['wide',3],['grin',10],['excited',2],['chuckle',14],['laugh',15],['joyful',6],
+ ['wink',9],['embarrassed',1],['greeting',10],['curious',6],['confident',7],['surprised',6]
+]
 function Banner(){
+ const actor=R.useRef(null),success=R.useRef(null),entered=R.useRef(false)
+ const last=R.useRef({at:-Infinity,name:null})
  const {p,loading,error}=useLook(),[editing,edit]=R.useState(false)
+ R.useEffect(()=>{
+  if(editing||!p||!actor.current)return
+  if(success.current){
+   entered.current=true
+   actor.current.play(success.current,true)
+   last.current={name:success.current,at:performance.now()}
+   success.current=null
+   return
+  }
+  if(entered.current)return
+  const timer=setTimeout(()=>{
+   entered.current=true
+   if(document.hidden||last.current.at>0||Math.random()>.48)return
+   const options=['friendly','greeting','closed','attentive','gentle','curious']
+   const name=options[Math.floor(Math.random()*options.length)]
+   actor.current?.play(name)
+   last.current.name=name
+  },330)
+  return ()=>clearTimeout(timer)
+ },[editing,p])
+ function react(){
+  const at=performance.now()
+  if(at-last.current.at<720)return
+  entered.current=true
+  const choices=tapChoices.filter(([name])=>name!==last.current.name)
+  let pick=Math.random()*choices.reduce((sum,[,n])=>sum+n,0)
+  const [name]=choices.find(([,n])=>(pick-=n)<0)||choices[0]
+  if(actor.current?.play(name,true))last.current={at,name}
+ }
  const label=loading?'Уншиж байна…':error?'Дахин ачаалах':p?'Аватар засах':'Аватар үүсгэх'
  return h(R.Fragment,null,
- h('button',{className:'avCover',disabled:loading,onClick:error?load:()=>edit(true),
- style:{backgroundColor:p?colors.bg[p[16]]:'#ccf2ff'}},
- h(Portrait,{p,banner:true,size:'100%'}),
+ h('div',{className:'avCover',style:{backgroundColor:p?colors.bg[p[16]]:'#ccf2ff'}},
+ h(Portrait,{p,banner:true,size:'100%',actor,paused:editing}),
+ h('button',{className:'avEdit',disabled:loading,onClick:error?load:()=>edit(true)},
  h('b',null,p&&!error?h('svg',{width:17,height:17,viewBox:'0 0 24 24','aria-hidden':true},path('currentColor','M3 17L16 4L21 9L8 22L2 23ZM17 3L19 1Q20 0 21 1L24 4L22 8Z')):null,label)),
- editing&&h(require('src/avatar/editor').Editor,{start:p||initial,close:()=>edit(false)}))
+ p&&!error&&h('button',{className:'avReact','aria-label':'Мэндлэх',onClick:react})),
+ editing&&h(require('src/avatar/editor').Editor,{existing:!!p,start:p||initial,close:()=>edit(false),saved:()=>{success.current='friendly';edit(false)}}))
 }
 exports.Banner=Banner
 exports.Mine=Mine
@@ -25662,61 +26487,136 @@ exports.parts={Portrait,colors,keys,limits,save}
 },
 "src/avatar/editor":function(module,exports,require){
 const R=require('react'),h=R.createElement,{Portrait,colors,keys,limits,save}=require('src/avatar').parts
-const names=['Арьсны өнгө','Бие','Нүдний өнгө','Нүүрний хувирал','Үсний өнгө','Үсний засалт','Шилний өнгө','Нүдний шил','Нүүрний онцлог','Ээмэг','Хамрын гоёл','Сахлын өнгө','Сахал','Малгайн өнгө','Малгай','Хувцасны өнгө','Дэвсгэр өнгө','Хувцас','Нэмэлт гоёл']
-const order=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,17,15,18,16]
+const names=['Арьсны өнгө','Биеийн хэлбэр','Нүдний өнгө','Нүүрний хувирал','Үсний өнгө','Үсний засалт','Шилний өнгө','Нүдний шил','Нүүрний онцлог','Ээмэг','Хамрын гоёл','Сахлын өнгө','Сахал','Малгайн өнгө','Малгай','Хувцасны өнгө','Дэвсгэр өнгө','Хувцас','Нэмэлт гоёл']
+const groups=[
+ ['Толгой',[0,8,9,10]],['Бие',[1]],['Нүүр',[2,3]],['Үс',[4,5]],
+ ['Нүдний шил',[6,7]],['Сахал',[11,12]],['Малгай',[13,14]],['Хувцас',[15,17,18]],['Дэвсгэр',[16]]
+]
 const linked={6:7,11:12,13:14}
 function option(p,index,i){
  const next=p.slice()
  next[index]=i
- // Show the chosen tint immediately, even when the accessory was previously off.
  if(linked[index]&&!next[linked[index]])next[linked[index]]=1
  if(index===4&&!next[5])next[5]=25
  if(index===4||index===5)next[14]=0
  return next
 }
-exports.Editor=function Editor({start,close}){
- const [p,set]=R.useState(start),[index,select]=R.useState(1),[busy,wait]=R.useState(false),[error,fail]=R.useState(false)
- const ref=R.useRef(null),list=R.useRef(null)
+// The category marks share a 40-unit grid. Labels are available to keyboard and screen reader users.
+const glyphs=[
+ 'M7 14Q7 7 14 7H26Q33 7 33 14C40 14 40 24 33 24V26Q33 33 26 33H14Q7 33 7 26V24C0 24 0 14 7 14Z',
+ 'M13 12V10Q13 6 17 6H23Q27 6 27 10V12C31 12 30 17 27 17Q27 20 24 20H16Q13 20 13 17C10 17 9 12 13 12ZM15 20L7 29C4 33 9 37 12 34L15 30V34Q15 35 17 35H23Q25 35 25 34V30L28 34C31 37 36 33 33 29L25 20',
+ '',
+ 'M4 13L10 7Q13 4 17 8L32 23Q36 27 32 31L28 35Q26 37 24 35Q23 34 25 32L29 28L13 12L8 17Q6 19 4 17Q2 15 4 13ZM16 15L11 20M19 18L14 23M22 21L17 26M25 24L20 29',
+ 'M3 14Q3 11 6 11H14Q18 11 18 15V21Q18 28 11 28Q4 28 4 21ZM37 14Q37 11 34 11H26Q22 11 22 15V21Q22 28 29 28Q36 28 36 21ZM18 16Q20 14 22 16M1 12H4M36 12H39M8 21Q8 24 11 24',
+ 'M20 13C15 7 9 16 3 11C1 23 7 33 20 27C33 33 39 23 37 11C30 16 25 7 20 13ZM7 20Q13 25 17 19M33 20Q27 25 23 19',
+ 'M6 23V20Q6 10 16 10H24Q34 10 34 20V23M16 10V9C16 3 24 3 24 9V10M7 23H33Q35 23 35 25V31Q35 33 33 33H7Q5 33 5 31V25Q5 23 7 23ZM11 27V32M17 27V32M23 27V32M29 27V32',
+ 'M13 7Q20 16 27 7Q28 6 30 8L37 15Q39 17 37 19L33 23Q31 25 29 22V31Q29 34 26 34H14Q11 34 11 31V22Q9 25 7 23L3 19Q1 17 3 15L10 8Q12 6 13 7Z',
+ 'M8 7H32M8 33H32M6 10V30M34 10V30M10 12H30V28H10ZM12 27L27 12M20 28L30 18'
+]
+const actions={
+ back:'M20 12H4M11 5L4 12L11 19',
+ undo:'M9 5L4 10L9 15M4 10H14C22 10 22 19 15 19H12',
+ redo:'M15 5L20 10L15 15M20 10H10C2 10 2 19 9 19H12',
+ check:'M4 12L10 18L20 6',
+ shuffle:'M3 6H6C11 6 13 18 18 18H21M3 18H6Q8 18 10 15M14 9Q16 6 18 6H21M18 3L21 6L18 9M18 15L21 18L18 21',
+ wave:'M7 12L4 7C3 5 5 4 6 6L10 11L6 4C5 2 8 1 9 3L13 10L10 4C9 2 12 1 13 3L16 10L15 7C14 5 16 4 17 6L20 12C24 20 13 25 8 20L3 15C1 13 3 11 5 12L9 15M2 18L5 21M18 2Q21 3 22 7'
+}
+function icon(i){
+ const tool=typeof i==='string'
+ const path=d=>h('path',{d})
+ const stroke='currentColor'
+ return h('svg',{'aria-hidden':true,viewBox:tool?'0 0 24 24':'0 0 40 40',fill:'none',stroke,strokeWidth:tool?(i==='wave'?1.55:2.3):2.05,strokeLinecap:'round',strokeLinejoin:'round'},
+ i===2?h('g',null,path('M8 29Q10 34 17 34'),h('path',{fill:stroke,stroke:'none',fillRule:'evenodd',d:'M5 12A6.5 6.5 0 0 1 18 12V17A6.5 6.5 0 0 1 5 17ZM22 12A6.5 6.5 0 0 1 35 12V17A6.5 6.5 0 0 1 22 17ZM11 13A2 2 0 0 1 15 13V17A2 2 0 0 1 11 17ZM25 13A2 2 0 0 1 29 13V17A2 2 0 0 1 25 17ZM17 27L20 21L23 27C23 30 17 30 17 27Z'})):
+ path(tool?actions[i]:glyphs[i]),
+ i===8&&[6,34].flatMap(cx=>[7,33].map(cy=>h('circle',{key:cx+'-'+cy,cx,cy,r:3}))))
+}
+function ornaments(){
+ const star='M0-9Q1-1 9 0Q1 1 0 9Q-1 1-9 0Q-1-1 0-9Z'
+ const footprint='M-3-2C-2-8 2-8 3-2L5-4C9-8 12-3 8 0L5 5C4 10-4 10-5 5L-8 0C-12-3-9-8-5-4Z'
+ return h('svg',{className:'avSparks','aria-hidden':true,viewBox:'0 0 160 190',fill:'white'},
+ h('path',{transform:'translate(18 37) rotate(-14) scale(.9)',d:star}),
+ h('path',{transform:'translate(32 25) scale(.43)',d:star}),
+ h('path',{transform:'translate(147 104) rotate(9) scale(.75)',d:star}),
+ h('path',{transform:'translate(151 88) scale(.33)',d:star}),
+ h('path',{transform:'translate(116 16) rotate(36) scale(.6)',opacity:.32,d:footprint}),
+ h('path',{transform:'translate(136 22) rotate(49) scale(.8)',opacity:.32,d:footprint}))
+}
+const same=(a,b)=>a.every((value,i)=>value===b[i])
+const none=new Set([5,7,8,9,10,12,14,18])
+exports.Editor=function Editor({start,close,existing,saved}){
+ const [history,update]=R.useState({list:[start],at:0}),{list,at}=history,p=list[at]
+ const [tab,select]=R.useState(0),[busy,wait]=R.useState(false),[error,fail]=R.useState(false)
+ const actor=R.useRef(null)
+ const ref=R.useRef(null),panel=R.useRef(null),tabs=R.useRef(null)
+ const id=R.useId()
  R.useEffect(()=>{
   const dlg=ref.current
   dlg.showModal()
   return ()=>dlg.close()
  },[])
- const key=keys[index],palette=colors[key]
+ R.useEffect(()=>{
+  if(!busy)return
+  const delay=setTimeout(()=>actor.current?.play('thinking'),450)
+  return ()=>clearTimeout(delay)
+ },[busy])
  async function commit(){
   wait(true);fail(false)
-  try{await save(p);close()}catch{fail(true);wait(false)}
+  try{await save(p);saved()}catch{fail(true);wait(false);actor.current?.play('gentle',true)}
  }
  const btn=(label,fn,props={},content=label)=>h('button',{type:'button',onClick:fn,disabled:busy,'aria-label':label,...props},content)
- function choose(i,e){
+ const tool=(name,label,fn,off=false)=>btn(label,fn,{disabled:busy||off,title:label,className:'avTool av-'+name},icon(name))
+ function choose(i){
   select(i)
-  list.current.scrollTop=0
-  e.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'})
+  panel.current.scrollTop=0
  }
- const randomize=()=>{
-  const roll=k=>Math.floor(Math.random()*limits[k])
-  const next=keys.map(roll)
+ function navigate(e){
+  const next={ArrowLeft:(tab+8)%9,ArrowRight:(tab+1)%9,Home:0,End:8}[e.key]
+  if(typeof next==='number'){e.preventDefault();choose(next);tabs.current.children[next].focus()}
+ }
+ function change(next){
+  if(same(next,p))return
+  const stack=[...list.slice(Math.max(0,at-48),at+1),next]
+  update({list:stack,at:stack.length-1})
+  fail(false)
+ }
+ function step(delta){
+  if(list[at+delta]){update({list,at:at+delta});fail(false)}
+ }
+ function randomize(){
+  const next=keys.map(k=>Math.floor(Math.random()*limits[k]))
   for(const i of [7,8,9,10,12,14,18])if(Math.random()<.65)next[i]=0
-  set(next)
+  change(next)
  }
- return h('dialog',{ref,className:'avStudio','aria-label':'Миний аватар',onCancel:e=>{e.preventDefault();if(!busy)close()}},
- h('div',{className:'avBar'},btn('Цуцлах',close),h('strong',null,'Миний аватар'),btn(busy?'…':'Хадгалах',commit,{className:'avSave'})),
- h('div',{className:'avCover',style:{backgroundColor:colors.bg[p[16]]}},
- h(Portrait,{p,size:'100%',banner:true}),
- btn('Санамсаргүй сонгох',randomize,{className:'avDice',title:'Санамсаргүй сонгох'},
- h('svg',{viewBox:'0 0 28 28',width:26,height:26,fill:'currentColor',transform:'rotate(12)'},h('rect',{x:2,y:2,width:24,height:24,rx:6,stroke:'currentColor',strokeWidth:2.5,fill:'none'}),...[8,20].flatMap(cx=>[8,20].map(cy=>h('circle',{cx,cy,r:2.2}))),h('circle',{cx:14,cy:14,r:2.2})))) ,
- error&&h('div',{role:'alert'},'Хадгалж чадсангүй. Дахин оролдоорой.'),
- h('div',{className:'avControls'},
- h('div',{className:'avCategories'},order.map(i=>btn(names[i],e=>choose(i,e),{key:i,'aria-pressed':index===i}))),
- h('div',{className:'avPane',ref:list},
- h('h3',null,names[index]),
- h('div',{className:'avOptions'+(palette?' palette':''),role:'group','aria-label':names[index]},
- Array.from({length:limits[key]},(_,i)=>{
- const preview=option(p,index,i),selected=p[index]===i
- const label=names[index]+' '+(!i&&[5,7,8,9,10,12,14,18].includes(index)?'байхгүй':i+1)
- return btn(label,()=>set(preview),{key:index+'-'+i,'aria-pressed':selected},
- palette?h('span',{style:{background:palette[i]}}):h(Portrait,{p:preview,size:'100%',tile:key}))
- })))))
+ function section(index){
+  const key=keys[index],palette=colors[key]
+  return h('div',{key,className:'avSection'},
+   h('h3',null,names[index]),
+   h('div',{className:'avOptions'+(palette?' avPalette':''),role:'group','aria-label':names[index]},
+   Array.from({length:limits[key]},(_,i)=>{
+    const preview=option(p,index,i),selected=p[index]===i
+    const label=names[index]+' '+(!i&&none.has(index)?'байхгүй':i+1)
+    return btn(label,()=>change(preview),{key:i,'aria-pressed':selected},
+     palette?h('span',{style:{background:palette[i]}},selected&&icon('check')):h(Portrait,{p:preview,size:'100%',tile:key}))
+   })))
+ }
+ const title=existing?'Аватар засах':'Аватар үүсгэх'
+ return h('dialog',{ref,className:'avStudio','aria-label':title,onCancel:e=>{e.preventDefault();if(!busy)close()},
+ onKeyDown:e=>{if(!busy&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();step(e.shiftKey?1:-1)}}},
+ h('div',{className:'avDesk'},
+ h('div',{className:'avBar'},
+  tool('back','Буцах',close),h('strong',null,title),
+  h('div',{className:'avHistory'},tool('undo','Буцаах',()=>step(-1),!at),tool('redo','Давтах',()=>step(1),at===list.length-1)),
+  tool('shuffle','Санамсаргүй сонгох',randomize),
+  btn('Хадгалах',commit,{className:'avSave'},h(R.Fragment,null,icon('check'),busy?'…':'Хадгалах'))),
+ h('div',{className:'avLayout'},
+  btn('Гараа даллах',()=>actor.current?.play('greeting'),{className:'avStage',title:'Гараа даллах',style:{backgroundColor:colors.bg[p[16]]}},
+   h(R.Fragment,null,ornaments(),h(Portrait,{p,size:'100%',banner:true,studio:true,actor}),h('span',{className:'avHello'},icon('wave')))),
+  h('div',{className:'avControls'},
+   h('div',{className:'avCategories',ref:tabs,role:'tablist','aria-label':'Ангилал',onKeyDown:navigate},
+    groups.map(([label],i)=>btn(label,()=>choose(i),{key:i,id:id+i,role:'tab','aria-controls':id+'options',title:label,'aria-selected':tab===i,tabIndex:tab===i?0:-1},icon(i)))),
+   h('div',{className:'avPane',role:'tabpanel',id:id+'options','aria-labelledby':id+tab,ref:panel,tabIndex:0},
+    groups[tab][1].map(section)))),
+ error&&h('div',{role:'alert'},'Хадгалж чадсангүй. Дахин оролдоорой.')))
 }
 },
 "src/main":function(module,exports,require){
