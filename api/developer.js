@@ -1,4 +1,4 @@
-// Vercel Node function. No Admin key. Firestore still evaluates the caller's rules.
+// Owner actions require the verified Google identity. Gifts use Admin on the server.
 const {verify,createHash}=require('node:crypto');
 const project='dinolingo-e1d84', ownerHash='556313c10defc77c5998ff93258f083a79ffa97eda37199889b069ab43aa0675';
 const assert=(ok,status=403)=>{if(!ok)throw Object.assign(Error(),{status})};
@@ -39,6 +39,7 @@ module.exports=async function(req,res){
   assert(/^Bearer [\w.-]+$/.test(bearer),401);
   const c=await identity(bearer.slice(7)),b=req.body;
   if(b?.action==='verify')return res.status(200).json({uid:c.sub,expires:c.exp});
+  if(b?.action==='gift')return res.status(200).json({uid:c.sub,settings:await require('../lib/maintenance').gift(b)});
   if(['settings','switch','add','remove'].includes(b?.action))return res.status(200).json({uid:c.sub,settings:await require('../lib/maintenance').manage(b)});
   return res.status(403).json({error:"preview_only"});
  }catch(e){res.status(e.status||503).json({error:'denied'})}
