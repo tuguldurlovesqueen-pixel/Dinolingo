@@ -19,7 +19,7 @@ module.exports=async(req,res)=>{
     }
     if(!cron&&(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')))
       return res.status(405).end()
-    if(!cron&&!['view','board','sync'].includes(req.body?.action))return res.status(403).json({error:"read_only"})
+    if(!cron&&!['view','join','sync'].includes(req.body?.action))return res.status(403).json({error:"read_only"})
     if(!app){
       const key=JSON.parse(process.env.DINOLINGO_ADMIN_JSON)
       if(key.project_id!=='dinolingo-e1d84')throw Error('Project mismatch')
@@ -36,12 +36,11 @@ module.exports=async(req,res)=>{
     }
     if(!req.body||JSON.stringify(req.body).length>4096)return res.status(400).end()
     const rewards=require('../lib/rewards').rewards(getFirestore(app))
-    if(req.body.action==='board')return res.json(await rewards.board(user))
+    await league.advance()
     if(req.body.action==='sync'){
       if(!user)return res.status(401).end()
       return res.json(await rewards.update(user,req.body))
     }
-    await league.advance()
     res.json(await league.request(user,req.body))
   }catch(e){
     if(!e.status)console.error('Weekly operation failed',e.code||e.name)

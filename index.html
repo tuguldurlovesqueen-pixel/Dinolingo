@@ -2396,7 +2396,7 @@ transition:translate .15s ease-out,box-shadow .15s ease-out,filter .15s}
 .rankStats strong{font-size:24px}
 .rankJoin{justify-content:center;padding:32px 20px;gap:28px}
 .rankJoin h2{margin-bottom:7px}
-.rankJoin .primary{margin-top:7px}
+.rankJoin .primary{margin-top:7px;flex-shrink:0;white-space:normal}.rankJoin p{line-height:1.5;margin:0;color:var(--muted)}
 .weeklyRow{display:grid;grid-template-columns:26px 36px minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px 7px;margin:6px 0;border-left:4px solid;border-radius:10px;overflow-wrap:anywhere}
 .weeklyRow img,.weeklyRow .initial{width:36px;height:36px;border-radius:50%;background:#1cb0f625;display:grid;place-items:center}
 .weeklyRow small{font-size:12px;font-weight:650}
@@ -3480,14 +3480,14 @@ const account = (() => {
     const headers={'Content-Type':'application/json'}
     if(user){
       check()
-      if(!['view','board','sync'].includes(body.action))throw Error()
+      if(!['view','join','sync'].includes(body.action))throw Error()
       headers.Authorization='Bearer '+await user.getIdToken()
-    }else if(!['view','board'].includes(body.action))throw Error()
+    }else if(body.action!=='view')throw Error()
     const r=await fetch('/api/weekly',{method:'POST',cache:'no-store',redirect:'error',headers,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)})
     if(!r.ok)throw Error()
     const result=await r.json();if(user){check();if(leaving)throw Error()}return result
   }
-  return Object.freeze({dev,read,change,weekly,readOnlyLeague:true,get isGoogle(){return !!user;},
+  return Object.freeze({dev,read,change,weekly,get isGoogle(){return !!user;},
     get email(){return user?.email||''},get label(){return user ? (read('dl-name') || user.displayName || user.email || 'Хэрэглэгч') : 'GUEST';},
     rename(v){const n=String(v||'').trim().slice(0,20);if(!user || !n)return false;change('dl-name',n);dispatchEvent(new CustomEvent('dl-name'));return true;},
     async leave(){
@@ -3537,12 +3537,10 @@ const account = (() => {
 <style>
 #root[hidden]{display:none!important}
 
-.giftForm,.giftKinds,.rankTabs{display:grid;gap:10px;min-width:0}
+.giftForm,.giftKinds{display:grid;gap:10px;min-width:0}
 .giftKinds{grid-template-columns:repeat(3,minmax(0,1fr))}
 .giftKinds button{display:grid;justify-items:center;align-content:center;padding:8px 2px;font-size:14px;overflow-wrap:anywhere}
-.rankTabs{grid-template-columns:1fr 1fr;margin:18px 0}
-.rankTabs button{border:2px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;padding:12px;font-weight:850}
-.giftKinds button[aria-pressed=true],.rankTabs button[aria-pressed=true]{border-color:#1cb0f6;color:#159edb;background:#1cb0f61a}
+.giftKinds button[aria-pressed=true]{border-color:#1cb0f6;color:#159edb;background:#1cb0f61a}
 .siteControl button.sendGift,.giftDialog button{color:#154600;background:#92df09;border:none;border-radius:18px;box-shadow:0 5px #508609;font-weight:1000;width:100%;padding:15px;font-size:19px}
 dialog.giftDialog{animation:none;margin:auto;padding:28px 22px 34px;box-sizing:border-box;width:min(390px,92vw);max-height:92dvh;border:3px solid #425962;border-radius:32px;background:#1b2d33;color:white;font:900 19px/1.45 system-ui;text-align:center;overflow-wrap:anywhere}
 .giftDialog::backdrop{background:#08181ee3}
@@ -21245,7 +21243,7 @@ exports.t = {
     "Алмаз",
   ],
   leagueName: "лиг",
-  leagueEmpty: "Google бүртгэлийн хичээлийн болон бэлгийн XP чансаанд орно.",
+  leagueEmpty: "Чансаанд долоо хоног бүр өөрөө бүртгүүлнэ.",
   encourage: "Хамтдаа чадна!",
   encourageText: "Өнөөдрийн жижиг алхам бүр чухал.",
   xp: "XP",
@@ -22687,7 +22685,7 @@ function Dashboard() {
             className: "leagueinfo",
             children: [
               (0, jsx_runtime_1.jsx)(Art_1.Art, { name: "league", size: 51 }),
-              (0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsxs)("strong", { children: [mn_1.t.leagues[0], " ", mn_1.t.leagueName] }), (0, jsx_runtime_1.jsx)("small", { children: mn_1.t.leagueEmpty })] }),
+              (0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsxs)("strong", { children: ["Энэ долоо хоногийн чансаа"] }), (0, jsx_runtime_1.jsx)("small", { children: mn_1.t.leagueEmpty })] }),
             ],
           }),
         ],
@@ -23239,81 +23237,56 @@ function Practice() {
  tile("heart","Зүрх нөхөх",full?"Зүрх дүүрсэн байна. Нээлттэй хичээлүүдээсээ дасгал хийж болно.":"Нээлттэй хичээлүүдийн асуултаар дасгал хийж, 1 зүрх нөхөөрэй.",full?"Дасгал хийх":"1 зүрх нөхөх","/lesson/heart-practice",p.hearts+" / "+max)));
 }
 function League(){
- const h=react_1.createElement,t=mn_1.t,art=(name,size)=>h(Art_1.Art,{name,size})
- const [all,period]=react_1.useState(true)
- const [tier,choose]=react_1.useState(null),[data,set]=react_1.useState(null),[error,fail]=react_1.useState(false)
+ const h=react_1.createElement,art=(name,size)=>h(Art_1.Art,{name,size})
+ const [data,set]=react_1.useState(null),[error,fail]=react_1.useState(""),[busy,wait]=react_1.useState(false)
  const [version,reload]=react_1.useReducer(n=>n+1,0)
  react_1.useEffect(()=>{
-   let live=true, timer
+   let live=true,timer
    async function read(){
+     let delay=60000
      try{
-       const result=await account.weekly(all?{action:"board"}:{action:"view",tier})
-       if(live){set(result);fail(false)}
-     }catch{if(live)fail(true)}
-     if(live)timer=setTimeout(read,30000)
+       const result=await account.weekly({action:"view"})
+       if(live){set(result);fail("");delay=Math.max(250,Math.min(delay,result.end-result.now))}
+     }catch{if(live){set(null);fail("Чансааг шинэчилж чадсангүй.")}}
+     if(live)timer=setTimeout(()=>{if(!document.hidden)read()},delay)
    }
    read()
-   const refresh=()=>reload()
+   const refresh=()=>{if(!document.hidden)reload()}
    window.addEventListener("dl-score",refresh)
-   return ()=>{live=false;clearTimeout(timer);window.removeEventListener("dl-score",refresh)}
- },[tier,version,all])
- const league=tier??data?.tier??0,rows=data?.rows||[],last=data?.previous
- const minutes=data?Math.ceil((data.end-data.now)/60000):0
+   document.addEventListener("visibilitychange",refresh)
+   return ()=>{live=false;clearTimeout(timer);window.removeEventListener("dl-score",refresh);document.removeEventListener("visibilitychange",refresh)}
+ },[version])
+ async function join(){
+   if(busy||!data||data.joined||!account.isGoogle)return
+   wait(true)
+   try{
+    await account.weekly({action:"join",w:data.w})
+    set(null);reload()
+   }catch{fail("Бүртгэж чадсангүй. Чансааг шинэчлээд дахин оролдоорой.")}
+   finally{wait(false)}
+ }
+ const rows=data?.rows||[],minutes=data?Math.ceil((data.end-data.now)/60000):0
  const count=data?Math.floor(minutes/1440)+" өдөр "+Math.floor(minutes%1440/60)+" цаг "+minutes%60+" минут үлдлээ":"…"
- const status=m=>m>0?"Цол ахих":m<0?"Цол буурах":"Цол хэвээр үлдэх"
  return h("div",{className:"studyHub"},
  h("header",{className:"studyCover rankCover"},
- h("div",null,h("small",null,all?"НИЙТ XP":"ДОЛОО ХОНОГИЙН ЛИГ"),h("h1",null,"Чансаа"),h("b",null,all?"Бүх цаг үе":count)),
+ h("div",null,h("small",null,"ЭНЭ ДОЛОО ХОНОГИЙН"),h("h1",null,"Чансаа"),h("b",null,count)),
  h("aside",{"aria-hidden":true},art("cup",145))),
- h("div",{className:"rankTabs"},["Нийт XP","Долоо хоног"].map((label,i)=>h("button",{key:i,"aria-pressed":all===(i===0),onClick:()=>{if(all!==(i===0)){period(i===0);set(null);fail(false)}}},label))),
- !all&&h("div",{className:"rankStats"},...[["energy","Энэ долоо хоногт",data?.xp],["bolt","Өнөөдөр",data?.today]].map(([icon,label,n])=>
- h("div",{key:icon},art(icon,40),h("div",null,h("small",null,label),h("strong",null,(n??"–")+" XP"))))),
- h("section",{className:"rankBoard"},
- !all&&h("div",{className:"rankSelect"},art("league",46),h("h2",null,t.leagues[league]+" "+t.leagueName),
- h("select",{"aria-label":t.league,value:league,onChange:e=>{choose(+e.target.value);set(null);fail(false)}},t.leagues.map((name,i)=>h("option",{value:i,key:i},name)))),
- error&&h("p",{role:"alert"},"Чансааг шинэчилж чадсангүй. ",h("button",{onClick:()=>reload()},"Дахин оролдох")),
+ error&&h("p",{role:"alert"},error," ",h("button",{onClick:()=>reload()},"Шинэчлэх")),
  !data&&!error&&h("p",{role:"status"},"Уншиж байна…"),
- data&&h(react_1.Fragment,null,
+ data&&!data.joined&&h("section",{className:"rankJoin"},
+  h("div",null,h("h2",null,"Энэ долоо хоногт оролцох уу?"),
+    h("p",null,account.isGoogle?"Бүртгүүлснээс хойш авсан хичээлийн болон бэлгийн XP-г тооцно. Даваа гараг бүр шинээр бүртгүүлнэ.":"Чансаанд оролцохын тулд Google бүртгэлээрээ нэвтэрнэ үү.")),
+  account.isGoogle&&h("button",{className:"primary",disabled:busy,onClick:join},busy?"Бүртгэж байна…":"Чансаанд оролцох")),
+ data?.joined&&h("div",{className:"rankStats"},...[["energy","Энэ долоо хоногт",data.xp],["bolt","Өнөөдөр",data.today]].map(([icon,label,n])=>
+ h("div",{key:icon},art(icon,40),h("div",null,h("small",null,label),h("strong",null,n+" XP"))))),
+ data&&h("section",{className:"rankBoard"},
  h("h3",null,"Оролцогчид · "+rows.length),
  !rows.length&&h("p",null,"Одоогоор оролцогч алга."),
- rows.map(r=>h("div",{key:r.rank,className:"weeklyRow",style:{borderLeftColor:r.move>0?"#58b900":r.move<0?"#fa5555":"var(--line)",background:r.me?"#1cb0f620":""}},
+ rows.map(r=>h("div",{key:r.rank,className:"weeklyRow",style:{borderLeftColor:r.me?"#1cb0f6":"var(--line)",background:r.me?"#1cb0f620":""}},
  h("b",null,r.xp&&r.rank<=3?["🥇","🥈","🥉"][r.rank-1]:r.rank),
  r.avatar?h("img",{src:r.avatar,alt:"",referrerPolicy:"no-referrer"}):h("b",{className:"initial"},r.name[0]),
- h("div",null,h("strong",null,r.name),r.me&&h("small",null," · Таны байр"),!all&&h("small",{style:{display:"block"}},status(r.move))),
- h("b",null,r.xp+" XP",!!r.amount&&h("small",{style:{display:"block"}},"≈ "+r.amount+" 💎")))),
- !all&&h("p",null,h("small",null,rows.some(r=>r.amount)?"Алмаазны тоо урьдчилсан тооцоо.":"3 хүн оноо авбал эхний 3 байрт алмааз олгоно.")),
- last&&h("p",null,"Өнгөрсөн долоо хоног · "+t.leagues[last.tier]+" · "+(last.rank?last.rank+"-р байр · ":"")+last.xp+" XP · "+status(last.move)),
- h("p",null,t.leagueEmpty),
- data.joined&&league!==data.home&&h("button",{className:"primary wide",onClick:()=>{set(null);choose(null)}},"Миний лиг"))))
-}
-exports.WeeklyChest=function WeeklyChest(){
- const h=react_1.createElement,loc=router_1.useLocation()
- const [gift,set]=react_1.useState(null),[state,change]=react_1.useState("")
- react_1.useEffect(()=>{
-   if(account.readOnlyLeague||!account.isGoogle||account.dev.on||gift)return
-   let live=true
-   function check(){if(!document.hidden)account.weekly({action:"status"}).then(r=>{if(live&&r.chest){set(r.chest);change("")}}).catch(()=>{})}
-   check()
-   document.addEventListener("visibilitychange",check)
-   return ()=>{live=false;document.removeEventListener("visibilitychange",check)}
- },[loc.pathname==="/league",!!gift&&state==="done"])
- if(!gift||account.dev.on)return null
- const done=state==="done",busy=state==="busy"
- function close(){if(!busy)set(null)}
- async function open(){
-   if(done)return close()
-   change("busy")
-   try{await account.weekly({action:"claim",w:gift.w});change("done")}
-   catch{change("error")}
- }
- return h(UI_1.Modal,{title:"Долоо хоногийн шагнал",onClose:close},
- h("div",{className:"treasure "+(done?"collected":"unsealed")},
- h("div",{className:"treasureScene"},h("small",null,mn_1.t.leagues[gift.tier]+" лиг"),
- h("div",{className:"lootArt"},h(Art_1.Art,{name:done?"chest-open":"chest",size:124})),
- h("strong",null,h(Art_1.Art,{name:"gem",size:24}),gift.amount+" алмааз")),
- h("h3",{role:"status"},done?"Шагналаа авлаа!":"Баяр хүргэе! Та долоо хоногийн чансаанд "+gift.rank+"-р байр эзэллээ!"),
- state==="error"&&h("p",null,"Дахин оролдоно уу."),
- h("button",{className:"primary wide",disabled:busy,onClick:open},done?"Хаах":"Шагналаа авах")))
+ h("div",null,h("strong",null,r.name),r.me&&h("small",null," · Таны байр")),
+ h("b",null,r.xp+" XP")))))
 }
 function Quests() {
  const h=react_1.createElement, p=game_1.useGame(game_1.current), claim=game_1.useGame(s=>s.claim);
@@ -25130,7 +25103,7 @@ function GiftControl(){
    }finally{wait(false)}
  }
  return h('section',{className:'siteControl'},
-  h('h2',null,'Бэлэг илгээх'),h('small',null,'Зөвхөн Developer · Бодит үлдэгдэлд нэмэгдэнэ. XP чансаанд орно.'),
+  h('h2',null,'Бэлэг илгээх'),h('small',null,'Зөвхөн Developer · Бодит үлдэгдэлд нэмэгдэнэ. Бүртгүүлсэн оролцогчийн XP чансаанд орно.'),
   h('form',{onSubmit:send,className:'giftForm'},
    h('div',{className:'siteRow'},h('input',{type:'email',required:true,'aria-label':'Хүлээн авагч',value:email,placeholder:'name@gmail.com',disabled:busy,onChange:e=>setEmail(e.target.value)}),B('Өөртөө',()=>setEmail(account.email),{disabled:busy})),
    h('div',{className:'giftKinds'},Object.entries(rewardsList).map(([k,[title,name]])=>B([h(require('src/Art').Art,{key:k,name,size:30}),title],()=>choose(k),{key:k,disabled:busy,'aria-pressed':kind===k}))),
@@ -25171,7 +25144,7 @@ exports.GiftInbox=function GiftInbox(){
      if(Owner.on)Owner.update(v=>({...v,hearts:Math.max(0,v.hearts+next.hearts-live.hearts),gems:Math.max(0,v.gems+next.gems-live.gems),bonusXP:next.bonusXP}));
     }
     if(debits.length)again=true;
-    if(result.notice||p!==live||location.hash==='#/league')dispatchEvent(new Event('dl-score'));
+    if(result.notice||p!==live||next.bonusXP!==(live.bonusXP||0))dispatchEvent(new Event('dl-score'));
    }catch{console.warn('Dinolingo: бэлэг, XP-г дахин синк хийнэ.')}
    finally{busy=false;if(again){again=false;setTimeout(sync,100)}}
   }
@@ -25300,7 +25273,7 @@ function App() {
 (0, client_1.createRoot)(document.getElementById("root")).render(
   (0, jsx_runtime_1.jsx)(react_1.StrictMode, {
     children: (0, jsx_runtime_1.jsx)(router_1.HashRouter, {
-      children: (0, react_1.createElement)(react_1.Fragment, null, (0, jsx_runtime_1.jsx)(App, {}), (0, jsx_runtime_1.jsx)(Hub_1.WeeklyChest, {}), (0, jsx_runtime_1.jsx)(require('src/real').GiftInbox, {})),
+      children: (0, react_1.createElement)(react_1.Fragment, null, (0, jsx_runtime_1.jsx)(App, {}), (0, jsx_runtime_1.jsx)(require('src/real').GiftInbox, {})),
     }),
   })
 );
