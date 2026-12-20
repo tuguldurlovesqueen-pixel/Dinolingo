@@ -2399,6 +2399,11 @@ transition:translate .15s ease-out,box-shadow .15s ease-out,filter .15s}
 .rankJoin .primary{margin-top:7px;flex-shrink:0;white-space:normal}.rankJoin p{line-height:1.5;margin:0;color:var(--muted)}
 .weeklyRow{display:grid;grid-template-columns:26px 36px minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px 7px;margin:6px 0;border-left:4px solid;border-radius:10px;overflow-wrap:anywhere}
 .weeklyRow img,.weeklyRow .initial{width:36px;height:36px;border-radius:50%;background:#1cb0f625;display:grid;place-items:center}
+.weeklyPrize,.prizeEstimate{display:flex;align-items:center;gap:6px}
+.weeklyPrize{font-size:14px;line-height:1.45;color:var(--muted);margin:10px 0 18px}
+.weeklyPrize img{flex-shrink:0}
+.weeklyRow .prizeEstimate{justify-content:flex-end;color:#159edb;gap:3px;margin-top:3px}
+.weeklyRow .prizeEstimate img{width:16px;height:16px;background:none}
 .weeklyRow small{font-size:12px;font-weight:650}
 .weeklyRow>b:last-child{text-align:right;white-space:nowrap}
 .rankSelect{flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:15px}
@@ -23281,12 +23286,14 @@ function League(){
  h("div",{key:icon},art(icon,40),h("div",null,h("small",null,label),h("strong",null,n+" XP"))))),
  data&&h("section",{className:"rankBoard"},
  h("h3",null,"Оролцогчид · "+rows.length),
+ h("p",{className:"weeklyPrize"},art("gem",22),rows.some(r=>r.amount)?"Эхний 3 байрны шагнал оролцогчдын тооноос хамаарч өөрчлөгдөнө.":"3-аас доошгүй хүн XP авбал эхний 3 байр эрдэнийн чулуугаар шагнуулна."),
  !rows.length&&h("p",null,"Одоогоор оролцогч алга."),
  rows.map(r=>h("div",{key:r.rank,className:"weeklyRow",style:{borderLeftColor:r.me?"#1cb0f6":"var(--line)",background:r.me?"#1cb0f620":""}},
  h("b",null,r.xp&&r.rank<=3?["🥇","🥈","🥉"][r.rank-1]:r.rank),
  r.avatar?h("img",{src:r.avatar,alt:"",referrerPolicy:"no-referrer"}):h("b",{className:"initial"},r.name[0]),
  h("div",null,h("strong",null,r.name),r.me&&h("small",null," · Таны байр")),
- h("b",null,r.xp+" XP")))))
+ h("b",null,r.xp+" XP",r.amount>0&&h("small",{className:"prizeEstimate"},"≈ "+r.amount,art("gem",16)))))))
+
 }
 function Quests() {
  const h=react_1.createElement, p=game_1.useGame(game_1.current), claim=game_1.useGame(s=>s.claim);
@@ -25163,6 +25170,7 @@ exports.GiftInbox=function GiftInbox(){
  return h('dialog',{ref:modal,role:'dialog',className:'giftDialog','aria-labelledby':'congrats',onCancel:dismiss},
    h('div',{className:'giftArt','aria-hidden':true},h('span',null,'✦'),h(require('src/Art').Art,{name,size:108}),h('span',null,'✦')),
    h('h2',{id:'congrats'},'Баяр хүргэе!'),
+   gift.source==='weekly'?h('p',null,'Та долоо хоногийн чансаанд ',h('b',{style:{color:'#ffce26'}},gift.rank+'-р байр'),' эзэлж, ',h('b',{style:{color}},rewardText(gift.kind,gift.amount)),' авлаа!'):
    h('p',null,'Developer ',h('b',{style:{color:'#91df37'}},'JustTugo'),' танд ',h('br'),h('b',{style:{color}},rewardText(gift.kind,gift.amount)),' бэлэглэлээ!'),
    h('button',{onClick:dismiss},'АВАХ'));
 };
