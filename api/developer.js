@@ -35,9 +35,11 @@ module.exports=async function(req,res){
  try{
   assert(req.method==='POST',405);
   const bearer=req.headers.authorization||'';
+  if(req.body?.action==='access')return res.status(200).json(await require('../lib/maintenance').access(bearer));
   assert(/^Bearer [\w.-]+$/.test(bearer),401);
   const c=await identity(bearer.slice(7)),b=req.body;
   if(b?.action==='verify')return res.status(200).json({uid:c.sub,expires:c.exp});
+  if(['settings','switch','add','remove'].includes(b?.action))return res.status(200).json({uid:c.sub,settings:await require('../lib/maintenance').manage(b)});
   return res.status(403).json({error:"preview_only"});
  }catch(e){res.status(e.status||503).json({error:'denied'})}
 };

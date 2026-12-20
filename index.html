@@ -3204,7 +3204,42 @@ const account = (() => {
     appId: "1:980191159621:web:0907c4c7ce2825b0c94a2c"
   };
   const $ = id => document.getElementById(id);
-  const maintenanceEnabled = true;
+  let accessMode=null,accessPending=false,previewing=false,accessTimer;
+  function resumeSite(){
+    $('maintenance').hidden=true;
+    $('root').hidden=false;
+    $('root').inert=false;
+    if(!mounted)enter(accessMode);
+  }
+  async function refreshAccess(){
+    if(!accessMode||leaving||accessPending||previewing)return;
+    accessPending=true;
+    clearTimeout(accessTimer);
+    try{
+      if(accessMode==='google'){
+        if(!same()){location.reload();return}
+        if(ownerOK()){resumeSite();return}
+      }
+      const headers={'Content-Type':'application/json'};
+      if(user)headers.Authorization='Bearer '+await limit(user.getIdToken(),10000);
+      const response=await fetch('/api/developer',{method:'POST',cache:'no-store',redirect:'error',headers,
+        body:JSON.stringify({action:'access'}),signal:AbortSignal.timeout(12000)});
+      if(!response.ok)throw Error();
+      const result=await response.json();
+      if(leaving||previewing||user&&!same())return;
+      if(result.allowed===true)resumeSite();
+      else maintenance();
+    }catch{if(!leaving&&!previewing)maintenance(true)}
+    finally{
+      accessPending=false;
+      if(!leaving&&!ownerOK())accessTimer=setTimeout(()=>{if(!document.hidden)refreshAccess()},45000);
+    }
+  }
+  function beginGuest(){
+    if(accessMode||busy||mounted)return;
+    user=null;accessMode='guest';screen('loadingProgress');
+    refreshAccess();
+  }
   function maintenance(retry=false){
     clearTimeout(statusTimer);
     $('root').hidden=true;
@@ -3212,9 +3247,8 @@ const account = (() => {
     $('login').hidden=true;
     $('maintenance').hidden=false;
     $('gateRetry').hidden=!retry;
-    $('gateExit').textContent=user?'Данс солих':'Буцах';
     $('gateStatus').textContent=retry?'Эрх шалгаж чадсангүй. Дахин оролдоно уу.':'';
-    $('gateExit').focus({preventScroll:true});
+    if(!$('maintenance').contains(document.activeElement))$('gateExit').focus({preventScroll:true});
   }
   const game = 'dinolingo-v1', section = 'dinolingo-section';
   let user, sdk, auth, setup;
@@ -3312,6 +3346,7 @@ const account = (() => {
     try{store().setState({})}finally{muting=false}
   }
   function revoke(){
+    if(grant&&mounted&&!leaving){previewing=false;maintenance(true);setTimeout(refreshAccess,0)}
     epoch++;clearTimeout(leaseTimer);trial=null;grant=null;signal();
   }
   async function founderRequest(body){
@@ -3323,7 +3358,7 @@ const account = (() => {
       headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
     if(run!==epoch||!same()||person!==user||leaving)throw Error();
     if([401,403].includes(response.status)){revoke();throw Object.assign(Error(),{denied:response.status===403})}
-    if(!response.ok)throw Error();
+    if(!response.ok)throw Object.assign(Error(),{status:response.status});
     const result=await response.json();
     if(result.uid!==person.uid||run!==epoch||!same())throw Error();
     return result;
@@ -3348,15 +3383,20 @@ const account = (() => {
       return true;
     }catch(error){
       revoke();
-      if(maintenanceEnabled&&!leaving)maintenance(!error.denied);
+      if(!leaving&&mounted){previewing=false;maintenance(true);refreshAccess()}
       return false;
     }
     finally{
       checking=false;clearTimeout(leaseTimer);
-      if(same()&&!leaving&&(!maintenanceEnabled||grant))leaseTimer=setTimeout(authorize,grant?Math.max(5000,Math.min(300000,grant.expires*1000-Date.now()-30000)):60000);
+      if(same()&&!leaving&&grant)leaseTimer=setTimeout(authorize,grant?Math.max(5000,Math.min(300000,grant.expires*1000-Date.now()-30000)):60000);
     }
   }
   const dev=Object.freeze({
+    async site(body){
+      if(!ownerOK())throw Error();
+      return (await founderRequest(body)).settings;
+    },
+    preview(){if(ownerOK()){previewing=true;maintenance()}},
     get allowed(){return ownerOK()}, get on(){return testing()}, get mute(){return muting},
     current(){return testing()?trial.live:null},
     toggle(){if(ownerOK())setMode(!trial,true)},
@@ -3367,9 +3407,13 @@ const account = (() => {
     update(fn){if(!testing())return;trial.live=fn(trial.live);signal()},
 
   });
-  window.addEventListener('online',()=>{if(mounted&&$('maintenance').hidden)authorize()});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mounted&&same()&&$('maintenance').hidden)authorize()});
-
+  function recheck(){
+    if(document.hidden||leaving||previewing||!accessMode)return;
+    if(grant)authorize();else refreshAccess();
+  }
+  window.addEventListener('online',recheck);
+  document.addEventListener('visibilitychange',recheck);
+  window.addEventListener('pageshow',e=>{if(e.persisted)recheck()});
   function change(name,value) {
     if(muting||(testing()&&name===section))return;
     if(user && (!same() || leaving))return;
@@ -3377,7 +3421,7 @@ const account = (() => {
   }
   function enter(mode) {
     if(mounted)return;
-    if(maintenanceEnabled&&(mode!=='google'||!ownerOK())){maintenance();return}
+    if(!mode||mode!==accessMode)return;
     if(mode==='google')check();
     localStorage.setItem('dl-test-mode',mode);sessionStorage.removeItem('dl-test-mode');
     clearTimeout(statusTimer);
@@ -3391,8 +3435,7 @@ const account = (() => {
     __req('src/main');mounted=true;
     $('login').hidden=true;
     if(mode==='google'){
-      if(!maintenanceEnabled)authorize();
-      else if(read('dl-dev-mode')==='1')setMode(true,false);
+      if(ownerOK()&&read('dl-dev-mode')==='1')setMode(true,false);
       watch=sdk.onAuthStateChanged(auth,()=>{
         if(!leaving&&!same()){
           revoke();
@@ -3424,11 +3467,10 @@ const account = (() => {
       }
       screen('loadingProgress');
       user=person;check();
-      if(maintenanceEnabled){
-        localStorage.setItem('dl-test-mode','google');
-        if(!await authorize()){if($('maintenance').hidden)maintenance(true);return}
-      }
-      enter('google');
+      localStorage.setItem('dl-test-mode','google');
+      await authorize();
+      accessMode='google';
+      await refreshAccess();
     }catch(e){
       if(!restore || (e.code && e.code.startsWith?.('auth/') && e.code!=='auth/network-request-failed'))sessionStorage.removeItem('dl-test-google-redirect');
       screen('recoverableError','Аккаунтыг нээж чадсангүй. Сүлжээгээ шалгаад дахин оролдоорой.');
@@ -3461,6 +3503,11 @@ const account = (() => {
       try{initColors()}catch{loginTheme()}
       $('gateRetry').onclick=()=>location.reload();
       $('gateExit').onclick=async()=>{
+        if(previewing){
+          previewing=false;
+          if(ownerOK()){resumeSite();$('sitePreview')?.focus()}else refreshAccess();
+          return;
+        }
         $('gateExit').disabled=true;
         try{
           leaving=true;watch?.();revoke();
@@ -3474,7 +3521,7 @@ const account = (() => {
       const retry=()=>{if(!sdk)location.reload();else sign()};
       $('retry').onclick=retry;
       $('offline-guest').onclick=$('guest').onclick=()=>{
-        if(!busy&&!mounted&&!auth?.currentUser){user=null;enter('guest')}
+        if(!busy&&!mounted&&!auth?.currentUser)beginGuest();
       };
       addEventListener('online',()=>{
         if(!mounted&&$('login').dataset.state==='recoverableError')retry();
@@ -3482,12 +3529,25 @@ const account = (() => {
       let mode;
       try{mode=localStorage.getItem('dl-test-mode')||sessionStorage.getItem('dl-test-mode')}
       catch{screen('recoverableError','Хөтчийн хадгалах тохиргоог шалгаарай.');return}
-      if(mode==='guest'&&!sessionStorage.getItem('dl-test-google-redirect'))enter('guest');
+      if(mode==='guest'&&!sessionStorage.getItem('dl-test-google-redirect'))beginGuest();
       else if(mode==="google"||sessionStorage.getItem("dl-test-google-redirect"))sign();else screen("signedOut");
     }});
 })();
 </script>
 <style>
+#root[hidden]{display:none!important}
+.siteControl{padding:16px;border:2px solid var(--line);border-radius:18px;display:grid;gap:12px;min-width:0;margin:14px 0;text-align:left}
+.siteControl .siteRow{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.siteControl small{line-height:1.45;overflow-wrap:anywhere}
+.siteControl button{min-height:44px;border:2px solid var(--line);padding:8px 14px;border-radius:14px;background:var(--surface);color:var(--ink);font-weight:800;cursor:pointer}
+.siteControl button:disabled{opacity:.55}
+.siteControl [role=switch]{display:flex;align-items:center;gap:9px}
+.siteControl [role=switch] i{border-radius:20px;background:#8796a0;width:42px;padding:3px}
+.siteControl [role=switch] i:before{content:"";display:block;background:white;width:18px;height:18px;border-radius:50%}
+.siteControl [aria-checked=true] i{background:#54bb12}
+.siteControl [aria-checked=true] i:before{transform:translateX(18px)}
+.siteControl form input{flex:1;min-width:120px;width:100%;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:10px;font-size:16px}
+.siteControl .siteRow span{overflow-wrap:anywhere;min-width:0;flex:1}
 #maintenance:not([hidden]){position:fixed;inset:0;z-index:2147483646;overflow:auto;overscroll-behavior:contain;color:white;background:#193746;text-align:center}
 #maintenance .shop-room{height:100%;display:grid;grid-template-rows:1.45fr 1fr;background:radial-gradient(ellipse at top,#35576a,#193746 85%)}
 #maintenance .workshop{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 75%,#208480,#0d5356 72%,#093f47);box-shadow:inset 0 -9px #0a4045,inset 0 -16px #196c69;overflow:hidden;min-height:255px}
@@ -3572,7 +3632,7 @@ const account = (() => {
 <h1 id="repairTitle">Вэбсайтыг сайжруулж байна :)</h1>
 <p>Хичээлүүд түр хаалттай байна. Дараа дахин зочлоорой!</p>
 <p role="status" id="gateStatus"></p>
-<nav><button id="gateRetry" hidden>Дахин шалгах</button><button id="gateExit">Данс солих</button></nav>
+<nav><button id="gateRetry" hidden>Дахин шалгах</button><button id="gateExit">Буцах</button></nav>
 </section></div>
 </main>
 <div id="root"></div>
@@ -24978,6 +25038,37 @@ function markTrialLesson(p,l,action){
  if(action==='reset')for(const q of l.questionIds)delete attempts[q];
  return {...p,lessons,sessions,attempts,mistakes:action==='reset'?(p.mistakes||[]).filter(q=>!l.questionIds.includes(q)):p.mistakes};
 }
+function SiteControl(){
+ const [data,set]=R.useState(null),[email,edit]=R.useState(''),[busy,wait]=R.useState(true),[msg,note]=R.useState('');
+ async function request(action,fields={}){
+   wait(true);note('');
+   try{
+     const result=await Owner.site({action,version:data?.version,...fields});
+     set(result);
+     if(action==='add')edit('');
+     if(action!=='settings')note('Хадгаллаа.');
+   }catch(e){
+     if(e.status!==400)set(null);
+     note(e.status===409?'Тохиргоо өөр төхөөрөмжөөс өөрчлөгдсөн. Дахин уншина уу.':e.status===400?'Хаяг болон жагсаалтын хэмжээг шалгана уу.':'Тохиргоонд холбогдсонгүй. Серверийн Firebase тохиргоог шалгана уу.');
+   }finally{wait(false)}
+ }
+ R.useEffect(()=>{request('settings')},[]);
+ const btn=(text,fn,attrs={})=>h('button',{type:'button',disabled:busy,onClick:fn,...attrs},text);
+ return h('section',{className:'siteControl','aria-label':'Сайтын тохиргоо'},
+   h('div',{className:'siteRow'},h('strong',null,'Засварын горим'),
+     data&&btn([h('i',{key:'knob','aria-hidden':true}),data.enabled?'Асаалттай':'Унтраалттай'],()=>{
+       if(confirm(data.enabled?'Туршилтын 9 асуултыг бүх хэрэглэгчид нээх үү?':'Зөвшөөрөлгүй хэрэглэгчдэд засварын дэлгэц харуулах уу?'))request('switch',{enabled:!data.enabled})
+     },{role:'switch','aria-checked':data.enabled,'aria-label':'Засварын горим'})),
+   h('small',null,'Энэ тохиргоо бүх хэрэглэгчид үйлчилнэ. Нээлттэй хуудсууд 45 секунд тутамд шинэчлэгдэнэ.'),
+   h('div',{className:'siteRow'},btn('Урьдчилж харах',()=>Owner.preview(),{id:'sitePreview',disabled:false}),btn('Шинэчлэх',()=>request('settings'))),
+   data&&h(R.Fragment,null,h('strong',null,'Туршилтад нэвтрэх эрх'),
+    h('small',null,'Эдгээр Google хаягаар засварын үед нэвтэрч болно. Хөгжүүлэгчийн эрх олгохгүй.'),
+    h('form',{className:'siteRow',onSubmit:e=>{e.preventDefault();if(!busy)request('add',{email})}},
+     h('input',{type:'email',required:true,placeholder:'name@gmail.com','aria-label':'Google хаяг',value:email,disabled:busy,onChange:e=>edit(e.target.value)}),
+     h('button',{type:'submit',disabled:busy||!email.trim()},'Нэмэх')),
+    data.emails.map(x=>h('div',{key:x,className:'siteRow'},h('span',null,x),btn('Хасах',()=>request('remove',{email:x}))))),
+   h('small',{role:'status'},busy?'Уншиж байна…':msg));
+}
 exports.Panel=function(){
  const mode=useDev(),p=G.useGame(G.current),go=Rt.useNavigate();
  const [sid,S]=R.useState('s1'),[unit,U]=R.useState(''),[id,L]=R.useState(''),[field,F]=R.useState('hearts'),[n,N]=R.useState('10'),[msg,M]=R.useState('');
@@ -25002,6 +25093,7 @@ exports.Panel=function(){
  }
  return h('section',{className:'pbox ownerPanel'},
   row(h('strong',null,'Хөгжүүлэгч'),h(Toggle)),
+  h(SiteControl),
   mode===2&&h(R.Fragment,null,
    h('small',null,'Туршилтын хуулбар · Унтраахад түр өөрчлөлтүүд арилна.'),
    row('Бүх хичээл',...locks(Ls)),
