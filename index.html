@@ -3485,7 +3485,7 @@ const account = (() => {
     const headers={'Content-Type':'application/json'}
     if(user){
       check()
-      if(!['view','join','sync'].includes(body.action))throw Error()
+      if(!['view','join','sync','avatar','saveAvatar'].includes(body.action))throw Error()
       headers.Authorization='Bearer '+await user.getIdToken()
     }else if(body.action!=='view')throw Error()
     const r=await fetch('/api/weekly',{method:'POST',cache:'no-store',redirect:'error',headers,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)})
@@ -3656,6 +3656,68 @@ dialog.giftDialog{animation:none;margin:auto;padding:28px 22px 34px;box-sizing:b
 </main>
 <div id="root"></div>
 <script>window.__DL={"section":1,"title":"Бүлэг 1","language":"mn-MN","question_count":9,"glossary":[],"units":[{"unit":1,"title":"Хэсэг 1","lessons":[{"lesson":1,"id":"test-u1-l1","title":"Туршилт","questions":[{"id":"test-1","number":1,"unit":1,"lesson":1,"type":"single_choice","type_mn":"Нэг зөв хариулт","question":"Асуулт 1","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"options":[{"id":"t1o0","text":"A"},{"id":"t1o1","text":"B"},{"id":"t1o2","text":"Зөв хариулт"},{"id":"t1o3","text":"D"}],"correct_option_ids":["t1o2"]},{"id":"test-2","number":2,"unit":1,"lesson":1,"type":"scenario_choice","type_mn":"Нөхцөл байдал шинжлэх","question":"Асуулт 2","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"context":"Нөхцөл байдлын жишээ.","options":[{"id":"t2o0","text":"A"},{"id":"t2o1","text":"Зөв хариулт"},{"id":"t2o2","text":"C"},{"id":"t2o3","text":"D"}],"correct_option_ids":["t2o1"]},{"id":"test-3","number":3,"unit":1,"lesson":1,"type":"short_answer","type_mn":"Богино хариулт","question":"Асуулт 3. Зөв хариулт гэж бичнэ үү.","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"input_mode":"text","accepted_answers":["Зөв хариулт"]},{"id":"test-4","number":4,"unit":1,"lesson":1,"type":"true_false","type_mn":"Үнэн / Худал","question":"Асуулт 4. Үнэн гэж сонгоно уу.","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"options":[{"id":"t4o0","text":"Үнэн"},{"id":"t4o1","text":"Худал"}],"correct_option_ids":["t4o0"]},{"id":"test-5","number":5,"unit":1,"lesson":1,"type":"matching","type_mn":"Холбох","question":"Асуулт 5. Ижил хосуудыг холбоно уу.","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"left_items":[{"id":"t5l0","text":"A"},{"id":"t5l1","text":"B"},{"id":"t5l2","text":"C"},{"id":"t5l3","text":"D"}],"right_items":[{"id":"t5r0","text":"A"},{"id":"t5r1","text":"B"},{"id":"t5r2","text":"C"},{"id":"t5r3","text":"D"}],"correct_pairs":[{"left_id":"t5l0","right_id":"t5r0"},{"left_id":"t5l1","right_id":"t5r1"},{"left_id":"t5l2","right_id":"t5r2"},{"left_id":"t5l3","right_id":"t5r3"}]},{"id":"test-6","number":6,"unit":1,"lesson":1,"type":"multiple_choice","type_mn":"Олон зөв хариулт","question":"Асуулт 6. Зөв хариултуудыг сонгоно уу.","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"options":[{"id":"t6o0","text":"Зөв хариулт 1"},{"id":"t6o1","text":"B"},{"id":"t6o2","text":"Зөв хариулт 2"},{"id":"t6o3","text":"D"}],"correct_option_ids":["t6o0","t6o2"]},{"id":"test-7","number":7,"unit":1,"lesson":1,"type":"ordering","type_mn":"Дараалал тогтоох","question":"Асуулт 7. Зөв дараалалд оруулна уу.","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"items":[{"id":"t7i0","text":"1"},{"id":"t7i1","text":"2"},{"id":"t7i2","text":"3"},{"id":"t7i3","text":"4"}],"correct_order":["t7i0","t7i1","t7i2","t7i3"]},{"id":"test-8","number":8,"unit":1,"lesson":1,"type":"classification","type_mn":"Ангилан ялгах","question":"Асуулт 8. Ангилан ялгана уу.","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"items":[{"id":"t8i0","text":"A1"},{"id":"t8i1","text":"A2"},{"id":"t8i2","text":"B1"},{"id":"t8i3","text":"B2"}],"categories":[{"id":"t8c0","text":"A"},{"id":"t8c1","text":"B"}],"correct_categories":[{"item_id":"t8i0","category_id":"t8c0"},{"item_id":"t8i1","category_id":"t8c0"},{"item_id":"t8i2","category_id":"t8c1"},{"item_id":"t8i3","category_id":"t8c1"}]},{"id":"test-9","number":9,"unit":1,"lesson":1,"type":"fill_blank","type_mn":"Хоосон зай нөхөх","question":"Асуулт 9. ___","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"options":[{"id":"t9o0","text":"A"},{"id":"t9o1","text":"B"},{"id":"t9o2","text":"Зөв хариулт"},{"id":"t9o3","text":"D"}],"correct_option_ids":["t9o2"]}]}]}]};</script>
+<style>
+.myprofile header{flex-wrap:wrap;gap:15px;padding:0 20px 20px;overflow:hidden}
+.avCover{position:relative;display:grid;place-items:center;overflow:hidden;background-image:radial-gradient(circle at 12% 115%,#ffffff36 0 23%,transparent 23.3%),radial-gradient(circle at 95% 0,#ffffff30 0 19%,transparent 19.3%)}
+.myprofile button.avCover{flex:0 0 calc(100% + 40px);height:clamp(180px,28vh,255px);margin:0 -20px;border:0;padding:0;border-radius:0}
+.avCover>svg{position:absolute;inset:0;margin:auto;max-width:100%}
+.avCover>b,.avDice{position:absolute;right:14px;top:14px;display:flex;gap:7px;align-items:center;color:#144761;background:#fff;padding:9px 13px;border-radius:15px;font-weight:900;box-shadow:0 3px #17526e40;font-size:14px}
+button.avCover:hover>b,.avDice:hover{background:#eefaff}
+button.avCover:focus-visible{outline:4px solid #1273bb;outline-offset:-5px}
+.myprofile .pidentity{flex:1 1 0}
+body:has(.avStudio[open]){overflow:hidden}
+dialog.avStudio{--outline:#e5e5e5;--active:#84d7fa;--wash:#ddf4ff;--hover:#f7f7f7;--paper:#fff;margin:auto;border:0;border-radius:24px;padding:0;width:min(671px,96vw);height:min(735px,95dvh);max-height:96dvh;max-width:98vw;background:var(--paper);color:var(--ink);box-shadow:0 20px 100px #00182855;font:inherit}
+[data-theme="dark"] dialog.avStudio{--outline:#37464f;--active:#3189ad;--wash:#1c313b;--hover:#202f36;--paper:#131f24}
+.avStudio[open]{display:flex;flex-direction:column}
+.avStudio::backdrop{background:#071820a0}
+.avBar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 14px;gap:3px;font-size:clamp(13px,3.6vw,18px)}
+.avStudio button{font-weight:850;color:inherit;border:0;padding:10px 14px;border-radius:12px;font-size:inherit;cursor:pointer;background:none}
+.avBar button:first-child{color:var(--muted);border:2px solid var(--outline);box-shadow:0 2px var(--outline);padding:8px 12px}
+.avBar button.avSave{background:#58cc02;color:#143900;box-shadow:0 3px #46a302}
+.avStudio .avCover{flex:none;height:clamp(110px,calc(100% - 440px),295px);background-image:none}
+.avStudio button.avDice{color:#075a85;background:white;padding:9px}
+.avStudio [role=alert]{text-align:center;font-weight:800;padding:6px}
+.avControls{display:grid;grid-template-columns:202px 1fr;min-height:0;flex:1;grid-template-rows:100%}
+.avCategories,.avPane{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--outline) transparent}
+.avCategories{display:grid;gap:6px;align-content:start;padding:13px 11px;border-right:2px solid var(--outline)}
+.avCategories button{text-align:left;white-space:nowrap;font-size:15px;padding:9px 10px}
+.avControls button{border:2px solid transparent}
+.avControls button:hover{background:var(--hover);filter:none}
+.avPane{padding:18px 17px 22px 18px}
+.avPane h3{margin:0 0 15px;font-weight:850;font-size:18px;line-height:1.45;color:var(--ink)}
+.avOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 19px;align-items:start}
+.avOptions button{padding:0;aspect-ratio:1.01538;border-color:var(--outline);box-shadow:0 2px var(--outline);overflow:hidden;width:100%;position:relative}
+.avOptions svg{position:absolute;inset:0}
+.avOptions.palette{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
+.palette span{display:block;position:absolute;inset:10%;border-radius:8px}
+.avControls button[aria-pressed=true]{border-color:var(--active);background:var(--wash);box-shadow:0 2px var(--active)}
+.avCategories button[aria-pressed=true]{box-shadow:none}
+.avControls button:active{transform:translateY(2px);box-shadow:none}
+@media(max-width:664px){
+ .avControls{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
+ .avCategories{display:flex;padding:10px;border:0;border-bottom:2px solid var(--outline)}
+ .avCategories button{padding:7px 10px;font-size:14px}
+ .avPane{padding:14px}
+ .avPane h3{margin-bottom:10px;font-size:17px}
+ .avOptions,.avOptions.palette{gap:12px}
+ .avBar{padding:10px}
+ .avStudio .avCover{height:clamp(118px,34%,282px)}
+ .myprofile button.avCover{height:225px}
+ .myprofile button.avCover>svg{height:178px;margin-bottom:0}
+ .avCover>b{top:7px;right:8px;padding:7px 10px}
+}
+@media(max-height:480px){
+ .avStudio[open]{display:grid;grid-template-columns:35% 65%;grid-template-rows:auto 1fr}
+ .avBar,.avStudio [role=alert]{grid-column:1/-1}
+ .avStudio .avCover{height:100%}
+ .avControls{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
+ .avCategories{display:flex;padding:6px}
+ .avPane{padding:10px}
+ .avOptions,.avOptions.palette{gap:10px}
+ .avStudio button.avDice{top:4px;right:4px;padding:4px}
+}
+</style>
+<script src="./avatar-v1.js?v=2"></script>
 <script>
 var process={env:{NODE_ENV:"production"}};
 var __defs={"react":function(module,exports,require){/**
@@ -22570,7 +22632,7 @@ function Frame() {
           "aria-label": mn_1.t.navLabel,
           children: routes.slice(0, 6).map((url, i) => (0, jsx_runtime_1.jsxs)(router_1.NavLink, {
             to: url, end: true, title: mn_1.t.nav[i],
-            children: [(0, jsx_runtime_1.jsx)(Art_1.Art, { name: navIcons[i], size: 32 }), (0, jsx_runtime_1.jsx)("span", { children: mn_1.t.nav[i] })],
+            children: [i===5?react_1.createElement(require("src/avatar").Mine,{size:32,fallback:(0, jsx_runtime_1.jsx)(Art_1.Art, { name: navIcons[i], size: 32 })}):(0, jsx_runtime_1.jsx)(Art_1.Art, { name: navIcons[i], size: 32 }), (0, jsx_runtime_1.jsx)("span", { children: mn_1.t.nav[i] })],
           }, url)),
         }),
         (0, jsx_runtime_1.jsxs)("div", {
@@ -22583,7 +22645,7 @@ function Frame() {
             (0, jsx_runtime_1.jsxs)(router_1.Link, {
               className: "person", to: "/profile", title: mn_1.t.account,
               children: [
-                (0, jsx_runtime_1.jsx)("span", { className: "avatar", children: (0, jsx_runtime_1.jsx)(UI_1.DinoMascot, { size: 31 }) }),
+                (0, jsx_runtime_1.jsx)("span", { className: "avatar", children: react_1.createElement(require("src/avatar").Mine,{size:42,fallback:react_1.createElement(UI_1.DinoMascot,{size:31})}) }),
                 (0, jsx_runtime_1.jsxs)("span", { children: [mn_1.t.account, (0, jsx_runtime_1.jsx)("small", { children: "Dinolingo" })] }),
                 (0, jsx_runtime_1.jsx)(lucide_1.ChevronRight, { size: 16, "aria-hidden": "true" }),
               ],
@@ -22624,7 +22686,7 @@ function Frame() {
         className: "bottomnav", "aria-label": mn_1.t.bottomNavLabel,
         children: [0, 1, 2, 3, 4, 5].map((i) => (0, jsx_runtime_1.jsxs)(router_1.NavLink, {
           end: true, to: routes[i], "aria-label":mn_1.t.nav[i],
-          children: [(0, jsx_runtime_1.jsx)(Art_1.Art, { name: navIcons[i], size: 25 }), (0, jsx_runtime_1.jsx)("span", { children: mn_1.t.nav[i] })],
+          children: [i===5?react_1.createElement(require("src/avatar").Mine,{size:25,fallback:(0, jsx_runtime_1.jsx)(Art_1.Art, { name: navIcons[i], size: 25 })}):(0, jsx_runtime_1.jsx)(Art_1.Art, { name: navIcons[i], size: 25 }), (0, jsx_runtime_1.jsx)("span", { children: mn_1.t.nav[i] })],
         }, i)),
       }),
     ],
@@ -23290,7 +23352,7 @@ function League(){
  !rows.length&&h("p",null,"Одоогоор оролцогч алга."),
  rows.map(r=>h("div",{key:r.rank,className:"weeklyRow",style:{borderLeftColor:r.me?"#1cb0f6":"var(--line)",background:r.me?"#1cb0f620":""}},
  h("b",null,r.xp&&r.rank<=3?["🥇","🥈","🥉"][r.rank-1]:r.rank),
- r.avatar?h("img",{src:r.avatar,alt:"",referrerPolicy:"no-referrer"}):h("b",{className:"initial"},r.name[0]),
+ h(require("src/avatar").Row,{row:r}),
  h("div",null,h("strong",null,r.name),r.me&&h("small",null," · Таны байр")),
  h("b",null,r.xp+" XP",r.amount>0&&h("small",{className:"prizeEstimate"},"≈ "+r.amount,art("gem",16)))))))
 
@@ -23401,7 +23463,7 @@ function Profile(){
  const badgeValue=a=>a.metric==="xp"?s.total:history.length;
  const arrow=n=>h("button",{className:"iconbtn",disabled:n>0&&!offset,"aria-label":n<0?"Өмнөх сар":"Дараагийн сар",onClick:()=>{move(offset+n);select(null)}},h(lucide_1.ChevronRight,{size:20,style:{transform:n<0?"rotate(180deg)":undefined}}));
  return h("div",{className:"myprofile"},
- h("header",null,h("div",{className:"pface"},h(char_1.Character,{id:"dino",context:"achievements",size:"var(--pf)",animation:"greeting",interactive:true})),
+ h("header",null,h(require("src/avatar").Banner),
  h("div",{className:"pidentity"},h("h1",null,"МИНИЙ ПРОФАЙЛ"),h(NameEditor),h("div",{className:"ppurse"},art("gem",21),p.gems,art("heart",22),p.hearts+" / "+G.rules.maxHearts)),
  h(router_1.Link,{to:"/settings",className:"pgear","aria-label":"Тохиргоо"},art("settings",29))),
  h(require("src/real").Panel),
@@ -25216,6 +25278,447 @@ exports.Panel=function(){
 };
 },
 
+"src/avatar/art":function(module,exports,require){
+const R=require('react'),h=R.createElement,{limits,valid}=window.DinoAvatar
+const colors={
+ skin:['#6e3d39','#7c4a3f','#8c4b25','#96523f','#995c30','#a36649','#b76e45','#c7775c','#e18e70','#e59c65','#f3a07e','#ffb79e','#ffc5b7','#ffcba3','#fee2d6'],
+ eyes:['#3d3d3d','#a44407','#947300','#559002','#0c8890','#007fce','#7286a1','#945ef0','#ce26d3','#fc4cb8','#ef3634','#f28300','#f0ac00'],
+ dye:['#3d3d3d','#563629','#662c2b','#743a24','#a24243','#947972','#bc6a20','#ca604a','#f4af62','#ffdebb','#e4ddd5','#ecf0f1','#fe97ce','#9961ff','#3f83d6','#259473'],
+ frameTint:['#8f69cc','#1453a3','#5f8427','#ea7e00','#ff4b4c','#ff9bd9','#ebd5c7','#434343'],
+ facialTint:['#434343','#5d3c2d','#592615','#703030','#785b57','#a34d12','#f09747','#ffd1a5','#d9d0c7','#e4e9ec','#7d47ff','#2a66c8','#177857'],
+ cap:['#8f69cc','#0084c2','#58a700','#ffc700','#ff9600','#bc0138','#ffb8e4','#ecf0f1','#575757'],
+ fabric:['#b682c2','#44a1cd','#78b13c','#f2cb3f','#f3a13e','#c03c64','#fcc8de','#ecf0f1','#424242'],
+ bg:['#e5e5e5','#afafaf','#4b4b4b','#f3e0fe','#dcb1f9','#8f69cc','#bae8ff','#84d7ff','#2661ad','#c6fde6','#5ae9b1','#43b488','#d7ffb8','#b8f28b','#7db84e','#fff1a8','#ffcb80','#e5a359','#ffdfe0','#feb2b2','#e56564','#ffd0f2','#faa3d6','#d55da5']
+}
+const group=(...parts)=>h('g',null,...parts)
+const path=(fill,d)=>h('path',{fill,d})
+const line=(stroke,strokeWidth,d)=>h('path',{stroke,strokeWidth,d,strokeLinecap:'round',strokeLinejoin:'round',fill:'none'})
+const box=(fill,x,y,width,height,rx)=>h('rect',{fill,x,y,width,height,rx})
+const dot=(fill,cx,cy,r)=>h('circle',{fill,cx,cy,r})
+const ellipse=(fill,cx,cy,rx,ry)=>h('ellipse',{fill,cx,cy,rx,ry})
+const move=(transform,...children)=>h('g',{transform},...children)
+const pair=child=>group(child,move('scale(-1 1)',child))
+const ring=(stroke,strokeWidth,cx,cy,r)=>h('circle',{fill:'none',stroke,strokeWidth,cx,cy,r})
+const white='#fff',ink='#3d3d3d',gold='#ffc700'
+const tint=(color,amount)=>'#'+color.slice(1).match(/../g).map(n=>Math.round(parseInt(n,16)*amount).toString(16).padStart(2,'0')).join('')
+// Origin at the midpoint of the forehead. Same face, different neck and shoulder contours.
+const bodies=[
+ 'M-12 58H12V74L23 110H-23L-12 74Z',
+ 'M-15 58H15V74Q22 77 25 88L31 110H-31L-25 88Q-22 77-15 74Z',
+ 'M-15 58H15V69Q25 69 30 85L38 110H-38L-30 85Q-25 69-15 69Z',
+ 'M-19 58H19V74Q39 83 44 110H-44Q-39 83-19 74Z',
+ 'M-36 49H36V74Q46 77 53 94L61 110H-61L-53 94Q-46 77-36 74Z',
+ 'M-36 49H36V73H44Q66 73 72 110H-72Q-66 73-44 73H-36Z'
+]
+function clothing(body,shirt,color){
+ const w=[12,18,23,26,37,44][body]
+ const trim=tint(color,.83)
+ const light='#ffffffb0'
+ return group(path(color,bodies[body]),
+  shirt===0&&body<2&&group(box('#ffffff18',-w,body===0?98:96,w*2,13,1),pair(box('#00000025',body===0?6:7,body===0?98:96,3,7,1))),
+  shirt===1&&path(light,'M0 78L3 84L10 85L5 90L6 97L0 94L-6 97L-5 90L-10 85L-3 84Z'),
+  shirt===2&&group(pair(path(trim,'M0 80L-20 71Q-27 66-21 60H0Z')),pair(line(light,2,'M-6 80V96'))),
+  shirt===3&&group(box(light,-w,86,w*2,5,2),box(light,-w-5,99,w*2+10,5,2)),
+  shirt===4&&group(pair(path(white,'M-12 62L-15 81L0 74L0 62Z')),dot(trim,0,84,2),dot(trim,0,94,2)))
+}
+// Hairstyles are independent back and fringe layers, so ears, shoulders and hats can overlap.
+function hairStyle(i,c){
+ const P=d=>path(c,d),D=(x,y,r)=>dot(c,x,y,r),B=(x,y,w,z,r)=>box(c,x,y,w,z,r)
+ const side=pair(path(c,'M-36 21V15Q-36 7-29 4Q-23 9-27 18Q-29 21-36 21Z'))
+ const fade=h('g',{opacity:.4},side)
+ const part=P('M-36 21V15Q-36-.3-21-.3H21Q36-.3 36 15V21Q34 8 22 8H13Q5 8 0 3Q-5 8-13 8H-22Q-34 8-36 21Z')
+ const under=P('M-36 21V9Q-36-2-22-2H22Q36-2 36 9V21Q30 21 30 14Q29 1 16 1H-16Q-29 1-30 14Q-30 21-36 21Z')
+ const short=P('M-36 19V11Q-36-10-16-10H17Q36-10 36 11V21Q30 21 30 13Q29 0 16 0H-16Q-29 0-30 13Q-30 21-36 21Z')
+ const sweep=P('M-36 20V12Q-36 0-24 0Q-19-16-2-12Q-8-9-6-7Q2-15 16-10Q22-7 17-4Q36-4 36 10V21Q30 21 30 13Q29 0 17 0Q25 6 14 9Q0 14-10 1Q-29-3-30 14Q-30 20-36 20')
+ const waves=P('M0-11C-12-23-38-17-44 3C-46 13-61 20-57 40C-55 46-51 46-54 55Q-55 62-49 59L0 54L49 59Q55 62 54 55C51 46 55 46 57 40C61 20 46 13 44 3C38-17 12-23 0-11Z')
+ const curtain=P('M0-11C-14-23-37-15-43 4Q-46 14-36 33Q-19 29-16 9Q-13-4 0 3Q13-4 16 9Q19 29 36 33Q46 14 43 4C37-15 14-23 0-11Z')
+ const bob=P('M-49 88Q-50 50-49 17C-49-13-22-25 0-13C25-25 49-11 49 17V88Z')
+ const puff=P('M-46 22Q-46-6-21-9C-6-35 18-29 29-12C48-18 65-3 54 20C65 43 51 53 29 51H-28Q-61 51-51 27Z')
+ const coil=P('M-36 28Q-20 30-11 12C-3-4 1 13 18 1Q22 16 36 21V-3Q19-23-15-12Q-40-4-36 28Z')
+ const scallop=group(D(-28,-3,9),D(-14,-6,9),D(0,-7,9),D(14,-6,9),D(28,-3,9))
+ const long=P('M-61 88C-51 68-72 61-56 37C-46 20-52 6-42-6C-28-25-7-18 4-10C24-24 46-9 48 9C50 30 71 33 57 61Q54 69 61 88Z')
+ const bangs=P('M-37 22L-37-3H37V22H-9L-13 12L-17 22Z')
+ const fluffy=P('M-36 21Q-25 24-19 15L-17 22Q-2 20 6 7Q13 17 28 18L29 13Q31 22 38 23V-1Q18-21-18-10L-36 0Z')
+ const split=P('M-36 18Q-35 8-23 8H-13Q-5 8 0 2Q5 8 13 8H20Q35 8 36 20V-2H-36Z')
+ const longCurls=P('M-46 88Q-65 85-58 63Q-71 49-58 30Q-65 2-39-4Q-27-35 1-28Q14-27 25-12C46-16 61-4 56 19Q69 33 59 49Q67 73 48 81L49 88Z')
+ const plaits=pair(group(D(-30,12,6),D(-22,3,5.8),D(-8,2,5),path('#ffbe48','M-32 5L-26 0L-22 6L-28 11Z')))
+ const roots=pair(group(P('M-36 17Q-36 11-31 6Q-19 18-30 17ZM-29 4Q-25 0-17 0Q-16 16-29 4ZM-15 0H-1Q-1 15-15 0Z')))
+ const braid=group(D(-39,49,9.5),D(-38,61,9),D(-36,76,9),P('M-42 82L-36 90L-30 82Z'))
+ const wrap=group(braid,D(-42,30,10),D(-40,10,11),D(-27,-4,12),D(-6,-3,12))
+ const bunch=group(D(-31,51,18),D(-44,56,11),D(-41,44,12))
+ const knot=group(D(-32,-13,16),D(-41,-11,12),D(-35,-22,10),D(-23,-19,10),D(-31,-5,14))
+ const tufts=group(D(-10,-12,11),D(0,-17,12),D(10,-12,11),D(0,-8,13))
+ switch(i){
+ case 0:return []
+ case 1:return [null,fade]
+ case 2:return [null,P('M-36 18Q-36 0-20 0H20Q36 0 36 18Q34-1 20 4Q0 9-20 4Q-34-1-36 18')]
+ case 3:return [null,line(c,3.6,'M-2 0C-9-11 5-21 8-14C11-6-3-3-3-17Q-3-22 1-24')]
+ case 4:return [P('M-22 1Q-21-17-6-21L-4-16Q12-25 23-20L19 1Z'),fade]
+ case 5:return [null,short]
+ case 6:return [group(D(9,-10,16),D(-10,-2,11)),fade]
+ case 7:return [P('M-21 0L-13-21L-7-18L0-23L7-18L13-21L21 0Z'),fade]
+ case 8:return [null,group(scallop,short)]
+ case 9:return [null,group(P('M-36 10Q-36-7-18-13L-5-20Q0-22 6-20L21-14Q36-9 36 10L29 1Q0-5-29 1Z'),under)]
+ case 10:return [null,group(P('M-36 11Q-37-16-18-12Q-8-9 2-20C13-31 38-25 36 1V9L29 0H-29Z'),under)]
+ case 11:return [null,group(move('translate(0 -10)',scallop),B(-36,-21,72,25,6),under)]
+ case 12:return [null,P('M-36 20V-19L-27-17L-20-26L-9-22L0-29L9-22L20-26L27-17L36-19V20L30 4L22 7L10 0L0 5L-10 0L-22 7L-30 4Z')]
+ case 13:return [null,group(D(-15,-4,15),D(11,-9,18),pair(P('M-36 20Q-36 4-24-2L-19 0Q-21 20-36 20Z')))]
+ case 14:return [null,P('M-41 20Q-42 12-36 2Q-34-15-19-18Q-10-18-6-23Q0-30 12-22Q16-18 24-18Q35-15 36 2Q42 12 41 20H33V12Q32 0 19 3Q0 8-19 3Q-32 0-33 12V20Z')]
+ case 15:return [null,group(fade,P('M-42 12C-47-12-29-23-8-14C9-28 42-18 42 13Q0 0-42 12'))]
+ case 16:return [null,P('M-36 21V8Q-36-10-22-10Q-17-23-2-20L-5-17Q5-23 19-17L18-12Q36-9 36 9V21H33Q35-1 20 2Q0 8-20 2Q-35-1-33 21Z')]
+ case 17:return [null,group(under,D(-15,1,8),ellipse(c,11,-3,18,13),P('M-28-5L-32-13L-25-11L-23-17L-13-6Z'))]
+ case 18:return [null,P('M-36 21V9Q-36-10-16-10Q-11-24 4-24H16Q37-24 37-2V21Q29 21 29 10H20Q3 10-2-2H-17Q-30-2-30 12Q-30 20-36 21Z')]
+ case 19:return [null,P('M-36 21V5C-35-31-6-39 16-27L15-23Q35-19 31-9Q39-5 36 20H33Q35 0 22 2Q0 9-22 2Q-35 0-33 21Z')]
+ case 20:return [pair(P('M-32 34L-50 50Q-54 55-42 55Q-52 73-40 70L-14 60Z')),sweep]
+ case 21:return [P('M-55 83L-43 15Q-40-21-4-21Q34-22 40 18L55 83Z'),P('M-43 42V14Q-38-24-4-20Q31-20 41 13H18Q0 13-10 1V71H-43Z')]
+ case 22:return [null,group(fade,P('M-18-10Q-17-16-6-19L23-33Q27-34 26-21Q54-18 57 11L49 10Q55 30 44 48Q40 51 35 45Z'))]
+ case 23:return [group(D(34,22,22),D(31,38,18)),group(fade,D(10,-6,18),D(23,3,18),D(34,12,12))]
+ case 24:return [P('M-51 55V11C-51-9-28-27 0-12C28-27 51-9 51 11V55Z'),split]
+ case 25:return [waves,curtain]
+ case 26:return [puff,coil]
+ case 27:return [B(-53,-17,106,72,30),bangs]
+ case 28:return [waves,fluffy]
+ case 29:return [waves,part]
+ case 30:return [bob,split]
+ case 31:return [long,bangs]
+ case 32:return [long,coil]
+ case 33:return [long,fluffy]
+ case 34:return [long,part]
+ case 35:return [long,curtain]
+ case 36:return [P('M-31 88Q-45 70-55 57Q-69 36-48 17Q-60 8-45 8Q-31-32-8-21Q12-33 27-13L45 8Q60 8 48 17Q69 36 55 57Q45 70 31 88Z'),P('M-48 20Q-15 20-5 0Q12 22 43 20L22-3Q-12-32-33-8Z')]
+ case 37:return [P('M-52 88V24Q-52-18-15-18H15Q52-18 52 24V88Z'),bangs]
+ case 38:return [longCurls,fluffy]
+ case 39:return [longCurls,coil]
+ case 40:return [group(longCurls,D(-14,-8,12),D(12,-11,17),D(36,-5,18)),group(fade,D(20,-5,14),D(34,4,15),D(43,15,16))]
+ case 41:return [pair(group(D(-32,4,24),D(-41,18,20),D(-32,35,21),D(-16,0,29),B(-39,-13,39,70,15))),null]
+ case 42:return [P('M-13 63Q-37 81-65 71Q-54 44-54 6C-54-24-14-39 8 2Z'),part]
+ case 43:return [group(B(-49,-20,60,99,19),D(-34,29,21)),part]
+ case 44:return [group(D(-22,-1,24),D(-38,6,20),D(-40,30,21),D(-35,52,20)),part]
+ case 45:return [group(D(-20,-3,18),D(-35,0,16),D(-41,16,17),D(-44,34,18),D(-42,54,19),D(-29,72,22),D(-8,70,14)),part]
+ case 46:return [group(P('M-24 76H-35V88H-50V75H-60V9Q-57-30-20-29Q6-30 7 5Z'),D(-19,-13,16)),group(under,P('M-27 3L-31-27Q1-28 6-11Q25-22 18 0Z'))]
+ case 47:return [tufts,group(part,fade)]
+ case 48:return [pair(P('M-24 54Q-28 83-63 70Q-51 65-54 9Q-59-20-32-19Q-13-19-7 3Z')),part]
+ case 49:return [pair(P('M-5 3Q-10-21-35-16Q-54-11-48 13Q-63 30-49 52Q-62 90-38 83L-18 79Q-2 78-4 54Z')),part]
+ case 50:return [pair(group(D(-32,0,17),D(-40,18,19),D(-46,34,17),D(-37,53,20))),part]
+ case 51:return [pair(group(B(-62,-5,57,92,19),D(-29,-4,16),D(-43,1,16),D(-14,68,10))),part]
+ case 52:return [pair(group(B(-61,-13,49,89,16),D(-23,-4,17),B(-50,50,15,40,3))),under]
+ case 53:return [group(pair(knot),pair(D(-33,30,28)),pair(D(-22,52,27)),D(0,54,32)),under]
+ case 54:return [group(move('translate(0 -3) scale(1.12)',tufts),pair(move('translate(-6 5) scale(.83)',knot))),group(under,pair(path('#ffffff40','M-13-7L-9-7L-7 0L-11 0Z')))]
+ case 55:return [group(move('scale(.77)',tufts),pair(D(-28,-10,10)),pair(D(-41,11,10)),pair(P('M-45 10L-33-6L-29-15L-18-6L-8-8L-2 0L-30 12Z'))),under]
+ case 56:return [pair(P('M-34 25Q-36 42-50 46Q-55 52-45 53Q-53 64-43 62Q-36 72-28 60Z')),roots]
+ case 57:return [braid,roots]
+ case 58:return [wrap,roots]
+ case 59:return [pair(knot),group(roots,plaits)]
+ case 60:return [pair(braid),roots]
+ case 61:return [pair(wrap),roots]
+ case 62:return [pair(bunch),roots]
+ case 63:return [braid,part]
+ case 64:return [wrap,part]
+ case 65:return [group(pair(knot),pair(D(-28,-4,7))),group(part,pair(line(gold,4,'M-36-3L-30-7L-25-5')))]
+ case 66:return [pair(braid),part]
+ case 67:return [pair(wrap),part]
+ case 68:return [pair(bunch),part]
+ case 69:return [group(tufts,bob),bangs]
+ case 70:return [group(pair(bunch),tufts),curtain]
+ case 71:return [group(pair(D(-28,-4,18)),pair(D(-19,-10,17)),D(0,-13,18)),group(under,scallop)]
+ }
+}
+// Expression families share the same eye and mouth anchors across every skin tone.
+function expression(m,iris,skin){
+ const family=Math.floor(m/3)
+ const warm=tint(skin,.87),lips='#952622'
+ const nose=path(warm,'M-3.4 39Q0 29 3.4 39C5 45-5 45-3.4 39')
+ const pupil=(x,y)=>group(box(iris,x-3.6,y-6,7.2,12,3.6),dot(white,x-2.6,y-4.7,1.65))
+ const normal=(x=-8.6,y=26)=>group(box(white,-20.5,12.8,17.8,24,8.9),pupil(x,y))
+ const star=(x,y,r,fill=white)=>move('translate('+x+' '+y+') scale('+r+')',path(fill,'M0-1Q.1-.1 1 0Q.1.1 0 1Q-.1.1-1 0Q-.1-.1 0-1'))
+ const dazzled=group(dot(white,-14.5,28,17),dot('#fac000',-14.5,28,12),path('#ef5838','M-26 32Q-30 17-12 16L-4 23L-19 39Z'),path('#ff922b','M-26 32L-10 17L-5 20L-21 38Z'),dot(white,-19,24,3.3),star(-12,29,6),star(-19,34,2.8))
+ const half=group(normal(-9,26),box(warm,-21,12,19,18,9),box(warm,-21,21,19,6,0))
+ const cheerful=group(path(white,'M-31 34C-34 5-3 4 0 25L0 35Q-14 30-31 34'),path(iris,'M-27 33C-28 12-5 10-3 34Q-14 30-27 33'),dot(white,-20,24,3),star(-11,29,5,'#c6edff'))
+ const sleepy=group(normal(-9,26),path(skin,'M-23 9H-2V27H-23Z'))
+ let eyes
+ switch(family){
+ case 0:eyes=group(normal(-6.6),move('translate(23 0)',normal(-6.6)),m===0&&path(skin,'M-22 29Q-11 31-6 39H-22Z'));break
+ case 1:eyes=pair(group(path(white,'M-23 25C-25 14-3 10-2 26C-2 38-13 33-23 28Z'),pupil(-8,27)));break
+ case 2:case 3:eyes=pair(normal());break
+ case 4:eyes=pair(group(path(white,'M-21 28C-20 10-1 13-3 32Q-12 26-21 28'),pupil(-8,26),path(skin,'M-21 28Q-12 26-3 32V34H-21Z')));break
+ case 5:case 8:eyes=pair(group(path(white,'M-26 27C-28 10-1 13-2 32Q-13 26-26 27'),pupil(-8,26),path(skin,'M-22 27Q-11 27-3 33V35H-22Z')));break
+ case 6:eyes=group(dazzled,move('translate(29 0)',dot(white,-14.5,28,17),dot('#15c38d',-14.5,28,12),path('#ffca00','M-26 32Q-29 18-13 16L-8 17Z'),path('#8553c8','M-23 36L-6 19Q4 30-11 40H-19Z'),dot(white,-19,24,3.3),star(-12,29,6),star(-19,34,2.8)));break
+ case 7:eyes=pair(cheerful);break
+ case 9:eyes=pair(group(normal(-9,26),path(warm,'M-21 12H-12Q-2 12-2 27H-21Z')));break
+ case 10:eyes=pair(group(normal(-9,26),box(warm,-20.5,13,18,18,9),box(warm,-20.5,23,18,8,0),line(white,1.4,'M-20 31H-3')));break
+ case 11:eyes=pair(half);break
+ case 12:eyes=pair(group(normal(-9,26),ellipse(warm,-12,32,10,6),path(skin,'M-24 27Q-13 23-2 28V35Q-11 26-24 27')));break
+ case 13:eyes=group(pair(half),line(warm,2.8,'M-21 10Q-18 6-12 7M4 19Q13 23 20 22'));break
+ case 14:eyes=group(pair(group(box(white,-24,24,21,6,3),path(iris,'M-9 24H-3V28Q-8 29-9 24Z'),line(warm,1.8,'M-15 15Q-5 15-3 10M-29 34L-23 39V50'))),line(warm,2,'M-8 63Q-4 66 0 63Q4 66 8 63'));break
+ case 15:eyes=group(line(white,3.7,'M-22 26L-4 31M4 31L19 26'),line(iris,3.8,'M-7 30L-4 31M19 26H21'),line(warm,2.4,'M-25 24Q-17 24-1 29M4 20Q6 15 13 14'));break
+ case 16:eyes=pair(group(sleepy,path(skin,'M-23 25H-2V28Q-15 31-23 23Z'),line(warm,1,'M-1 21V25')));break
+ case 17:eyes=group(pair(sleepy),line(warm,4,'M-23 27H23'));break
+ case 18:eyes=group(pair(group(dot(white,-10.7,25,11.3),dot(iris,-8.5,26,2.5))),ellipse('#9df5ee',-29,34,2,3.5),ellipse('#9df5ee',29,20,2,3.5));break
+ }
+ const mouthTypes=['small','smile','laugh','smile','laugh','teeth','smile','laugh','teeth','wide','sad','oh','grin','tongue','smile','laugh','oh','pout','drool','sad','smile','tongue','laugh','teeth','pout','smile','laugh','smile','frown','flat','smile','hm','sad','smile','teeth','sad','wide','kiss','frown','smile','hm','oh','kiss','smile','oh','hm','smile','wide','frown','flat','tongue','smile','wide','hm','flat','kiss','smile']
+ let mouth
+ const stroke=(d,w=2.8)=>line(warm,w,d)
+ switch(mouthTypes[m]){
+ case 'small':mouth=stroke('M-12 44Q-8 49-2 48');break
+ case 'smile':mouth=stroke('M-12 42Q-9 48-1 48');break
+ case 'laugh':mouth=group(path(lips,'M-12 44C-12 35-6 44 0 44C10 44 0 57-10 48Z'),path('#d24844','M-11 45Q-4 44-1 51Q-9 51-11 45'));break
+ case 'teeth':mouth=group(path('#862e26','M-15 47Q-15 40-10 41L2 46C8 49 0 63-12 54Q-15 51-15 47'),path(white,'M-13 43Q-11 40-6 42L3 46Q3 51-5 47L-6 44Q-10 48-13 43'),path('#d44848','M-14 51Q-8 50-4 57Q-12 56-14 51'));break
+ case 'wide':mouth=group(stroke('M-21 41Q0 48 21 41'),pair(stroke('M-25 47Q-20 44-22 37',2)));break
+ case 'sad':mouth=group(line(lips,4.5,'M-8 56Q-2 52 2 58'),line('#d44a4a',4,'M-8 56L-5 55'));break
+ case 'oh':mouth=group(dot(lips,8,48,4),path('#d24c41','M4 49Q9 49 9 52Q5 52 4 49'),stroke('M14 45Q17 49 13 52',1.1));break
+ case 'grin':mouth=group(path(white,'M-25 45C-31 27-7 29 0 39C7 29 31 27 25 45Q19 60 0 60Q-19 60-25 45'),line('#c4c4c4',2,'M0 47V59M-12 43L-18 54M12 43L18 54'));break
+ case 'tongue':mouth=stroke('M-8 41C-12 52-1 53-1 46');break
+ case 'pout':mouth=group(stroke('M-7 39Q0 53 7 39M-8 49Q-6 43-3 44M8 49Q6 43 3 44',2.3),family===8&&pair(ellipse('#fa9275',-19,38,6,3)));break
+ case 'drool':mouth=group(path(lips,'M-11 56Q0 46 11 56Z'),line(white,3,'M-9 56H9M4 56V62'));break
+ case 'frown':mouth=stroke('M-6 51Q-2 41 3 49L4 53');break
+ case 'flat':mouth=stroke('M-7 44V50M-7 48Q0 45 7 48M7 44V50',2.1);break
+ case 'hm':mouth=stroke('M3 47Q11 42 12 49');break
+ case 'kiss':mouth=stroke('M-2 45C7 42 8 51 2 51Q4 55-1 55M-2 51H3',2.4);break
+ }
+ return group(eyes,nose,mouth)
+}
+function details(i,skin){
+ const color=tint(skin,.87)
+ if(i===1)return group(line(color,1.8,'M-10 8H10M-8 57Q-5 52-1 57'),pair(line(color,1.8,'M-31 25L-24 28L-31 30M-14 39Q-21 45-20 53')))
+ if(i===2)return pair(group(dot(color,-27,37,1.5),dot(color,-24,43,1.5),dot(color,-19,40,1.5)))
+}
+function glasses(i,c){
+ const dark=i>=4,kind=(i-1)%3
+ const lens=dark?'#374960':'#ffffff10'
+ const d=kind===0?'M-33 14H-14Q-3 14-3 25Q-3 40-16 40Q-29 40-29 24Q-29 19-33 19Z':
+ kind===1?'M-33 20H-9Q-3 20-3 26Q-3 36-9 36H-24Q-29 36-29 31L-30 24H-33Z':null
+ return group(line(c,4,'M-4 27H4'),pair(group(
+  d?h('path',{d,fill:lens,stroke:c,strokeWidth:2.6,strokeLinejoin:'round'}):h('circle',{cx:-16,cy:26,r:12.8,fill:lens,stroke:c,strokeWidth:2.5}),
+  !d&&dot(c,-31,26,3.5),dot('#ffffff90',-31,[16.5,22,26][kind],1.25),
+  dark&&line('#ffffff19',2.5,kind===1?'M-23 30L-17 24M-16 31L-10 25':'M-23 28L-16 20M-17 32L-10 24'))))
+}
+function facialHair(i,c,skin){
+ switch(i){
+ case 1:return path(c,'M0 41L6 37Q25 46 17 56Q12 64-3 55Q-20 60-21 51Q-24 42-5 37Z')
+ case 2:return path(c,'M-5 39Q0 46 5 39H22C47 39 51 78 23 78H-23C-51 78-47 39-22 39Z')
+ case 3:return path(c,'M-7 60H7Q11 64 6 73L3 70L1 74L-2 70L-4 73Q-12 65-7 60Z')
+ case 4:return path(c,'M-36 22L-34 46Q-33 62-17 57Q0 51 17 57Q33 62 34 46L36 22V49Q36 64 21 64H-21Q-36 64-36 49Z')
+ case 5:return path(tint(skin,.94),'M-36 28Q-36 39-27 39H27Q36 39 36 28V49Q36 64 21 64H-21Q-36 64-36 49Z')
+ case 6:return path(c,'M-36 20Q-32 20-32 29Q-32 39-24 39H24Q32 39 32 29Q32 20 36 20L40 49Q41 70 22 70H-22Q-41 70-40 49Z')
+ }
+}
+function headwear(i,c){
+ const darker=tint(c,.85),dark=tint(c,.72)
+ const band=box(darker,-37,-1,74,12,2)
+ const beanie=path(c,'M-36 0Q-36-20-16-20H16Q36-20 36 0Z')
+ const tail=path(c,'M-36 22L-50 89H-13L-18 31Z')
+ const knot=dot(c,-39,41,13)
+ const cap=group(dot(darker,0,-21,5),path(c,'M-36 19V5Q-36-22 0-22Q36-22 36 5V19Q0-7-36 19'),pair(line(darker,2,'M-24 7Q-24-13-11-20')),line(darker,7,'M-38 19Q0-7 38 19'))
+ const turban=path(c,'M-36 33Q-48 20-42-8C-34-49 26-52 39-15Q47 4 36 33V19Q28 5 0 0Q-28 5-36 19Z')
+ switch(i){
+ case 1:return [null,cap]
+ case 2:return [null,group(cap,line(white,2.4,'M4-15V-5'),ring(white,2,-.5,-9,4))]
+ case 3:return [tail,group(beanie,line(darker,2.4,'M0-19V0'),band)]
+ case 4:return [null,group(beanie,band,pair(line(darker,2,'M-11-6V-2')))]
+ case 5:return [null,group(path(c,'M-36 2Q-34-11-27-17Q-36-28-22-28H2Q28-28 36 2Z'),box(darker,-39,1,78,9,3))]
+ case 6:return [null,group(path(dark,'M-26 2Q0-4 26 2L0-19Z'),path(c,'M-36 33C-58-5-30-31 0-31C30-31 58-5 36 33V20Q19 3 0-7Q-19 3-36 20Z'))]
+ case 7:return [box(c,-39,-13,78,100,39),group(path(c,'M0-13A39 39 0 0 1 39 26V47A39 39 0 0 1-39 47V26A39 39 0 0 1 0-13M0 1A31 31 0 1 0 0 63A31 31 0 1 0 0 1'),line(darker,3,'M-19 78Q15 73 31 55'))]
+ case 8:return [group(box(c,-39,-16,78,89,37),path(c,'M-13 59L-18 89H4L2 56Z')),group(path(c,'M-39 36V21A39 39 0 0 1 39 21V36Q39 72 0 72Q-39 72-39 36M-32 21V44C-32 70 32 70 32 44V21Q0-9-32 21'),path(darker,'M-32 21Q0-9 32 21Q0-28-32 21'))]
+ case 9:return [tail,group(path(dark,'M-23 6Q0-1 23 6L0-19Z'),path(c,'M-40 27Q-63-20 0-19Q63-20 40 27L0-7Z'))]
+ case 10:return [group(tail,knot),group(turban,line(darker,3,'M0 0Q11-5 20-15'))]
+ case 11:return [null,group(turban,dot(darker,0,-14,17))]
+ }
+}
+// Grid tiles expose one feature at a time. The live preview always uses the full stack.
+const hairCache=new Map()
+function hairLayers(style,color){
+ const key=style*16+color
+ if(!hairCache.has(key)){
+  if(hairCache.size>=144)hairCache.delete(hairCache.keys().next().value)
+  hairCache.set(key,hairStyle(style,colors.dye[color]))
+ }
+ return hairCache.get(key)
+}
+function render(p,tile){
+ const [s,b,e,m,d,f,l,g,q,j,n,k,a,v,t,u,,shirt,x]=p
+ const skin=colors.skin[s],fabric=colors.fabric[u]
+ const full=!tile,body=tile==='body',dressed=full||body||tile==='shirt'
+ const face=full||tile==='mood'||tile==='nose'||tile==='frames'
+ const hat=(full||tile==='hat')?t:0
+ const hair=dressed||tile==='hair'||tile==='extra'
+ const [back,front]=hair&&hat<6?hairLayers(f,d):[]
+ const [headBack,headFront]=hat?headwear(hat,colors.cap[v]):[]
+ const beard=(full||tile==='beard')?a:0
+ const jewel=(full||tile==='ear')?j:0
+ const accessory=(full||tile==='extra')?x:0
+ const nose=(full||tile==='nose')?n:0
+ const earColor=[null,gold,'#ffe2c8','#c8d1dd'][(jewel-1)%3+1]
+ const band=accessory===1
+ const wrap=hat===7||hat===8
+ const bangs=hair&&!hat&&[27,31,37,69].includes(f)
+ const lowFringe=hair&&!hat&&[13,17,23,25,26,28,32,33,35,36,38,39,70].includes(f)
+ const faceLayer=child=>bangs?move('translate(0 14) scale(1 .76)',child):
+   lowFringe?move('translate(0 6) scale(.91 .9)',child):child
+ return group(back,headBack,dressed&&clothing(b,body?0:shirt,fabric),
+  !wrap&&(!hair||hat||![21,25,26,27,30,31,32,33,35,36,37,39,41,69,70].includes(f))&&pair(dot(skin,-37.6,27.6,7.8)),
+  jewel>=4&&!wrap&&pair(ring(earColor,2.6,-39,40,7.2)),
+  box(skin,-36,0,72,64,14.5),dressed&&b>=4&&box(skin,-36,46,72,18,0),
+  beard!==0&&beard!==1&&facialHair(beard,colors.facialTint[k],skin),
+  (full||tile==='detail')&&details(q,skin),
+  face&&faceLayer(expression(m,colors.eyes[e],skin)),
+  beard===1&&facialHair(1,colors.facialTint[k],skin),
+  !!nose&&faceLayer(nose===1?dot(gold,3.8,39,2):nose===2?dot('#f6ece5',3.8,39,2):ring('#c69157',1.25,0,42,3.2)),
+  !hat&&front,hat===4||hat===5?pair(path(colors.dye[d],'M-36 5H-23Q-23 20-36 20Z')):null,
+  headFront,
+  (full||tile==='frames')&&g!==0&&faceLayer(glasses(g,colors.frameTint[l])),
+  !!jewel&&jewel<4&&!wrap&&pair(dot(earColor,-38.4,30.8,2.25)),
+  band&&group(line(ink,5,'M-44 31V12C-44-37 44-37 44 12V31'),pair(group(box(ink,-51,16,16,29,7),box('#44a1cd',-52,20,8,21,4)))),
+  accessory===2&&group(box('#d74753',-27,62,54,11,5),box('#d74753',9,69,12,29,5),box('#ffc700',9,87,12,4,0)))
+}
+const Portrait=R.memo(function Portrait({p,tile,size=36,banner=false}){
+ const empty=!valid({v:2,p})
+ const torso=tile==='body'||tile==='shirt'
+ const area=empty?'-80 -50 160 160':tile?(torso?'-78.75 -50 157.5 157.5':'-63 -40 126 126'):banner?'-78 -46 156 156':'-58 -27 116 116'
+ return h('svg',{width:size,height:size,viewBox:area,preserveAspectRatio:'xMidYMax meet','aria-hidden':true,
+ style:{display:'block',flexShrink:0,borderRadius:banner||tile?0:'50%',background:banner||tile?'transparent':empty?'#cff3ff':colors.bg[p[16]]}},
+ empty?group(h('g',{fill:'#82d6f7',stroke:'#45b4db',strokeWidth:3,strokeDasharray:'9 6',strokeLinejoin:'round',strokeLinecap:'round'},
+ h('path',{d:'M-31 112L-23 78Q-39 75-39 48Q-57 47-51 29Q-50 24-45 22C-53-12-22-30-8-22C15-43 49-15 44 22Q61 42 39 48Q39 75 23 78L31 112'})),line(white,5,'M-11 35H11M0 24V46')):render(p,tile))
+},(a,b)=>a.tile===b.tile&&a.size===b.size&&a.banner===b.banner&&String(a.p)===String(b.p))
+exports.colors=colors
+exports.Portrait=Portrait
+},
+"src/avatar":function(module,exports,require){
+const R=require('react'),h=R.createElement,{valid,limits,read}=window.DinoAvatar
+const {Portrait,colors}=require('src/avatar/art')
+const path=(fill,d)=>h('path',{d,fill})
+const keys=Object.keys(limits)
+const initial=[10,5,0,6,0,25,1,0,0,0,0,0,0,0,0,8,6,0,0]
+const guestKey='dinolingo-guest-avatar-v1'
+const listeners=new Set()
+const subscribe=fn=>{listeners.add(fn);return ()=>listeners.delete(fn)}
+let state={p:null,loading:true},revision=0
+function publish(next){
+ state=next
+ for(const fn of listeners)fn()
+}
+function guest(){
+ try{return JSON.parse(localStorage.getItem(guestKey))}catch{return null}
+}
+async function load(){
+ const version=++revision
+ try{
+  const look=account.isGoogle?(await account.weekly({action:'avatar'})).look:guest()
+  if(version===revision)publish({p:read(look)})
+ }catch{if(version===revision)publish({...state,loading:false,error:true})}
+}
+async function save(p){
+ const look={v:2,p}
+ if(!valid(look))throw Error()
+ if(account.isGoogle){
+  const result=await account.weekly({action:'saveAvatar',look})
+  if(!valid(result.look)||String(result.look.p)!==String(p))throw Error()
+ }else localStorage.setItem(guestKey,JSON.stringify(look))
+ revision++
+ publish({p})
+ dispatchEvent(new Event('dl-score'))
+}
+load()
+window.addEventListener('storage',event=>{if(!account.isGoogle&&event.key===guestKey)load()})
+document.addEventListener('visibilitychange',()=>{if(account.isGoogle&&!document.hidden)load()})
+const snapshot=()=>state
+const useLook=()=>R.useSyncExternalStore(subscribe,snapshot)
+function Mine({size,fallback}){
+ const {p}=useLook()
+ return p?h(Portrait,{size,p}):fallback
+}
+function Banner(){
+ const {p,loading,error}=useLook(),[editing,edit]=R.useState(false)
+ const label=loading?'Уншиж байна…':error?'Дахин ачаалах':p?'Аватар засах':'Аватар үүсгэх'
+ return h(R.Fragment,null,
+ h('button',{className:'avCover',disabled:loading,onClick:error?load:()=>edit(true),
+ style:{backgroundColor:p?colors.bg[p[16]]:'#ccf2ff'}},
+ h(Portrait,{p,banner:true,size:'100%'}),
+ h('b',null,p&&!error?h('svg',{width:17,height:17,viewBox:'0 0 24 24','aria-hidden':true},path('currentColor','M3 17L16 4L21 9L8 22L2 23ZM17 3L19 1Q20 0 21 1L24 4L22 8Z')):null,label)),
+ editing&&h(require('src/avatar/editor').Editor,{start:p||initial,close:()=>edit(false)}))
+}
+exports.Banner=Banner
+exports.Mine=Mine
+// Keep offscreen standings lightweight, even after scrolling through a long list.
+const visibility=new WeakMap()
+const observer=typeof IntersectionObserver==='function'&&new IntersectionObserver(entries=>{
+ for(const entry of entries)visibility.get(entry.target)?.(entry.isIntersecting)
+},{rootMargin:'300px'})
+function RankedPortrait({p}){
+ const ref=R.useRef(null),[visible,show]=R.useState(!observer)
+ R.useEffect(()=>{
+  if(!observer)return
+  const el=ref.current
+  visibility.set(el,show)
+  observer.observe(el)
+  return ()=>{observer.unobserve(el);visibility.delete(el)}
+ },[])
+ return h('span',{ref,style:{width:36,height:36}},visible&&h(Portrait,{p}))
+}
+exports.Row=({row})=>{
+ const fallback=valid(row.look)?h(RankedPortrait,{p:read(row.look)}):row.avatar?h('img',{src:row.avatar,loading:'lazy',alt:'',referrerPolicy:'no-referrer'}):h('b',{className:'initial'},row.name[0])
+ return row.me?h(Mine,{fallback}):fallback
+}
+exports.parts={Portrait,colors,keys,limits,save}
+},
+"src/avatar/editor":function(module,exports,require){
+const R=require('react'),h=R.createElement,{Portrait,colors,keys,limits,save}=require('src/avatar').parts
+const names=['Арьсны өнгө','Бие','Нүдний өнгө','Нүүрний хувирал','Үсний өнгө','Үсний засалт','Шилний өнгө','Нүдний шил','Нүүрний онцлог','Ээмэг','Хамрын гоёл','Сахлын өнгө','Сахал','Малгайн өнгө','Малгай','Хувцасны өнгө','Дэвсгэр өнгө','Хувцас','Нэмэлт гоёл']
+const order=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,17,15,18,16]
+const linked={6:7,11:12,13:14}
+function option(p,index,i){
+ const next=p.slice()
+ next[index]=i
+ // Show the chosen tint immediately, even when the accessory was previously off.
+ if(linked[index]&&!next[linked[index]])next[linked[index]]=1
+ if(index===4&&!next[5])next[5]=25
+ if(index===4||index===5)next[14]=0
+ return next
+}
+exports.Editor=function Editor({start,close}){
+ const [p,set]=R.useState(start),[index,select]=R.useState(1),[busy,wait]=R.useState(false),[error,fail]=R.useState(false)
+ const ref=R.useRef(null),list=R.useRef(null)
+ R.useEffect(()=>{
+  const dlg=ref.current
+  dlg.showModal()
+  return ()=>dlg.close()
+ },[])
+ const key=keys[index],palette=colors[key]
+ async function commit(){
+  wait(true);fail(false)
+  try{await save(p);close()}catch{fail(true);wait(false)}
+ }
+ const btn=(label,fn,props={},content=label)=>h('button',{type:'button',onClick:fn,disabled:busy,'aria-label':label,...props},content)
+ function choose(i,e){
+  select(i)
+  list.current.scrollTop=0
+  e.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'})
+ }
+ const randomize=()=>{
+  const roll=k=>Math.floor(Math.random()*limits[k])
+  const next=keys.map(roll)
+  for(const i of [7,8,9,10,12,14,18])if(Math.random()<.65)next[i]=0
+  set(next)
+ }
+ return h('dialog',{ref,className:'avStudio','aria-label':'Миний аватар',onCancel:e=>{e.preventDefault();if(!busy)close()}},
+ h('div',{className:'avBar'},btn('Цуцлах',close),h('strong',null,'Миний аватар'),btn(busy?'…':'Хадгалах',commit,{className:'avSave'})),
+ h('div',{className:'avCover',style:{backgroundColor:colors.bg[p[16]]}},
+ h(Portrait,{p,size:'100%',banner:true}),
+ btn('Санамсаргүй сонгох',randomize,{className:'avDice',title:'Санамсаргүй сонгох'},
+ h('svg',{viewBox:'0 0 28 28',width:26,height:26,fill:'currentColor',transform:'rotate(12)'},h('rect',{x:2,y:2,width:24,height:24,rx:6,stroke:'currentColor',strokeWidth:2.5,fill:'none'}),...[8,20].flatMap(cx=>[8,20].map(cy=>h('circle',{cx,cy,r:2.2}))),h('circle',{cx:14,cy:14,r:2.2})))) ,
+ error&&h('div',{role:'alert'},'Хадгалж чадсангүй. Дахин оролдоорой.'),
+ h('div',{className:'avControls'},
+ h('div',{className:'avCategories'},order.map(i=>btn(names[i],e=>choose(i,e),{key:i,'aria-pressed':index===i}))),
+ h('div',{className:'avPane',ref:list},
+ h('h3',null,names[index]),
+ h('div',{className:'avOptions'+(palette?' palette':''),role:'group','aria-label':names[index]},
+ Array.from({length:limits[key]},(_,i)=>{
+ const preview=option(p,index,i),selected=p[index]===i
+ const label=names[index]+' '+(!i&&[5,7,8,9,10,12,14,18].includes(index)?'байхгүй':i+1)
+ return btn(label,()=>set(preview),{key:index+'-'+i,'aria-pressed':selected},
+ palette?h('span',{style:{background:palette[i]}}):h(Portrait,{p:preview,size:'100%',tile:key}))
+ })))))
+}
+},
 "src/main":function(module,exports,require){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });

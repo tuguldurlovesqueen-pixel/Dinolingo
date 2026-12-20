@@ -19,7 +19,7 @@ module.exports=async(req,res)=>{
     }
     if(!cron&&(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')))
       return res.status(405).end()
-    if(!cron&&!['view','join','sync'].includes(req.body?.action))return res.status(403).json({error:"read_only"})
+    if(!cron&&!['view','join','sync','avatar','saveAvatar'].includes(req.body?.action))return res.status(403).json({error:"read_only"})
     if(!app){
       const key=JSON.parse(process.env.DINOLINGO_ADMIN_JSON)
       if(key.project_id!=='dinolingo-e1d84')throw Error('Project mismatch')
@@ -35,6 +35,10 @@ module.exports=async(req,res)=>{
         user.firebase.tenant||!/^[\w-]{1,128}$/.test(user.uid))return res.status(403).end()
     }
     if(!req.body||JSON.stringify(req.body).length>4096)return res.status(400).end()
+    if(['avatar','saveAvatar'].includes(req.body.action)){
+      if(!user)return res.status(401).end()
+      return res.json(await league.request(user,req.body))
+    }
     const rewards=require('../lib/rewards').rewards(getFirestore(app))
     await league.advance()
     if(req.body.action==='sync'){
