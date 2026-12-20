@@ -2,7 +2,7 @@
 from pathlib import Path
 import re,base64
 src=Path(__file__).resolve().parent
-site=src.parent/'Dinolingo-main'
+site=src.parent
 s=(site/'index.html').read_text()
 e=(src/'engine6.js').read_text()
 start=s.index('// Registered atlas.')

@@ -7,8 +7,8 @@ with sync_playwright() as w:
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.route('https://**/*',lambda r:r.abort())
- url=pathlib.Path('../Dinolingo-main/index.html').resolve().as_uri()+'#/lesson/s1-u1-l1'
- p.route('http://local/**',lambda r:r.fulfill(path='../Dinolingo-main/'+r.request.url.split('/')[-1].split('?')[0]) if 'assets/' not in r.request.url else r.fulfill(path='../Dinolingo-main/assets/'+r.request.url.split('assets/')[-1])); p.goto('http://local/index.html#/lesson/s1-u1-l1',wait_until='domcontentloaded')
+ url=pathlib.Path('../index.html').resolve().as_uri()+'#/lesson/test-u1-l1'
+ p.route('http://local/**',lambda r:r.fulfill(path='../'+r.request.url.split('/')[-1].split('?')[0]) if 'assets/' not in r.request.url else r.fulfill(path='../assets/'+r.request.url.split('assets/')[-1].split('?')[0])); p.goto('http://local/index.html#/lesson/test-u1-l1',wait_until='domcontentloaded')
  p.locator('#guest').click(timeout=3000)
  p.wait_for_timeout(600)
  print(p.locator("body").inner_text()[:240])
@@ -36,7 +36,7 @@ with sync_playwright() as w:
   assert actor.get_attribute('data-clip')in ("focus","idle")
  assert actor.evaluate("c=>c.toDataURL()")!=before
  print('10 taps idle, eyes changed')
- p.locator('.ex .opt').filter(has_text='Нотолгоонд тулгуурлан').first.click()
+ p.locator('.ex .opt').nth(2).first.click()
  p.wait_for_timeout(90);print(actor.get_attribute('data-clip'))
  p.locator('.lessonfoot button').last.click()
  p.wait_for_timeout(320)

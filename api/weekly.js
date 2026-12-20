@@ -19,6 +19,7 @@ module.exports=async(req,res)=>{
     }
     if(!cron&&(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')))
       return res.status(405).end()
+    if(!cron&&req.body?.action!=="view")return res.status(403).json({error:"read_only"})
     if(!app){
       const key=JSON.parse(process.env.DINOLINGO_ADMIN_JSON)
       if(key.project_id!=='dinolingo-e1d84')throw Error('Project mismatch')

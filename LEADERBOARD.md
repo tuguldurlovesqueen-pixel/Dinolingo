@@ -1,3 +1,5 @@
+> This build permits leaderboard viewing only. Production setup notes below describe the retained backend. Do not schedule the production rollover handler for a test deployment.
+
 # Weekly competition setup
 
 1. Merge the contents of `leaderboard.rules` inside the existing Firestore database documents match in **dinolingo-e1d84** and publish before enabling the API. Keep existing owner-only rules for `players/{uid}` and existing Google login settings. Remove any overlapping grant covering `competition/**`. Verify that unauthenticated and authenticated client reads and writes there fail, including nested paths. Leave automatic single-field indexes enabled for tier, due and claimed. No composite index is required.
