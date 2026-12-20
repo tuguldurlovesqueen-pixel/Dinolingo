@@ -23422,6 +23422,7 @@ function Settings() {
   }
   return h("div",{className:"prefsV2"},
    h("header",null,art("settings",53),h("h1",null,t.settings)),
+   h(require("src/real").MaintenanceSettings),
    h("section",null,h("h2",null,t.theme),choices("theme",["light","dark","system"])),
    h("section",null,h("div",{className:"prefhead"},art("bolt",28),h("h2",null,t.goal),h("b",null,xp+" / "+settings.goal+" XP")),
    h(UI_1.Meter,{value:xp,max:settings.goal,label:t.goal}),choices("goal",[10,20,30,50,100])),
@@ -25069,6 +25070,7 @@ function SiteControl(){
     data.emails.map(x=>h('div',{key:x,className:'siteRow'},h('span',null,x),btn('Хасах',()=>request('remove',{email:x}))))),
    h('small',{role:'status'},busy?'Уншиж байна…':msg));
 }
+exports.MaintenanceSettings=function MaintenanceSettings(){return useDev()?h(SiteControl):null};
 exports.Panel=function(){
  const mode=useDev(),p=G.useGame(G.current),go=Rt.useNavigate();
  const [sid,S]=R.useState('s1'),[unit,U]=R.useState(''),[id,L]=R.useState(''),[field,F]=R.useState('hearts'),[n,N]=R.useState('10'),[msg,M]=R.useState('');
@@ -25093,7 +25095,6 @@ exports.Panel=function(){
  }
  return h('section',{className:'pbox ownerPanel'},
   row(h('strong',null,'Хөгжүүлэгч'),h(Toggle)),
-  h(SiteControl),
   mode===2&&h(R.Fragment,null,
    h('small',null,'Туршилтын хуулбар · Унтраахад түр өөрчлөлтүүд арилна.'),
    row('Бүх хичээл',...locks(Ls)),
