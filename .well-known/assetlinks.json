@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.dinolingo.twatest",
+      "sha256_cert_fingerprints": [
+        "BE:2A:57:0D:DB:D7:A5:61:8A:54:4D:05:C6:10:E3:B5:3C:1A:10:EB:B3:21:F7:24:B1:67:2C:7A:B1:E7:B2:BE"
+      ]
+    }
+  }
+]
