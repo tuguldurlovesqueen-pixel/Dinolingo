@@ -3661,11 +3661,11 @@ dialog.giftDialog{animation:none;margin:auto;padding:28px 22px 34px;box-sizing:b
 .avCover{position:relative;display:grid;place-items:center;overflow:hidden;background-image:radial-gradient(circle at 12% 115%,#ffffff36 0 23%,transparent 23.3%),radial-gradient(circle at 95% 0,#ffffff30 0 19%,transparent 19.3%)}
 .myprofile .avCover{flex:0 0 calc(100% + 40px);height:clamp(180px,28vh,255px);margin:0 -20px;border:0;padding:0;border-radius:0}
 .avCover>svg{position:absolute;inset:0;margin:auto;max-width:100%}
-.avEdit>b,.avDice{position:absolute;right:14px;top:14px;display:flex;gap:7px;align-items:center;color:#144761;background:#fff;padding:9px 13px;border-radius:15px;font-weight:900;box-shadow:0 3px #17526e40;font-size:14px}
-.avEdit:hover>b,.avDice:hover{background:#eefaff}
-.myprofile .avCover>button{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;transform:none}
-.myprofile .avCover>.avReact{margin:auto auto 0;width:auto;height:100%;max-width:78%;aspect-ratio:.82}
-.avEdit>b{z-index:2}
+.myprofile .avCover>.avEdit,.avDice{position:absolute;right:14px;top:14px;display:flex;gap:7px;align-items:center;color:#144761;background:#fff;padding:9px 13px;border-radius:15px;font-weight:900;box-shadow:0 3px #17526e40;font-size:14px}
+.myprofile .avCover>.avEdit:hover,.avDice:hover{background:#eefaff}
+.myprofile .avCover>button{border:0;transform:none}
+.myprofile .avCover>.avReact{position:absolute;inset:0;margin:auto auto 0;width:auto;height:calc(100% - 60px);max-width:78%;aspect-ratio:1;padding:0;border-radius:0;background:transparent;box-shadow:none}
+.avOcclusion{flex:none;padding:6px 10px;font-size:13px;font-weight:750;text-align:center;background:var(--av-base);color:var(--av-ink)}
 .avCover>button:focus-visible{outline:4px solid #1273bb;outline-offset:-5px}
 .myprofile .pidentity{flex:1 1 0}
 body:has(.avStudio[open]){overflow:hidden}
@@ -3763,7 +3763,7 @@ dialog.avStudio{
  .myprofile .avCover{height:225px}
  .myprofile .avCover>.avReact{height:178px}
  .myprofile .avCover>svg{height:178px;margin-bottom:0}
- .avEdit>b{top:7px;right:8px;padding:7px 10px}
+ .myprofile .avCover>.avEdit{top:7px;right:8px;padding:7px 10px}
 }
 @media(max-width:490px) and (min-height:501px){
  .avDesk{position:relative}
@@ -26029,9 +26029,8 @@ function lipGeometry(lip){
  const [dx,dy,sx=1,sy=1]=(offset.match(/[-.\d]+/g)||[0,0,1,1]).map(Number)
  const points=rest.map((v,i)=>i%2?v*sy+dy:v*sx+dx)
  const bias=clamp((points[0]+points[12])*.25,-3.7,3.7)
- const span=clamp(.86+(points[12]-points[0])*.01,.93,1.16)
  const rgb=ink==='#fff'?[255,255,255]:ink.slice(1).match(/../g).map(c=>parseInt(c,16))
- return {seam:shape==='flat'?'M-7 48Q0 45 7 48':seam?'M'+seam:'',offset,points,weight:+weight*Math.sqrt(sx*sy),bias,span,rgb,dark:dark==='1',shape}
+ return {seam:shape==='flat'?'M-7 48Q0 45 7 48':seam?'M'+seam:'',offset,points,weight:+weight*Math.sqrt(sx*sy),bias,rgb,dark:dark==='1',shape}
 }
 // One drawing per expression: left corner, right corner, upper and lower
 // centre (x,y), then how far each lip carries its corner direction.
@@ -26056,7 +26055,7 @@ const mouthKeys={
  tall:mouthShape([-8,51],[8,51],[0,41],[0,62],1,.55,1,.55)
 }
 function mouth(j,p,a,energy){
- const {points,weight,bias,span,rgb,dark,shape}=j.identity
+ const {points,weight,bias,rgb,dark,shape}=j.identity
  const e=Math.max(energy,clamp(a.smirk),clamp(a.grin))
  const t=e<.72?e:mix(e,1,ramp(e,.72,.93))
  if(!t&&j.atRest)return
@@ -26066,15 +26065,8 @@ function mouth(j,p,a,energy){
  const open=ramp(depth,0,5)
  const concern=clamp(a.care*(1-a.joy))
  const x=bias*(1-.82*circle)+a.think*4.6
- const width=mix(clamp(a.width*span,5,20),7,concern)
  const skew=a.skew+bias*.32*a.joy
- const bend=mix(a.bend,-3.25,concern)
- const mid=p[12]===1?59:p[10]===3?53:p[3]>=18&&p[3]<21?52:50.2
- const size=p[12]===1 ? .39 : 1
- const top=mid+size*(.36*bend-depth*(.35+.13*circle)+a.think)
- const bottom=Math.min(62.4,top+size*depth)
- const y=mix(top-size*bend,(top+bottom)/2,circle)
- const l=x-width,r=x+width,left=y-skew*.5,right=y+skew*.5
+ const mid=p[10]===3?53:p[3]>=18&&p[3]<21?52:50.2
  if(t){
   // Authored key shapes with matching segments, blended by expression.
   const sad=ramp(concern,.15,.8)
@@ -26091,7 +26083,7 @@ function mouth(j,p,a,energy){
   to('sad',sad);to('sadopen',sad*ramp(depth,1,5))
   to('oh',circle);to('tall',circle*ramp(depth,4,9))
   const wide=mix(.9,1.1,clamp((a.width-7)/9))
-  const lip=key.map((v,i)=>i%2?mid+size*(v-50.2)+skew*.5*key[i-1]/22:x+size*v*wide)
+  const lip=key.map((v,i)=>i%2?mid+(v-50.2)+skew*.5*key[i-1]/22:x+v*wide)
   outline=points.map((v,i)=>mix(v,lip[i],t))
  }
  const d='M'+outline.slice(0,2).map(round).join(' ')+'C'+outline.slice(2).map(round).join(' ')+'Z'
@@ -26106,7 +26098,7 @@ function mouth(j,p,a,energy){
  opacity(j.lipDetail,1-ramp(t,0,.28))
  put(j.lipDetail,'clip-path',['laugh','grin','teeth'].includes(shape)?'url(#'+j.lipMask.parentNode.id+')':'none')
  const [lx,ly,tx,ty,rx,ry,by]=[0,1,12,13,24,25,37].map(i=>outline[i])
- const bite=Math.min(4.6*size,Math.max(0,by-ty)*.34)*clamp(a.teeth,0,1.8)
+ const bite=Math.min(4.6,Math.max(0,by-ty)*.34)*clamp(a.teeth,0,1.8)
  const g=clamp(a.grin),end=ly+mix(bite*.5,by-ly+4,g),far=ry+mix(bite*.5,by-ry+4,g)
  const low=mix(ty+bite*1.15,by+4,g)
  path(j.teeth,'M'+round(lx)+' 25H'+round(rx)+'V'+round(far)+
@@ -26421,7 +26413,7 @@ function Aperture({whiteShape,irisArt,detail,underlay}){
    h('g',{clipPath:'url(#'+id+'-white)'},irisArt),detail),
   h('path',{'data-joint':'lash',fill:'none',stroke:'#422e2a',strokeWidth:2.8,strokeLinecap:'round',opacity:0}))
 }
-function expression(m,iris,skin,frames,live){
+function expression(m,iris,skin,frames,live,beardColor){
  const part=(name,...children)=>live?node(name,...children):group(...children)
  const lid=(...parts)=>part('lid',...parts)
  const family=Math.floor(m/3)
@@ -26462,7 +26454,8 @@ function expression(m,iris,skin,frames,live){
  }
  const mouthTypes=['small','smile','laugh','smile','laugh','teeth','smile','laugh','teeth','wide','sad','oh','grin','tongue','smile','laugh','oh','pout','drool','sad','smile','tongue','laugh','teeth','pout','smile','laugh','smile','frown','flat','smile','hm','sad','smile','teeth','sad','wide','kiss','frown','smile','hm','oh','kiss','smile','oh','hm','smile','wide','frown','flat','tongue','smile','wide','hm','flat','kiss','smile']
  let mouth
- const stroke=(d,w=2.8)=>line(warm,w,d)
+ // Line expressions sit directly on the beard. Keep them legible on both palettes.
+ const stroke=(d,w=2.8)=>line(beardColor?(isDark(beardColor)?'#ffd4b5':'#672d27'):warm,w,d)
  switch(mouthTypes[m]){
  case 'small':mouth=stroke('M-12 44Q-8 49-2 48');break
  case 'smile':mouth=stroke('M-12 42Q-9 48-1 48');break
@@ -26483,7 +26476,7 @@ function expression(m,iris,skin,frames,live){
  // Reserve independent vertical space for the mouth, including wide and tall smiles.
  const type=mouthTypes[m]
  const large=family===6
- const safeEyes=large?move(frames?'translate(0 5) scale(.88 .72)':'translate(0 1) scale(.99 .9)',eyes):eyes
+ const safeEyes=large?move('translate(0 1) scale(.99 .9)',eyes):eyes
  if(frames||large||family===7){
   if(type==='grin')mouth=move('translate(0 23) scale(.86 .62)',mouth)
   else if(type==='wide')mouth=move('translate(0 5.7)',mouth)
@@ -26497,18 +26490,20 @@ function details(i,skin){
  if(i===1)return group(line(color,1.8,'M-10 8H10M-8 57Q-5 52-1 57'),pair(line(color,1.8,'M-31 25L-24 28L-31 30M-14 39Q-21 45-20 53')))
  if(i===2)return pair(group(dot(color,-27,37,1.5),dot(color,-24,43,1.5),dot(color,-19,40,1.5)))
 }
-function glasses(i,c,skin,eyes,id){
+function glasses(i,c){
  const dark=i>=4,kind=(i-1)%3
  const d=kind===0?'M-29 23Q-29 13-18 13H-15Q-3 13-3 25Q-3 39-16 39Q-29 39-29 24Z':
  kind===1?'M-29 20Q-29 17-25 17H-9Q-3 17-3 23Q-3 36-9 36H-23Q-28 36-29 30Z':null
- const shape=props=>d?h('path',{d,...props}):h('circle',{cx:-16,cy:26,r:12.8,...props})
- // Clip to each lens instead of painting eyelids over the frame or letting hair cover the eyes.
- const mask=!dark&&h('clipPath',{id},shape({}),shape({transform:'scale(-1 1)'}))
- return group(mask,d&&pair(box(c,-35,kind===0?11.9:15.9,16,8.2,4)),pair(shape({fill:dark?'#304259':skin})),
-  !dark&&h('g',{clipPath:'url(#'+id+')'},eyes),
-  line(c,2.6,'M-4 26Q0 23 4 26'),pair(group(
+ // Inset the clear bridge so the rim clears the inner pupil at rest.
+ const shape=props=>d?h('path',{d,transform:dark?undefined:'translate(1.25 0)',...props}):
+  h('circle',{cx:dark?-16:-14.75,cy:26,r:12.8,...props})
+ // Eyes already have independent sclera and blink clips. Clear lenses
+ // leave the original artwork visible, including oversized decorative eyes.
+ return group(d&&pair(box(c,-35,kind===0?11.9:15.9,8,8.2,4)),
+  dark&&pair(shape({fill:'#304259'})),
+  line(c,2.6,dark?'M-4 26Q0 23 4 26':'M-2 26Q0 24 2 26'),pair(group(
    shape({fill:'none',stroke:c,strokeWidth:2.35,strokeLinejoin:'round'}),
-   !d&&dot(c,-31,26,3.5),dot('#ffffff70',-31,[16,20,26][kind],1.25),
+   !d&&dot(c,-30,26,3.5),dot('#ffffff70',-31,[16,20,26][kind],1.25),
    dark&&line('#ffffff19',2.5,kind===1?'M-23 30L-17 24M-16 31L-10 25':'M-23 28L-16 20M-17 32L-10 24'))))
 }
 function facialHair(i,c,skin){
@@ -26556,10 +26551,13 @@ function hairLayers(style,color){
 // Only live portraits get joints. The static path still renders the saved artwork directly.
 const node=(name,...children)=>h('g',{'data-joint':name},...children)
 const hidden=(name,...children)=>h('g',{'data-joint':name,opacity:0},...children)
+function isDark(color,threshold=145){
+ const [r,g,b]=color.slice(1).match(/../g).map(c=>parseInt(c,16))
+ return .3*r+.59*g+.11*b<threshold
+}
 function actingMouth({type,warm,mouth},skin,id,beard,hairColor){
  const base=beard===2||beard===6?hairColor:skin
- const [red,green,blue]=base.slice(1).match(/../g).map(c=>parseInt(c,16))
- const dark=.3*red+.59*green+.11*blue<105
+ const dark=isDark(base,beard===2||beard===6?145:105)
  const maskId=id+'-lip'
  // Rest details (dimples, gloss, tooth seams) stay in their authored
  // coordinates. The primary outline itself is the animated path.
@@ -26604,13 +26602,37 @@ function torso(b,shirt,c,skin){
  const collar=b>=4?'M-1 50H33L36 63V73':'M-1 50H'+neck+'V73'
  const half=path(c,collar+'H'+w+'L'+(w+1)+' 125H-1Z')
  const trunk=group(
-  box(pants,-w,112,w*2,49,14),pair(box('#0002',mid*.4,123,4,9,1)),
+  box(pants,-w,112,w*2,68,14),pair(box('#0002',mid*.4,123,4,9,1)),
   pair(half),
   shirt===1&&path(trim,'M0 83L4 91L13 93L6 99L8 108L0 104L-8 108L-6 99L-13 93L-4 91Z'),
   shirt===2&&group(pair(path(trim,'M0 82L-18 74Q-26 68-20 61H0Z')),pair(line(white,2,'M-6 81V96')),box(cuff,-mid*.7,105,mid*1.4,17,5)),
   shirt===3&&group(...[87,101,115].map(y=>box(trim,-w-1,y,2*w+2,5,0))),
   shirt===4&&group(pair(path(white,'M-12 62L-15 81L0 74L0 62Z')),dot(cuff,0,86,2),dot(cuff,0,97,2),dot(cuff,0,108,2)))
  return [trunk,sleeve('left',measure,c,skin),sleeve('right',measure,c,skin)]
+}
+// Crown contact above the forehead by zero-based style. Loose tufts,
+// bows and side buns sit outside the band and do not set its height.
+const hairRise=[
+ 0,0,0,0,21,10,23,22,16,21,24,26,
+ 28,23,25,18,19,14,23,31,13,21,25,23,
+ 12,12,26,17,12,12,12,12,12,12,12,12,
+ 23,18,29,29,29,26,1,1,1,1,17,0,
+ 1,1,1,1,2,2,8,6,0,0,1,0,
+ 0,14,0,1,1,1,1,14,1,27,27,30
+]
+const hatRise=[0,23,23,20,20,27,31,13,18,19,40,40]
+function headphones(f,hat){
+ const rise=hat?hatRise[hat]:hairRise[f]
+ const thick=hat?hat>=6:(f>=21&&f<=41)||(f>=48&&f<=53)||[61,67,69,70].includes(f)
+ const pad=thick?43:40
+ const side=hat?[0,40,40,39,39,40,44,40,40,46,45,45][hat]:thick?44:38
+ const parted=!hat&&[24,25,28,29,30,31,32,33,34,35].includes(f)
+ const top=-rise-1
+ const flat=parted?18:rise<=10?21:hat===7||hat===8?0:Math.min(17,Math.max(0,29-rise))
+ const y=rise<=10?15:19
+ const arc='M'+(-pad)+' 28L'+(-side)+' '+y+'C'+(-side)+' '+(top+6)+' '+(-flat-11)+' '+top+' '+(-flat)+' '+top+
+  'H'+flat+'C'+(flat+11)+' '+top+' '+side+' '+(top+6)+' '+side+' '+y+'L'+pad+' 28'
+ return [line(ink,5,arc),pair(group(box(ink,-pad-8,14,16,29,7),box('#44a1cd',-pad-9,18,8,21,4)))]
 }
 function render(p,tile,studio,motion,clipId){
  const [s,b,e,m,d,f,l,g,q,j,n,k,a,v,t,u,,shirt,x]=p
@@ -26629,23 +26651,24 @@ function render(p,tile,studio,motion,clipId){
  const accessory=(full||tile==='extra')?x:0
  const nose=(full||tile==='nose')?n:0
  const earColor=[null,gold,'#ffe2c8','#c8d1dd'][(jewel-1)%3+1]
- const band=accessory===1
+ const [band,pads]=accessory===1?headphones(f,hat):[]
  const wrap=hat===7||hat===8
- const bangs=hair&&!hat&&[27,31,37,69].includes(f)
- const lowFringe=hair&&!hat&&[13,17,22,23,28,32,33,36,38,39].includes(f)
- const curtain=hair&&!hat&&[25,26,35,70].includes(f)
- const faceLayer=child=>bangs?move('translate(0 14) scale(1 .76)',child):
-   lowFringe?move('translate(0 8) scale(.91 .86)',child):
-   curtain&&!frames?move('translate(0 5) scale(.91 .91)',child):child
+ // Tall headwear covers the arch. A topknot or curl passes in front of it.
+ const under=hat>=6||(!hat&&[3,22,23,47,53,54,55,59,65].includes(f))
  const part=(name,child)=>motion?node(name,child):child
  const pivot=child=>motion?node('head',child):child
- const features=face&&expression(m,colors.eyes[e],skin,frames,motion)
+ const features=face&&expression(m,colors.eyes[e],skin,frames,motion,
+  beard===2||beard===6?colors.facialTint[k]:null)
  const wide=dressed&&b>=4
  const jaw=wide?path(skin,'M-36 64V15Q-36 0-21 0H21Q36 0 36 15V64Z'):box(skin,-36,0,72,64,14.5)
  const covered=hair&&!hat&&[21,25,26,27,30,31,32,33,35,36,37,39,41,69,70].includes(f)
  const ears=!wrap&&(!covered||jewel>0)
  const ringOnNose=nose===1?dot(gold,3.8,39,2):nose===2?dot('#f6ece5',3.8,39,2):ring('#c69157',1.25,0,42,3.2)
- const eyeLayer=face&&features.eyes
+ // Apply the same local fit to the authored seam, animated contour,
+ // dimples, teeth and tongue. Preserve the engine's interpolation.
+ const mouth=face&&(motion?actingMouth(features,skin,clipId,beard,colors.facialTint[k]):features.mouth)
+ const moustache=beard===1&&move('translate(0 22) scale(1 .42)',facialHair(1,colors.facialTint[k],skin))
+ const bangs=!hat&&[27,31,37,69].includes(f)
  const fringe=hat===4||hat===5?pair(path(colors.dye[d],'M-36 5H-23Q-23 20-36 20Z')):!hat&&front
  const head=group(
   ears&&pair(dot(skin,-37.6,27.6,7.8)),
@@ -26653,15 +26676,19 @@ function render(p,tile,studio,motion,clipId){
   jaw,
   beard!==0&&beard!==1&&facialHair(beard,colors.facialTint[k],skin),
   (full||tile==='detail')&&details(q,skin),
-  motion&&faceLayer(hidden('cheeks',pair(ellipse('#fb7366',-24,39,7.8,3.6)))),
-  face&&faceLayer(group(!frames&&eyeLayer,features.nose,motion?actingMouth(features,skin,clipId,beard,colors.facialTint[k]):features.mouth)),
-  beard===1&&(motion?node('moustache',facialHair(1,colors.facialTint[k],skin)):facialHair(1,colors.facialTint[k],skin)),
-  !!nose&&faceLayer(ringOnNose),
-  motion&&faceLayer(h('path',{'data-joint':'brows',fill:'none',stroke:tint(skin,.62),strokeWidth:2.25,strokeLinecap:'round',opacity:0})),
-  fringe,headFront,
-  !!frames&&faceLayer(glasses(frames,colors.frameTint[l],skin,eyeLayer,clipId)),
+  motion&&hidden('cheeks',pair(ellipse('#fb7366',-24,39,7.8,3.6))),
+  face&&frames<4&&features.eyes,
+  face&&features.nose,
+  beard===1?move('translate(0 25) scale(.82 .59)',mouth):
+   (beard===2||beard===6)&&features.type==='wide'&&!frames?move('translate(0 4)',mouth):mouth,
+  moustache,
+  !!nose&&ringOnNose,
+  motion&&h('path',{'data-joint':'brows',fill:'none',stroke:tint(skin,.62),strokeWidth:2.25,strokeLinecap:'round',opacity:0}),
   !!jewel&&jewel<4&&!wrap&&pair(dot(earColor,-38.4,30.8,2.25)),
-  band&&group(line(ink,5,'M-44 31V12C-44-37 44-37 44 12V31'),pair(group(box(ink,-51,16,16,29,7),box('#44a1cd',-52,20,8,21,4)))))
+  under&&band,
+  bangs?move('translate(0 -7)',fringe):fringe,headFront,
+  !!frames&&glasses(frames,colors.frameTint[l]),
+  !under&&band,pads)
  const [outfit,left,right]=studio?torso(b,shirt,fabric,skin):[dressed&&clothing(b,body?0:shirt,fabric)]
  const scarf=accessory===2&&group(box('#d74753',-27,62,54,11,5),part('tail',group(box('#d74753',9,69,12,29,5),box('#ffc700',9,87,12,4,0))))
  const rear=(back||headBack)&&pivot(group(back&&part('hair',back),headBack))
@@ -26686,10 +26713,12 @@ const Portrait=R.memo(function Portrait({p,tile,size=36,banner=false,studio=fals
  const clipId=R.useId()
  const empty=!valid({v:2,p})
  const torso=tile==='body'||tile==='shirt'
- const area=studio?'-70 -47 140 190':empty?'-80 -50 160 160':tile?(torso?'-78.75 -50 157.5 157.5':'-63 -40 126 126'):banner?'-78 -46 156 156':'-58 -27 116 116'
+ const area=studio?'-84 -49 168 211':empty?'-80 -50 160 160':tile?(torso?'-78.75 -50 157.5 157.5':'-63 -40 126 126'):banner?'-78 -46 156 156':'-58 -27 116 116'
  const live=banner&&!empty
  return h(live?Live:'svg',{...(live?{p,studio,actor,paused}:{}),className:banner?'avLive':undefined,width:size,height:size,viewBox:area,preserveAspectRatio:'xMidYMax meet','aria-hidden':true,
- style:{display:'block',flexShrink:0,borderRadius:banner||tile?0:'50%',background:banner||tile?'transparent':empty?'#cff3ff':colors.bg[p[16]]}},
+ style:{display:'block',flexShrink:0,
+ filter:banner&&!empty&&p[16]===2?'drop-shadow(0 0 2px #ffffffbf)':undefined,
+ borderRadius:banner||tile?0:'50%',background:banner||tile?'transparent':empty?'#cff3ff':colors.bg[p[16]]}},
  empty?group(h('g',{fill:'#82d6f7',stroke:'#45b4db',strokeWidth:3,strokeDasharray:'9 6',strokeLinejoin:'round',strokeLinecap:'round'},
  h('path',{d:'M-31 112L-23 78Q-39 75-39 48Q-57 47-51 29Q-50 24-45 22C-53-12-22-30-8-22C15-43 49-15 44 22Q61 42 39 48Q39 75 23 78L31 112'})),line(white,5,'M-11 35H11M0 24V46')):render(p,tile,studio,banner,clipId))
 },(a,b)=>a.tile===b.tile&&a.size===b.size&&a.banner===b.banner&&a.studio===b.studio&&a.actor===b.actor&&a.paused===b.paused&&String(a.p)===String(b.p))
@@ -26778,7 +26807,7 @@ function Banner(){
  h('div',{className:'avCover',style:{backgroundColor:p?colors.bg[p[16]]:'#ccf2ff'}},
  h(Portrait,{p,banner:true,size:'100%',actor,paused:editing}),
  h('button',{className:'avEdit',disabled:loading,onClick:error?load:()=>edit(true)},
- h('b',null,p&&!error?h('svg',{width:17,height:17,viewBox:'0 0 24 24','aria-hidden':true},path('currentColor','M3 17L16 4L21 9L8 22L2 23ZM17 3L19 1Q20 0 21 1L24 4L22 8Z')):null,label)),
+ p&&!error?h('svg',{width:17,height:17,viewBox:'0 0 24 24','aria-hidden':true},path('currentColor','M3 17L16 4L21 9L8 22L2 23ZM17 3L19 1Q20 0 21 1L24 4L22 8Z')):null,label),
  p&&!error&&h('button',{className:'avReact','aria-label':'Мэндлэх',onClick:react})),
  editing&&h(require('src/avatar/editor').Editor,{existing:!!p,start:p||initial,close:()=>edit(false),saved:()=>{success.current='friendly';edit(false)}}))
 }
@@ -26934,6 +26963,9 @@ exports.Editor=function Editor({start,close,existing,saved}){
   h('div',{className:'avControls'},
    h('div',{className:'avCategories',ref:tabs,role:'tablist','aria-label':'Ангилал',onKeyDown:navigate},
     groups.map(([label],i)=>btn(label,()=>choose(i),{key:i,id:id+i,role:'tab','aria-controls':id+'options',title:label,'aria-selected':tab===i,tabIndex:tab===i?0:-1},icon(i)))),
+   h('div',{role:'status'},p[9]>0&&(p[18]===1||[7,8].includes(p[14])||
+    (!p[14]&&[21,22,23,25,26,28,32,33,35,36,38,39,70].includes(p[5])))&&
+    h('div',{className:'avOcclusion'},'Ээмэг сонгогдсон. Үс, малгай эсвэл чихэвчэнд халхлагдаж болно.')),
    h('div',{className:'avPane',role:'tabpanel',id:id+'options','aria-labelledby':id+tab,ref:panel,tabIndex:0},
     groups[tab][1].map(section)))),
  error&&h('div',{role:'alert'},'Хадгалж чадсангүй. Дахин оролдоорой.')))
