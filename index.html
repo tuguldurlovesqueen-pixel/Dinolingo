@@ -24604,6 +24604,145 @@ rigs.dino={
 };
 const rad=Math.PI/180;
 function hinge(c,[x,y],angle){c.translate(x,y);c.rotate(angle*rad);c.translate(-x,-y)}
+// Read the native ink once. Each column carries the two rim positions and
+// the palette between them, including the tongue painted into the atlas.
+// Interpolate corresponding positions, never two displaced sprites.
+const mouthSheets=new WeakMap();
+function mouthSheet(art,[x,y,w,h]){
+ const canvas=document.createElement('canvas');
+ canvas.width=w;canvas.height=h;
+ const g=canvas.getContext('2d',{willReadFrequently:true});
+ const poses=[13,14,15].map(cell=>{
+  g.clearRect(0,0,w,h);
+  g.drawImage(art,cell%4*256+x,768+y,w,h,0,0,w,h);
+  const rgba=g.getImageData(0,0,w,h).data,cols=[];
+  for(let i=0;i<w;i++){
+   let top=h,last=-1;
+   for(let j=0;j<h;j++)if(rgba[(j*w+i)*4+3]){
+    top=Math.min(top,j);last=j;
+   }
+   if(last>=0)cols.push({i,top,end:last+1});
+  }
+  return {cols,rgba,left:cols[0].i,width:cols.length};
+ });
+ const sheet={g,poses,frame:g.createImageData(w,h)};
+ mouthSheets.set(art,sheet);
+ return sheet;
+}
+const lerp6=(a,b,k)=>a+(b-a)*k;
+function slice6(p,u){
+ const f=Math.min(p.width-1,Math.max(0,u*p.width-.5));
+ const i=Math.floor(f),a=p.cols[i],b=p.cols[Math.ceil(f)],k=f-i;
+ return {a,b,k,top:lerp6(a.top,b.top,k),end:lerp6(a.end,b.end,k),rgba:p.rgba};
+}
+function shade6(s,v,w,out,at,amount){
+ // Pixel centers are half a unit inside the rim. Clamp both texture
+ // samples to the ink so a narrow smile cannot pull in transparent black.
+ for(let i=0;i<2;i++){
+  const col=i?s.b:s.a,weight=(i?s.k:1-s.k)*amount;
+  if(!weight)continue;
+  const y=Math.max(col.top,Math.min(col.end-1,col.top+v*(col.end-col.top)-.5));
+  const start=(Math.floor(y)*w+col.i)*4,end=(Math.ceil(y)*w+col.i)*4;
+  for(let c=0;c<3;c++)out[at+c]+=lerp6(s.rgba[start+c],s.rgba[end+c],y%1)*weight;
+ }
+}
+function paintLips(c,m,art,a){
+ const [x,y,w,h]=m.lips;
+ const q=Math.min(1,Math.abs(a.mouth)),smile=a.smile,think=a.purse,round=a.roundLip;
+ if(!q&&!smile&&!think&&!round){
+  c.drawImage(art,256+x,768+y,w,h,x,y,w,h);return;
+ }
+ const {poses,g,frame}=mouthSheets.get(art)||mouthSheet(art,m.lips);
+ const rest=poses[0],target=poses[a.mouth<0?2:1];
+ const span=lerp6(rest.width,target.width,q)*(1+.11*smile*(1-q)-.37*think-.46*round);
+ const center=lerp6(rest.left+rest.width/2,target.left+target.width/2,q)+think*2;
+ const left=center-span/2,mid=m.mouth[1]-y;
+ frame.data.fill(0);
+ for(let i=Math.max(0,Math.floor(left));i<Math.min(w,left+span);i++){
+  const u=(i+.5-left)/span;
+  const A=slice6(rest,u),B=slice6(target,u),edge=2*u-1;
+  const start=lerp6(A.top,B.top,q),end=lerp6(A.end,B.end,q);
+  const oval=h*.54*Math.sqrt(Math.max(0,1-edge*edge));
+  const height=lerp6(lerp6(end-start,Math.min(end-start,3.2),Math.max(smile*(1-q),think)),oval,round);
+  const seam=lerp6((start+end)*.5,mid-edge*(1-round),think*.75+round)-1.65*smile*edge*edge+a.laugh*.85*edge;
+  const top=seam-height/2,bottom=seam+height/2;
+  const coverage=Math.min(1,i+1-left,left+span-i);
+  for(let j=Math.max(0,Math.floor(top));j<Math.min(h,bottom);j++){
+   const at=(j*w+i)*4,v=(j+.5-top)/height;
+   shade6(A,v,w,frame.data,at,1-q);
+   shade6(B,v,w,frame.data,at,q);
+   frame.data[at+3]=255*coverage*Math.min(1,j+1-top,bottom-j);
+  }
+ }
+ g.putImageData(frame,0,0);
+ c.drawImage(g.canvas,x,y);
+}
+
+// Central axis follows the art's head tilt. Keep glasses and original
+// lashes outside the moving opening. Close onto one continuous curve.
+// Colors sampled from the corresponding closed-eye cells.
+const lidColors={tugo:'#fdcba2',azaa:'#fed1a8',nandia:'#fdbe85','professor-sendee':'#fdb983'};
+function paintEyes(c,m,id,a,stamp){
+ for(const [i,eye] of m.eyes.entries()){
+  const [x,y]=eye.mid,r=eye.p[2]+(id==='tugo'?4:3.6);
+  const shut=1-(1-a.blink)*(1-a.happyEyes);
+  const smile=Math.max(a.happyEyes,a.smile*.63);
+  const slope=eye.p[4]*.73;
+  const arch=3.3-13*smile;
+  const center=y+1.5-2.35*smile;
+  const lashes=id==='nandia'||id==='professor-sendee';
+  const half=(id==='azaa'?15:13.5)*(1-shut);
+  const upper=center-half*(1-.17*a.purse),lower=center+half*(1-.29*a.smile);
+
+  c.save();
+  c.clip(eye.socket);
+  // The baked head includes the open eyes. Occlude them before revealing
+  // the independently registered white and pupil through the aperture.
+  const lid=shut;
+  if(lid){
+   c.save();c.globalAlpha=smoothStep(lid/.16);
+   c.fillStyle=lidColors[id];
+   c.fillRect(x-26,y-22,52,44);c.restore();
+  }
+  c.save();c.clip(eye.whiteClip);
+  if(lid){
+   const p=new Path2D(),k=shut;
+   const radius=21;
+   // Extend the same parabola past the two canthi to cover each corner.
+   const bend=arch*(radius/r)**2;
+   const offset=(arch-bend)*.5*k;
+   const top=upper+offset,bottom=lower+offset;
+   p.moveTo(x-radius,top-slope*radius);
+   p.quadraticCurveTo(x,top+lerp6(-5,bend,k),x+radius,top+slope*radius);
+   p.lineTo(x+radius,bottom+slope*radius);
+   p.quadraticCurveTo(x,bottom+lerp6(6,bend,k),x-radius,bottom-slope*radius);
+   p.closePath();c.clip(p);
+  }
+  stamp(8+i);
+  const tx=Math.min(eye.p[2]*.32,Math.max(-eye.p[2]*.5,a.gaze));
+  stamp(10+i,tx,Math.max(-2,Math.min(2.5,a.down)));
+  c.restore();
+  if(lid){
+   c.globalAlpha=smoothStep(shut/(lashes ? .21 : .58));c.beginPath();
+   const line=lerp6(y-(lashes?9:11),center,shut);
+   if(lashes&&!i){
+    c.moveTo(x-r-10,line-r*slope-3);
+    c.quadraticCurveTo(x-r-4,line-r*slope+1,x-r,line-r*slope);
+   }else c.moveTo(x-r,line-r*slope);
+   c.quadraticCurveTo(x,line+lerp6(-6,arch,shut),x+r,line+r*slope);
+   c.lineWidth=3.1+.7*smile;c.lineCap='round';
+   c.strokeStyle=id==='azaa'?'#241b20':'#402c29';c.stroke();
+   // At the joyful apex retain the artist's own lash shape and texture.
+   c.globalAlpha=smoothStep((a.happyEyes-.81)/.19);
+   if(c.globalAlpha)stamp(i?7:12);
+  }
+  c.restore();
+ }
+}
+for(const rig of Object.values(rigs))for(const eye of rig.eyes||[]){
+ eye.whiteClip=new Path2D(eye.path);
+ eye.socket=eye.closed?new Path2D(eye.closed):eye.whiteClip;
+}
 function renderRig(c,id,art,a,debug=false){
  const m=rigs[id];
  const stamp=(n,x=0,y=0)=>c.drawImage(art,n%4*256,(n>>2)*256,256,256,x,y,256,256);
@@ -24613,30 +24752,11 @@ function renderRig(c,id,art,a,debug=false){
  if(m.back)stamp(5);
  stamp(0);
  c.save();c.translate(0,a.nod);hinge(c,m.neck,a.head*m.neckRange);stamp(1);
- for(const [i,eye] of m.eyes.entries()){
- const [x,y]=eye.mid,blink=a.blink;
- c.save();c.clip(new Path2D(eye.closed||eye.path));
- if(blink>.001){c.save();if(blink<.78){
- c.beginPath();c.rect(x-24,y-23,48,11+25*blink);
- c.rect(x-24,y+17-17*blink,48,22);c.clip()
- }stamp(i?7:12);c.restore()}c.clip(new Path2D(eye.path));
- if(blink<.78){
- const top=y-16+23*blink;
- c.beginPath();c.moveTo(x-23,top+5);c.quadraticCurveTo(x,top-8,x+23,top-5);c.lineTo(x+23,y+17-19*blink);c.quadraticCurveTo(x,y+22-21*blink,x-23,y+17-19*blink);c.closePath();c.clip();
- stamp(8+i);stamp(10+i,a.gaze,a.down);
- }c.restore()
- }
+ paintEyes(c,m,id,a,stamp);
  if(m.brow&&Math.abs(a.brow)>.01){
  const [x,y,w,h]=m.brow;c.save();c.beginPath();c.ellipse(x,y,w,h+2,-.15,0,7);c.clip();stamp(1,0,-a.brow);c.restore()
  }
- // One mouth drawing only. A narrow passing shape bridges the two exposures.
- const [x,y,w,h]=m.lips,[mx,my]=m.mouth;
- const q=Math.min(1,Math.abs(a.mouth));
- const exposed=q>.24,cell=exposed?(a.mouth<0?15:14):13;
- c.save();c.translate(mx,my);
- c.scale(exposed?.76+.24*(q-.24)/.76:1-q,.62+(exposed?.38*(q-.24)/.76:.38*(1-q/.24)));
- c.drawImage(art,(cell%4)*256+x,768+y,w,h,x-mx,y-my,w,h);
- c.restore();
+ paintLips(c,m,art,a);
  c.restore();marker(m.neck);
  if(m.extra)stamp(6);
  c.save();hinge(c,m.s,m.rest[0]+a.shoulder);stamp(2);marker(m.s);
@@ -24673,28 +24793,28 @@ function mascot(c,m,a,stamp,marker,art){
 }
 const gestures={
  tugo:{
- happy:[[0,180,210,410,{shoulder:5,elbow:-7,head:2}],[150,470,790,1240,{shoulder:-34,lift:2,head:-3}],[235,585,780,1360,{elbow:47}],[320,670,775,1290,{wrist:10}],[140,390,980,1430,{mouth:1,brow:1}],[845,1130,1140,1470,{nod:1.8}]],
- celebration:[[0,225,260,470,{shoulder:7,elbow:-8,nod:2}],[245,615,920,1520,{shoulder:-48,lift:4,head:-5}],[340,700,980,1630,{elbow:71}],[450,785,970,1490,{wrist:9}],[300,515,1500,1940,{mouth:1}],[530,640,800,930,{blink:1}],[1110,1350,1440,1850,{nod:2,head:2}]],
+ happy:[[0,180,210,410,{shoulder:5,elbow:-7,head:2}],[150,470,790,1240,{shoulder:-34,lift:2,head:-3}],[235,585,780,1360,{elbow:47}],[320,670,775,1290,{wrist:10}],[140,390,980,1430,{brow:1}],[845,1130,1140,1470,{nod:1.8}]],
+ celebration:[[0,225,260,470,{shoulder:7,elbow:-8,nod:2}],[245,615,920,1520,{shoulder:-48,lift:4,head:-5}],[340,700,980,1630,{elbow:71}],[450,785,970,1490,{wrist:9}],[1110,1350,1440,1850,{nod:2,head:2}]],
  }
 };
 gestures.nandia={
- happy:[[0,140,155,320,{shoulder:-6,head:2}],[105,410,650,1100,{shoulder:34,head:-4,lift:3,lean:1}],[185,495,645,1210,{elbow:-84}],[305,585,715,1280,{wrist:-13}],[40,265,955,1310,{mouth:1,brow:1.3}],[690,885,920,1200,{head:2}]],
- celebration:[[0,160,190,370,{shoulder:-8,nod:3}],[145,475,880,1400,{shoulder:53,head:-6,lift:5,lean:-1.3}],[250,585,985,1590,{elbow:-111}],[350,675,950,1370,{wrist:-14}],[120,345,1360,1850,{mouth:1}],[430,535,800,940,{blink:1}],[1190,1390,1480,1780,{head:2,shoulder:8}]],
+ happy:[[0,140,155,320,{shoulder:-6,head:2}],[105,410,650,1100,{shoulder:34,head:-4,lift:3,lean:1}],[185,495,645,1210,{elbow:-84}],[305,585,715,1280,{wrist:-13}],[40,265,955,1310,{brow:1.3}],[690,885,920,1200,{head:2}]],
+ celebration:[[0,160,190,370,{shoulder:-8,nod:3}],[145,475,880,1400,{shoulder:53,head:-6,lift:5,lean:-1.3}],[250,585,985,1590,{elbow:-111}],[350,675,950,1370,{wrist:-14}],[1190,1390,1480,1780,{head:2,shoulder:8}]],
 };
 gestures.azaa={
- happy:[[60,370,950,1470,{mouth:1}],[120,480,540,1010,{head:3,nod:2.3,lift:-1}],[300,390,455,560,{blink:1}],[410,790,990,1350,{shoulder:-9,elbow:22,wrist:-8}]],
- sad:[[30,235,755,1120,{gaze:-3,down:2,mouth:-1}],[100,600,865,1450,{head:-3.3,lift:-1.4}],[680,772,797,890,{blink:1}],[810,1120,1190,1610,{nod:2.4,head:2,elbow:15}],[975,1280,1490,1800,{mouth:1}]],
- thinking:[[190,485,1440,1810,{gaze:-3,down:1.8}],[380,980,1570,2380,{head:-3,nod:1,elbow:-7}],[1510,1590,1610,1700,{blink:1}],[1710,2010,2100,2590,{nod:1.6}]],
+ happy:[[120,480,540,1010,{head:3,nod:2.3,lift:-1}],[410,790,990,1350,{shoulder:-9,elbow:22,wrist:-8}]],
+ sad:[[30,235,755,1120,{gaze:-3,down:2}],[100,600,865,1450,{head:-3.3,lift:-1.4}],[810,1120,1190,1610,{nod:2.4,head:2,elbow:15}]],
+ thinking:[[190,485,1440,1810,{gaze:-3,down:1.8}],[380,980,1570,2380,{head:-3,nod:1,elbow:-7}],[1710,2010,2100,2590,{nod:1.6}]],
  talking:[[160,550,700,1110,{nod:1.7,head:1.6}],[880,1370,1730,2380,{elbow:23,shoulder:-8,head:-2}],[1670,1980,2010,2460,{nod:1.4,wrist:12}]],
- celebration:[[0,225,255,585,{nod:1.6,lift:-1.2,elbow:-8}],[140,480,1510,2180,{mouth:1}],[320,790,1150,1820,{lift:2.5,head:-3.1,shoulder:-22}],[425,920,1220,1890,{elbow:43,wrist:-9}],[595,720,980,1120,{blink:1}],[1260,1560,1610,2070,{nod:2,head:1.6}]],
+ celebration:[[0,225,255,585,{nod:1.6,lift:-1.2,elbow:-8}],[320,790,1150,1820,{lift:2.5,head:-3.1,shoulder:-22}],[425,920,1220,1890,{elbow:43,wrist:-9}],[1260,1560,1610,2070,{nod:2,head:1.6}]],
  anticipation:[[0,245,345,790,{gaze:-2,nod:1.5,elbow:-5}]]
 };
 gestures['professor-sendee']={
  talking:[[20,420,660,1110,{shoulder:-27,brow:1.4}],[115,475,755,1190,{elbow:60,wrist:11}],[390,685,745,1100,{head:2,nod:1.5}],[900,1170,1400,1680,{gaze:-4,down:2}],[1270,1690,1950,2480,{elbow:26,shoulder:-18,head:-2.5,lean:1.3}],[1840,2150,2230,2700,{nod:1.8,wrist:-9}]],
- thinking:[[220,480,1240,1560,{gaze:-4,down:2}],[340,895,1260,1890,{head:3.6,elbow:-9}],[1300,1380,1400,1490,{blink:1}],[1450,1840,1950,2410,{brow:1,elbow:18}]],
- happy:[[60,320,950,1490,{mouth:1}],[40,405,490,860,{nod:2.5,head:2.5}],[340,675,800,1370,{shoulder:-13}],[420,790,940,1430,{elbow:28,head:-2,lift:1.3,wrist:-8}]],
- sad:[[20,220,695,1070,{mouth:-1,head:-3,down:1.5}],[550,910,1040,1490,{shoulder:-20,elbow:43,lean:1.5}],[935,1250,1320,1780,{nod:2,mouth:1}]],
- celebration:[[0,200,230,500,{nod:1.8,elbow:-9}],[190,565,1460,2130,{mouth:1}],[240,645,915,1480,{lift:2,head:-3.4,shoulder:-36}],[330,795,1130,1750,{elbow:50,wrist:-15}],[650,760,930,1075,{blink:1}],[1030,1380,1460,1900,{nod:2.4,head:2.6}]],
+ thinking:[[220,480,1240,1560,{gaze:-4,down:2}],[340,895,1260,1890,{head:3.6,elbow:-9}],[1450,1840,1950,2410,{brow:1,elbow:18}]],
+ happy:[[40,405,490,860,{nod:2.5,head:2.5}],[340,675,800,1370,{shoulder:-13}],[420,790,940,1430,{elbow:28,head:-2,lift:1.3,wrist:-8}]],
+ sad:[[20,220,695,1070,{head:-3,down:1.5}],[550,910,1040,1490,{shoulder:-20,elbow:43,lean:1.5}],[935,1250,1320,1780,{nod:2}]],
+ celebration:[[0,200,230,500,{nod:1.8,elbow:-9}],[240,645,915,1480,{lift:2,head:-3.4,shoulder:-36}],[330,795,1130,1750,{elbow:50,wrist:-15}],[1030,1380,1460,1900,{nod:2.4,head:2.6}]],
  anticipation:[[0,220,310,730,{nod:1,elbow:-8}],[180,480,510,880,{brow:1.4,head:-1.6}]]
 };
 gestures.dino={
@@ -24705,37 +24825,42 @@ gestures.dino={
  anticipation:[[0,215,310,680,{nod:4,shoulder:-4,tail:-9}],[240,490,530,760,{down:-4}]],
  celebration:[[0,225,240,415,{nod:5,tail:4,shoulder:-5}],[235,625,655,1060,{lift:26,lean:-3}],[250,535,890,1230,{shoulder:30}],[325,700,800,1190,{elbow:18}],[410,780,855,1320,{tail:-21}],[330,515,1410,1930,{mouth:1}],[405,535,852,1000,{blink:1}],[995,1170,1190,1480,{nod:5,tail:4}],[1220,1510,1540,1990,{shoulder:11,head:3,tail:-8}]]
 };
-const speech={nandia:[190,490,805,1350,1670,1950],azaa:[320,690,1350,1790],tugo:[255,800,1140,1810,2080],'professor-sendee':[240,575,890,1530,1870,2220],dino:[230,525,1110,1520]};
 const pauses={
  tugo:[1370,5460,9680,13200,18560,22800],nandia:[2790,6170,8950,14700,18250,21770],azaa:[3680,8540,15300,20330],'professor-sendee':[1890,7290,12100,17740,23430],dino:[990,4820,9200,13700,16800,21100]
 };
 Object.assign(gestures.tugo,{
- thinking:[[185,405,905,1180,{gaze:-3,down:-1.1}],[355,820,1320,1830,{head:-5,brow:1.3,shoulder:4,elbow:-5}],[1080,1350,1670,1930,{gaze:-3,down:2.1}],[1170,1550,1710,2020,{nod:2.2}],[1710,1780,1810,1890,{blink:1}],[1810,2110,2220,2650,{head:2,mouth:.88,lift:2,shoulder:-17}],[1900,2200,2300,2780,{elbow:27,wrist:6}]],
- sad:[[0,190,790,1200,{mouth:-1,head:3,brow:-1}],[300,655,880,1390,{gaze:-3,down:2,nod:2,elbow:6,shoulder:6}],[800,880,900,1000,{blink:1}],[1100,1380,1450,1800,{elbow:18,shoulder:-12,head:-2}]],
+ thinking:[[185,405,905,1180,{gaze:-3,down:-1.1}],[355,820,1320,1830,{head:-5,brow:1.3,shoulder:4,elbow:-5}],[1080,1350,1670,1930,{gaze:-3,down:2.1}],[1170,1550,1710,2020,{nod:2.2}],[1810,2110,2220,2650,{head:2,lift:2,shoulder:-17}],[1900,2200,2300,2780,{elbow:27,wrist:6}]],
+ sad:[[0,190,790,1200,{head:3,brow:-1}],[300,655,880,1390,{gaze:-3,down:2,nod:2,elbow:6,shoulder:6}],[1100,1380,1450,1800,{elbow:18,shoulder:-12,head:-2}]],
  talking:[[0,245,440,800,{gaze:-3,down:1.9}],[90,430,500,905,{head:3}],[440,810,1030,1410,{shoulder:-20,head:-3,brow:1.1}],[595,945,1095,1530,{elbow:41,wrist:7}],[1310,1580,1630,2110,{nod:1.7}],[1490,1820,1950,2340,{shoulder:-11}],[1640,1930,2050,2420,{elbow:18,wrist:-6}]],
  anticipation:[[0,185,315,715,{shoulder:4,elbow:-7,nod:1.4,head:2}],[280,525,575,820,{brow:1.2}]]
 });
 Object.assign(gestures.nandia,{
- thinking:[[0,230,620,915,{gaze:-4,brow:1.4}],[180,510,815,1250,{head:5,shoulder:-3,elbow:5}],[860,1140,1350,1790,{mouth:.9,head:-3,lift:2,shoulder:25}],[990,1280,1410,1940,{elbow:-51,wrist:-12}]],
- sad:[[0,185,485,950,{mouth:-1,brow:1.4,head:-3}],[245,620,810,1330,{head:5,gaze:-3,down:1.6,elbow:5}],[705,1010,1190,1510,{shoulder:21,lean:1.1}],[865,1140,1260,1610,{elbow:-49,wrist:7,mouth:.84}]],
+ thinking:[[0,230,620,915,{gaze:-4,brow:1.4}],[180,510,815,1250,{head:5,shoulder:-3,elbow:5}],[860,1140,1350,1790,{head:-3,lift:2,shoulder:25}],[990,1280,1410,1940,{elbow:-51,wrist:-12}]],
+ sad:[[0,185,485,950,{brow:1.4,head:-3}],[245,620,810,1330,{head:5,gaze:-3,down:1.6,elbow:5}],[705,1010,1190,1510,{shoulder:21,lean:1.1}],[865,1140,1260,1610,{elbow:-49,wrist:7}]],
  talking:[[0,320,470,830,{lean:1.35,shoulder:21,brow:1.5}],[95,405,545,865,{elbow:-41,wrist:8}],[670,955,1085,1400,{head:4,gaze:-3}],[1060,1380,1560,2080,{head:-3,shoulder:33,lift:2}],[1170,1460,1660,2240,{elbow:-73,wrist:-12}],[1600,1850,1930,2250,{nod:1.6}]],
  anticipation:[[0,185,275,660,{head:3,lift:-2,shoulder:-6,gaze:-2}],[215,450,480,845,{brow:1.3,lean:1,elbow:-10}]]
 });
 const stillness={
  tugo:[[2400,2640,3530,3760,{gaze:-3,down:2}],[2490,2990,3460,4100,{head:2.8,elbow:5}],[6810,7050,8440,8740,{down:-1.4,gaze:-2,brow:1}],[6990,7510,8590,9160,{head:-2.6}],[15400,15700,16400,16700,{gaze:-3,down:2}]],
- nandia:[[810,1060,1790,2050,{gaze:.6,down:2}],[930,1350,1690,2340,{head:3.1,nod:2,elbow:4}],[4580,4880,5530,5960,{mouth:.62,brow:1.5,head:-2}],[10300,10550,11900,12260,{gaze:-3,lean:.9}],[15950,16400,16800,17450,{head:-2.6,shoulder:4,elbow:-8}],[19150,19450,20000,20300,{down:2}]],
- azaa:[[4900,5150,6240,6550,{gaze:-2,down:1}],[5010,5500,6150,6840,{head:1.4}],[11800,12250,13250,13680,{mouth:.7,elbow:4}],[17620,17850,18800,19100,{gaze:-3}]],
- 'professor-sendee':[[3200,3580,3660,4250,{nod:1.6,head:1.6}],[8500,8780,9760,10050,{down:2,gaze:-3}],[8630,9070,9710,10260,{head:2,elbow:-5}],[15100,15500,16300,16800,{mouth:.8,brow:1}]],
+ nandia:[[810,1060,1790,2050,{gaze:.6,down:2}],[930,1350,1690,2340,{head:3.1,nod:2,elbow:4}],[4580,4880,5530,5960,{brow:1.5,head:-2}],[10300,10550,11900,12260,{gaze:-3,lean:.9}],[15950,16400,16800,17450,{head:-2.6,shoulder:4,elbow:-8}],[19150,19450,20000,20300,{down:2}]],
+ azaa:[[4900,5150,6240,6550,{gaze:-2,down:1}],[5010,5500,6150,6840,{head:1.4}],[11800,12250,13250,13680,{elbow:4}],[17620,17850,18800,19100,{gaze:-3}]],
+ 'professor-sendee':[[3200,3580,3660,4250,{nod:1.6,head:1.6}],[8500,8780,9760,10050,{down:2,gaze:-3}],[8630,9070,9710,10260,{head:2,elbow:-5}],[15100,15500,16300,16800,{brow:1}]],
  dino:[[1500,2100,2190,3000,{tail:-10,head:2}],[3470,3750,4450,4800,{gaze:-5,down:-3,shoulder:6}],[6450,7050,7220,7890,{head:-3,tail:-8}],[11400,11900,12200,12660,{elbow:8,mouth:.65}],[18100,18350,19400,19700,{gaze:3,down:3,tail:-6}]]
 };
 const focus6={tugo:{down:1.9,gaze:-2},nandia:{down:1.4,brow:.9},azaa:{down:1.3},'professor-sendee':{down:1.5,nod:.5},dino:{down:4,head:1}};
-function duration(id,action){return action==='idle'?25000:action==='focus'?1080:Math.max(...gestures[id][action].map(r=>r[3]))}
-function acting(id,action,t,clock){
- const a={tail:0,x:0,lift:0,lean:0,head:0,nod:0,shoulder:0,elbow:0,wrist:0,gaze:0,down:0,blink:0,brow:0,mouth:0};
+const beats6={happy:960,sad:1050,celebration:1680};
+function duration(id,action){
+ if(id!=='dino'&&beats6[action])return beats6[action];
+ if(action==='idle')return 25000;
+ if(action==='focus')return 1080;
+ return Math.max(...gestures[id][action].map(r=>r[3]));
+}
+function acting(id,action,t,clock,idleBlink){
+ const a={tail:0,x:0,lift:0,lean:0,head:0,nod:0,shoulder:0,elbow:0,wrist:0,gaze:0,down:0,blink:0,brow:0,mouth:0,smile:0,purse:0,roundLip:0,happyEyes:0,laugh:0};
  function layer(seq,time,factor=1){
  for(const [s,b,h,e,values] of seq){
  if(time<=s||time>=e)continue;
- const w=windowed(time,s,b,h,e)*factor;for(const k in values)a[k]+=values[k]*w
+ const w=windowed(time,s,b,h,e)*factor;for(const k in values)a[k]+=values[k]*w;
  }}
  const phase=pauses[id][0],b=(clock+phase*2)%13900;
  const breath=windowed(b,0,1670,1870,4020)+.82*windowed(b,4500,6370,6440,9120)+windowed(b,9500,11020,11300,13900);
@@ -24744,27 +24869,70 @@ function acting(id,action,t,clock){
  const d=duration(id,action);
  const active=action==='idle'?0:windowed(t,0,230,d-290,d);
  layer(stillness[id],clock%25000,1-active);
- if(action==='focus')layer([[0,235,525,1080,focus6[id]]],t);
- else if(action!=='idle')layer(gestures[id][action],t);
- if(action==='talking')speech[id].forEach((u,i)=>{
- const beat=windowed(t,u-140,u-35,u+25,u+165);
- a.mouth=Math.max(a.mouth,beat*([1,.62,.85,.96,.68,.89][i]));a.nod+=.6*beat
- });
- for(const start of pauses[id])a.blink=Math.max(a.blink,windowed(clock%24830,start,start+71,start+91,start+178));
+ if(action==='focus')layer([[0,150,525,1080,focus6[id]]],t);
+ else if(action!=='idle'){
+  const seq=gestures[id][action];
+  // Compress the existing shoulder and wrist follow-through as a unit.
+  // Keep high-travel arm gestures below their original peak velocity.
+  const speed=id!=='dino'&&beats6[action]?Math.max(...seq.map(r=>r[3]))/d:1;
+  layer(seq,t*speed,1/speed);
+ }
+ if(id!=='dino'){
+  if(action==='talking'||action==='focus'||action==='thinking'){
+   const read=windowed(t,0,145,610,815);
+   a.gaze-=read*(id==='tugo'?1.3:2.1);a.down+=read*1.1;
+   a.brow+=read*.8;
+   if(action==='thinking')a.purse=windowed(t,0,235,810,1250);
+   if(action==='focus')a.purse=windowed(t,0,195,405,840)*.58;
+  }else if(action==='anticipation'){
+   a.roundLip=windowed(t,0,214,320,638);
+   a.mouth=.8*a.roundLip;
+  }else if(action==='happy'){
+   a.smile=windowed(t,0,152,580,955);
+   a.mouth=.62*windowed(t,129,310,410,735);
+   a.happyEyes=windowed(t,167,287,367,550);
+  }else if(action==='celebration'){
+   a.smile=windowed(t,0,182,1190,1650);
+   a.laugh=windowed(t,170,430,860,1210);
+   a.mouth=.94*windowed(t,172,442,590,1240)-.18*windowed(t,533,692,715,875);
+   a.happyEyes=windowed(t,213,356,752,1060);
+   a.nod-=1.2*windowed(t,270,492,560,781);
+  }else if(action==='sad'){
+   a.mouth=-.86*windowed(t,40,252,446,987);
+   a.brow+=1.45*windowed(t,0,205,385,790);
+   a.down+=.72*windowed(t,42,218,512,900);
+  }
+ }
+ if(idleBlink!=null)a.blink=idleBlink;
+ else for(const start of pauses[id]){
+  const u=clock%24830-start;
+  if(u>=0&&u<160){
+   const blink=u<75?smoothStep(u/75):1-smoothStep((u-75)/85);
+   a.blink=Math.max(a.blink,blink);
+  }
+ }
  return a
 }
 const events5={QuestionDisplayed:'talking',AnswerSelected:'focus',CorrectAnswer:'happy',IncorrectAnswer:'sad',LessonCompleted:'celebration',AnimationCompleted:'idle'};
-function blendedPose(id,action,time,clock,from){
- const pose=acting(id,action,time,clock);
+function blendedPose(id,action,time,clock,from,idleBlink){
+ const pose=acting(id,action,time,clock,idleBlink);
  if(from){
- const k=smoothStep(time/({nandia:175,tugo:203,azaa:285,'professor-sendee':245,dino:170}[id]));
+ const k=smoothStep(time/(id==='dino'?170:132));
  if(k<1)for(const key of Object.keys(pose))pose[key]=from[key]+(pose[key]-from[key])*k
 
  }return pose
 }
 function performer(id,prior){
  let clock=prior?.clock||0,action='idle',time=0,from=prior?.pose,lastFocus=-Infinity;
- const sample=()=>blendedPose(id,action,time,clock,from);
+ // The live player varies blink intervals. The seekable studio keeps
+ // the deterministic schedule for frame comparisons.
+ const interval=()=>2500+Math.random()*3000;
+ let nextBlink=clock+interval();
+ function sample(){
+  const u=clock-nextBlink;
+  const blink=u<75?smoothStep(u/75):1-smoothStep((u-75)/85);
+  return blendedPose(id,action,time,clock,from,blink);
+ }
  function send(event){
  const next=events5[event]||event;
  if(event==='AnswerSelected'){
@@ -24776,6 +24944,7 @@ function performer(id,prior){
  return {send,sample,get clip(){return action},get clock(){return clock},
  advance(dt){
  clock+=dt;time+=dt;
+ if(clock>=nextBlink+160)nextBlink=clock+interval();
  if(action!=='idle'&&time>=duration(id,action))send('AnimationCompleted');
  return sample()
  }}
@@ -24798,9 +24967,9 @@ function actorImage(id){
  }
  return actorImages.get(id);
 }
-function mountActor(canvas,id,initial,reduced,memory){
+function mountActor(canvas,id,initial,reduced,memory,disabled=false){
  const img=actorImage(id),c=canvas.getContext('2d');
- const prior=memory?.current;
+ const prior=!reduced&&memory?.current;
  const actor=performer(id,prior?.id===id&&performance.now()-prior.at<650?prior:null);
  const cue={talking:'QuestionDisplayed',happy:'CorrectAnswer',sad:'IncorrectAnswer',celebration:'LessonCompleted'};
  let off=false,stopped=false,prev=0,raf=0,deadline=actor.clock+11500,pose;
@@ -24808,7 +24977,13 @@ function mountActor(canvas,id,initial,reduced,memory){
  if(!reduced&&initial==='talking'&&actor.clock>=deadline&&actor.clip==='idle'){
  actor.send('thinking');deadline=actor.clock+18500;
  }
- pose=reduced?acting(id,cue[initial]&&initial!=='talking'?initial:'idle',initial==='sad'?590:730,0):actor.advance(dt);
+ // Off is always the saved rest pose. OS reduction may show one
+ // still feedback expression, without a running clock or body motion.
+ pose=reduced?acting(id,'idle',0,0):actor.advance(dt);
+ if(reduced&&!disabled&&initial!=='talking'){
+  const face=acting(id,initial,initial==='sad'?350:430,0);
+  for(const key of ['smile','mouth','brow'])pose[key]=face[key]*.62;
+ }
  canvas.dataset.clip=actor.clip;paintActor(c,id,img,pose);
  }
  function frame(now){
@@ -24827,25 +25002,26 @@ function mountActor(canvas,id,initial,reduced,memory){
  if(!img.naturalWidth)img.addEventListener('load',resume,{once:true});else resume();
  return {
  react(next){
-   if(reduced||initial!=='talking')return;
+   if(stopped||off||document.hidden||reduced||initial!=='talking')return;
    deadline=actor.clock+11500;actor.send(next)
  },
  set(next){if(next!==initial){initial=next;actor.send(cue[next]||next);resume()}},
  stop(){
  stopped=true;observer?.disconnect();cancelAnimationFrame(raf);
- if(memory&&pose)memory.current={id,pose,clock:actor.clock,at:performance.now()};
+ if(memory)memory.current=pose&&!reduced?{id,pose,clock:actor.clock,at:performance.now()}:null;
  document.removeEventListener('visibilitychange',resume);img.removeEventListener('load',resume);
 
  }}
 }
 function QuizAvatar({characterId,state,memory,hero=false,controls,burst}){
  const id=Object.hasOwn(modelArt,characterId)?characterId:"nandia";
+ const disabled=G.useGame(s=>!s.settings.animation);
  const reduced=useQuizReducedMotion(),ref=R.useRef(null),stage=R.useRef(null);
  const action=({waiting:"talking",correct:"happy",incorrect:"sad"})[state]||state;
  R.useLayoutEffect(()=>{
-   const handle=mountActor(ref.current,id,action,reduced,memory);stage.current=handle;
+   const handle=mountActor(ref.current,id,action,reduced,memory,disabled);stage.current=handle;
    return ()=>{handle.stop();stage.current=null};
- },[id,reduced,memory]);
+ },[id,reduced,memory,disabled]);
  R.useLayoutEffect(()=>stage.current?.set(action),[action]);
  R.useImperativeHandle(controls,()=>({react:event=>stage.current?.react(event)}),[]);
  const lastTap=R.useRef(-Infinity);
@@ -25517,7 +25693,14 @@ expression('attentive',[7,1.7,0,0,0,0],[1.16,.11,-.21,0,.16],[.62,-.7,.52],{
 expression('excited',[15,3.35,12.6,.99,.9,2.4],[1.45,-.21,-.33,.08,.28],[4.19,-1.64,2.44],{
  compress:[0,0,.19,.033,.41,-.027,.72,.012,1.05,0],lean:[0,0,.21,-1.06,.53,1.89,1.38,0]})
 cue('adjust',1,{turn:[0,0,.15,-.65,.39,1.72,.77,0],dip:[0,0,.24,.7,.64,0]})
-cue('blink',1,{blink:[0,0,.071,1,.094,1,.19,0],brow:[0,0,.19,.43,.52,0]})
+cue('concern',2,{
+ care:[0,0,.21,.94,.43,.85,.94,0],brow:[0,0,.19,.42,.46,.28,.94,0],
+ gazeY:[0,0,.15,1.45,.47,1.26,.64,0],lid:[0,0,.21,.22,.94,0],
+ dip:[0,0,.29,1.36,.53,1.2,.98,0],turn:[0,0,.25,-2.4,.98,0]
+})
+const blinkScore=[0,0,.045,.45,.075,1,.11,.6,.16,0]
+const blinkAt=curve(blinkScore)
+cue('blink',1,{blink:blinkScore,brow:[0,0,.19,.43,.52,0]})
 
 // Uneven laugh accents. The lips stay smiling between breaths. The second
 // shoulder peak trails the jaw, and the chin continues settling after release.
@@ -25566,18 +25749,18 @@ function director(studio){
  const pose={...neutral}
  let profile=profiles.balanced
  let active=null,from=null,time=0,blend=0,direction=1,glance=null
- let now=0,blink=-1,nextBlink=random(3,6.5),second=false
+ let now=0,blink=-1,nextBlink=random(2.5,5.5),second=false
  let inhale=0,period=random(3.5,5),nextLook=random(5,10),nextGesture=random(12,23)
  const breath=curve([0,0,.17,.36,.4,1,.51,.94,.87,0,1,0])
- const quiet=curve([0,0,.1,1,.72,.87,1,0])
+ const quiet=curve([0,0,.15,1,.85,1,1,0])
  function start(state,force=false){
   const clip=clips[state]
   if(state!=='idle'&&!clip)return false
   if(!force&&active&&clip&&(active.priority>clip.priority||active===clip&&time<.25))return false
   if(state==='attentive'||state==='waiting')direction*=-1
   // Capture even a partially blended interruption. Never queue stale reactions.
-  from={...pose};time=0;active=clip||null
-  blend=from.reach||from.both ? .235:.185
+  from=channels.some(k=>pose[k])?{...pose}:null;time=0;active=clip||null
+  blend=pose.reach||pose.both ? .235:.185
   glance=null;nextLook=now+(clip?.length||0)+random(5,10)
   nextGesture=now+(clip?.length||0)+clamp(random(12,23)*profile.rest,12,25)
   return true
@@ -25591,7 +25774,7 @@ function director(studio){
     start(rests[Math.floor(Math.random()*pool)])
    }
    else if(now>=nextLook){
-    glance={at:now,x:(Math.random()<.5?-1:1)*random(1,1.85),y:random(-.83,1.25),duration:random(1,1.85)}
+    glance={at:now,x:(Math.random()<.5?-1:1)*random(1,1.85),y:random(-.83,1.25),duration:random(.64,1)}
     nextLook=now+random(5,12)
    }
   }
@@ -25612,7 +25795,7 @@ function director(studio){
   if(from){
    for(const k of channels){
     const fast=faceKeys.includes(k)||k.startsWith('gaze')
-    pose[k]=mix(from[k],pose[k],ramp(time,0,fast ? .185:blend))
+    pose[k]=mix(from[k],pose[k],ramp(time,0,fast ? .12:blend))
    }
    if(time>=blend)from=null
   }
@@ -25620,10 +25803,10 @@ function director(studio){
    if(now>=nextBlink&&(!active||(active.priority<=2&&active!==clips.blink))){
     blink=now
     second=!second&&Math.random()<.12
-    nextBlink=now+(second ? .285:random(3.25,6.7))
+    nextBlink=now+(second ? .285:random(2.5,5.5))
    }
    const t=now-blink
-   pose.blink=Math.max(pose.blink,ramp(t,0,.063)*(1-ramp(t,.085,.178)))
+   pose.blink=Math.max(pose.blink,blinkAt(t))
    inhale+=dt/period
    if(inhale>=1){inhale--;period=random(3.5,5.5)}
   }
@@ -25645,10 +25828,15 @@ function tf(el,value){put(el,'transform',value)}
 function opacity(el,v){put(el,'opacity',round(clamp(v)))}
 function path(el,d){put(el,'d',d)}
 function joints(root){
- const result={heads:[],bodyGroups:[],pupils:[],lids:[],hoops:[]}
+ const result={heads:[],bodyGroups:[],eyes:[],pupils:[],lids:[],hoops:[]}
  for(const el of root.querySelectorAll('[data-joint]')){
   const k=el.dataset.joint
-  if(k==='head')result.heads.push(el)
+  if(k==='eye'){
+   const part=name=>el.querySelector('[data-joint="'+name+'"]')
+   const b=part('sclera').getBBox()
+   result.eyes.push({group:el,mask:part('shutter'),lash:part('lash'),
+    x:round(b.x+b.width/2),y:round(b.y+b.height/2),w:b.width,h:b.height})
+  }else if(k==='head')result.heads.push(el)
   else if(k==='body')result.bodyGroups.push(el)
   else if(k==='pupil'||k==='hoop'){
    // pair() mirrors the second child. Counter-mirror its gaze or swing.
@@ -25659,14 +25847,8 @@ function joints(root){
   }else if(k==='lid')result.lids.push(el)
   else result[k]=el
  }
- // Cache the authored bounds and natural bias once per art change. These
- // local units stay independent of screen size, parent transforms and zoom.
- const box=result.restMouth.getBBox()
- const type=result.restMouth.dataset.shape
- const cx=box.x+box.width/2,cy=box.y+box.height/2
- result.identity={cx,cy,w:Math.max(6,box.width),h:Math.max(3,box.height),
-  bias:clamp(cx*.41,-3.1,3.1),span:clamp(.85+box.width*.009,.91,1.15),
-  slant:type==='teeth'||type==='laugh'?2.15:clamp(cx*.25,-1.5,1.5)}
+ const lip=result.lip
+ result.identity=lipGeometry(lip)
  return result
 }
 // Art-directed projected joint positions in shoulder space. The elbow tucks
@@ -25710,49 +25892,58 @@ function arm(j,side,b,up,a,strength){
   'M-1 8L-1.5 '+round(19-7*curl)+'M2 8L'+round(2.5+spread)+' '+round(18-6*curl)+
   'M5 7L'+round(6+1.65*spread)+' '+round(15-5*curl)+'M-4 5L'+round(-9+6*curl)+' '+round(10+2*curl))
 }
-// Use the actual two eyes from the chosen mood. Each half of the compound
-// aperture has its own upper lid, cheek line and closure. Even a wink leaves
-// the other pupil intact. Lens masks are outside this local coordinate space.
+// Geometry is local to each eye, before head, fringe and lens transforms.
+// Upper and lower edges converge on the same quadratic at full closure.
 function eyes(j,p,a){
- if(!j.shutter)return
  const family=Math.floor(p[3]/3)
- const curve=clamp(a.squint*1.55+a.cheek*.55)
  const wake=clamp(a.joy+.89*a.surprise+.31*a.think+.45*a.brow)
- const large=family===6||family===7
- const half=(large?18:15.5)+26*(1-ramp(Math.abs(a.lid)+a.cheek+a.squint+a.blink,0,.3))
- const shy=family===9||family===10||family===11||family===13||family===16||family===17
- let mask=''
- for(const sign of [-1,1]){
-  const wink=sign<0?clamp(a.wink):0
-  const closed=Math.max(a.blink,wink,ramp(a.squint,.17,.93))
-  const center=sign*(p[7]?14:large?15:12)
-  const line=round(28-1.6*a.cheek)
-  const peak=round(line+1-10.9*Math.max(wink,curve))
-  const up=round((1-closed)*Math.max(1,half-13*a.lid+1.7*a.surprise-4*a.squint))
-  const down=round((1-closed)*Math.max(1,half-9*a.cheek-3*a.squint))
-  const x=sign<0?-37:0,x2=x+37
-  const top=round(line-up),bottom=round(line+down)
-  const arch=round((peak-line)*closed+3.6*clamp(a.lid)*(1-closed))
-  const lower=round(arch-6*a.cheek*(1-closed))
-  // A two-sided curved mask, with no uncovered gap at complete closure.
-  mask+='M'+x+' '+top+'Q'+center+' '+round(top+arch)+' '+x2+' '+top+
-   'V'+bottom+'Q'+center+' '+round(bottom+lower)+' '+x+' '+bottom+'Z'
-  const lash=sign<0?j.leftLash:j.rightLash
-  const span=large?9.6:8.2
-  path(lash,'M'+(center-span)+' '+line+'Q'+center+' '+peak+' '+(center+span)+' '+line)
-  opacity(lash,ramp(closed,.62,.96))
+ const smile=clamp(a.squint*.94+a.cheek*.46)
+ const squint=ramp(a.squint,.24,.97)
+ for(const [i,eye] of j.eyes.entries()){
+  const {mask,lash,x,y,w,h,group}=eye
+  if(!w||!h)continue
+  const wink=i===0?clamp(a.wink):0
+  const shut=1-(1-squint)*(1-Math.max(wink,clamp(a.blink)))
+  const happy=Math.max(wink,smile)
+  const line=y+h*(.15-.1*happy)
+  const arch=h*(.21-.74*happy)
+  const r=w*.51
+  const span=Math.min(10.5,w*.43)
+  const lid=clamp(.65*a.lid+.22*a.squint,0,.85)
+  const top=mix(y-h*(.58-.8*lid),line,shut)
+  const bottom=mix(y+h*(.55-.28*a.cheek-.15*a.squint),line,shut)
+  const upper=mix(-h*.14,arch*(r/span)**2,shut)
+  const lower=mix(h*(.14-.31*a.cheek),arch*(r/span)**2,shut)
+  const margin=(h+5)*(1-ramp(shut+lid+a.cheek+a.squint,0,.12))
+  const l=round(x-r-margin),right=round(x+r+margin)
+  const u=round(top-margin),d=round(bottom+margin)
+  const offset=(arch-arch*(r/span)**2)*.5*shut
+  path(mask,'M'+l+' '+round(u+offset)+'Q'+x+' '+round(u+upper+offset)+' '+right+' '+round(u+offset)+
+   'V'+round(d+offset)+'Q'+x+' '+round(d+lower+offset)+' '+l+' '+round(d+offset)+'Z')
+  path(lash,'M'+round(x-span)+' '+round(line)+'Q'+x+' '+round(line+arch)+' '+round(x+span)+' '+round(line))
+  opacity(lash,ramp(shut,.48,.99))
+  const widen=1+.095*clamp(a.surprise)*(1-shut)
+  tf(group,widen===1?'':shift(0,y)+scale(1,widen)+shift(0,-y))
+  const joint=j.pupils[i]
+  if(joint){
+   const [pupil,sign]=joint
+   const dx=clamp(a.gazeX/2.4,-1,1),dy=clamp(a.gazeY/2.6,-1,1)
+   const travel=family===15?1.45:Math.min(2.9,w*.135)
+   // The thin angled eyes slide along their own local axis.
+   tf(pupil,shift(sign*dx*travel,family===15?dy*.42:clamp(dy-.25*a.cheek,-1,1)*Math.min(2.65,h*.14)))
+  }
  }
- path(j.shutter,mask)
- for(const [pupil,sign] of j.pupils){
-  const limit=family===0?1:family===4||family===5||family===8?1.25:2.04
-  tf(pupil,shift(sign*clamp(a.gazeX,-limit,limit),a.gazeY-.95*a.cheek))
+ for(const lid of j.lids){
+  const lift=family>=16?shift(0,-wake*11.8):shift(0,12)+scale(1,1-.84*wake)+shift(0,-12)
+  tf(lid,lift)
+  if((family===17||family===13)&&lid.firstElementChild?.getAttribute('stroke'))
+   opacity(lid,1-Math.max(a.blink,a.wink,squint))
  }
- if(shy)for(const lid of j.lids)tf(lid,family>=16?shift(0,-wake*11.8):shift(0,12)+scale(1,1-.84*wake)+shift(0,-12))
 }
 function act(j,p,a){
  eyes(j,p,a)
  const {brow,arch,care,cheek,blush}=a
- const energy=clamp(a.joy+a.think+a.surprise)
+ const energy=clamp(a.joy+a.think+a.surprise+a.care*(1-a.joy))
  const h=10-2.6*brow
  const inner=h-3.35*care,outer=h+2.76*care
  path(j.brows,'M-21 '+round(outer-2*arch)+'Q-14 '+round(h-4-3*arch)+' -6 '+round(inner-arch)+
@@ -25762,58 +25953,121 @@ function act(j,p,a){
  tf(j.cheeks,shift(0,-2.35*cheek))
  mouth(j,p,a,energy)
 }
-// The rest drawing can be a stroked line, a grin or even a sideways pout.
-// Contract it to a common seam before handing off to a single four-cubic
-// silhouette. No simultaneous copies of the saved and temporary mouths.
+// Control polygons in the same coordinates as expression(). A closed line
+// traverses its exact seam in both directions. Split quadratics and cubics
+// without approximating the saved curve, so all poses share eight segments.
+function splitCubic([a,b,c,d],t=.5){
+ const lerp=(a,b)=>[mix(a[0],b[0],t),mix(a[1],b[1],t)]
+ const ab=lerp(a,b),bc=lerp(b,c),cd=lerp(c,d),abc=lerp(ab,bc),bcd=lerp(bc,cd)
+ const mid=lerp(abc,bcd)
+ return [[a,ab,abc,mid],[mid,bcd,cd,d]]
+}
+function segments(first,parts){
+ let p=first
+ const curves=parts.map(v=>{
+  const end=v.slice(-2)
+  const [x,y,u,w]=v
+  const c=v.length===6?[p,[x,y],[u,w],end]:v.length===4?
+   [p,[mix(p[0],x,2/3),mix(p[1],y,2/3)],[mix(u,x,2/3),mix(w,y,2/3)],end]:[p,p,end,end]
+  p=end
+  return c
+ })
+ if(curves.length===1)curves.splice(0,1,...splitCubic(curves[0]))
+ if(curves.length===2)return curves.flatMap(c=>splitCubic(c))
+ curves.splice(1,1,...splitCubic(curves[1]))
+ return curves
+}
+function contour(start,top,bottom){
+ const a=segments(start,top)
+ const b=bottom?segments(a[3][3],bottom):a.slice().reverse().map(c=>c.slice().reverse())
+ return [start,...a.concat(b).flatMap(c=>c.slice(1))].flat()
+}
+function lipGeometry(lip){
+ const {shape,weight,offset,ink,dark,seam}=lip.dataset
+ let rest
+ switch(shape){
+ case 'small':rest=contour([-12,44],[[-8,49,-2,48]]);break
+ case 'smile':rest=contour([-12,42],[[-9,48,-1,48]]);break
+ case 'wide':rest=contour([-21,41],[[0,48,21,41]]);break
+ case 'tongue':rest=contour([-8,41],[[-12,52,-1,53,-1,46]]);break
+ case 'pout':rest=contour([-7,39],[[0,53,7,39]]);break
+ case 'flat':rest=contour([-7,48],[[0,45,7,48]]);break
+ case 'frown':rest=contour([-6,51],[[-2,41,3,49],[4,53]]);break
+ case 'hm':rest=contour([3,47],[[11,42,12,49]]);break
+ case 'kiss':rest=contour([-2,45],[[7,42,8,51,2,51],[4,55,-1,55]]);break
+ case 'sad':rest=contour([-8,56],[[-2,52,2,58]]);break
+ case 'oh':rest=contour([4,48],[[4,45.79,5.79,44,8,44],[10.21,44,12,45.79,12,48]],
+  [[12,50.21,10.21,52,8,52],[5.79,52,4,50.21,4,48]]);break
+ case 'drool':rest=contour([-11,56],[[0,46,11,56]],[[-11,56]]);break
+ case 'grin':rest=contour([-25,45],[[-31,27,-7,29,0,39],[7,29,31,27,25,45]],[[19,60,0,60],[-19,60,-25,45]]);break
+ case 'laugh':{
+  const [up,down]=splitCubic([[0,44],[10,44],[0,57],[-10,48]],.3)
+  rest=contour([-12,44],[[-12,35,-6,44,0,44],up.slice(1).flat()],[down.slice(1).flat(),[-12,44]])
+  break
+ }
+ case 'teeth':{
+  const [up,down]=splitCubic([[2,46],[8,49],[0,63],[-12,54]],.22)
+  rest=contour([-15,47],[[-15,40,-10,41],[2,46],up.slice(1).flat()],[down.slice(1).flat(),[-15,51,-15,47]])
+  break
+ }
+ }
+ const [dx,dy,sx=1,sy=1]=(offset.match(/[-.\d]+/g)||[0,0,1,1]).map(Number)
+ const points=rest.map((v,i)=>i%2?v*sy+dy:v*sx+dx)
+ const bias=clamp((points[0]+points[12])*.25,-3.7,3.7)
+ const span=clamp(.86+(points[12]-points[0])*.01,.93,1.16)
+ const rgb=ink==='#fff'?[255,255,255]:ink.slice(1).match(/../g).map(c=>parseInt(c,16))
+ return {seam:shape==='flat'?'M-7 48Q0 45 7 48':seam?'M'+seam:'',offset,points,weight:+weight*Math.sqrt(sx*sy),bias,span,rgb,dark:dark==='1',shape}
+}
 function mouth(j,p,a,energy){
- const {cx,cy,w,h,bias,span,slant}=j.identity
- const seam=ramp(energy,0,.26)
- const show=energy>=.26
- const hasHair=p[12]===1
- const base=hasHair?52.7:p[10]===3?51.8:49.5
- tf(j.restMouth,shift(mix(cx,bias,seam),mix(cy,base,seam))+
-  scale(mix(1,10/w,seam),mix(1,2.55/h,seam))+shift(-cx,-cy))
- opacity(j.restMouth,show?0:1)
- opacity(j.voice,show?1:0)
- if(j.moustache)tf(j.moustache,shift(0,39)+scale(1,1-.57*ramp(energy,0,.78))+shift(0,-39))
- if(!show)return
- const u=ramp(energy,.26,.78)
- const circle=clamp(a.roundness)
- const w0=clamp(a.width*span,5,20.6)
- const width=mix(5,w0,u)
- const x=bias*(1-.62*circle)+5*a.think
- const skew=(a.skew+slant*a.joy)*u
- const l=round(x-width),r=round(x+width)
- const depth=clamp(a.open*u,0,16)
- const bend=a.bend*u
- const thick=1.85+depth*.97
- // Lift the corners before opening, then roll the lower lip down and
- // slightly to one side. The surprised pose rounds both upper corners.
- const y=base-2.5*clamp(bend/4)-2.33*clamp(depth/12)+.83*a.think+circle*2.85
- const top=y+bend-.24*depth*circle
- const bottom=Math.min(62.45,top+thick)
- const left=round(y-skew*.5),right=round(y+skew*.5)
- const rounding=.06+.55*circle
- const handle=width*(1-rounding)
- const center=round(x+skew*.52)
- const shoulder=round(y+.48*(bottom-y))
- const rim=.75+1.72*clamp(depth/10)+circle*1.35
- const cavity='M'+l+' '+left+
-  'C'+l+' '+round(left-rim)+' '+round(x-.53*handle)+' '+round(top-1.4-.38*skew)+' '+round(x)+' '+round(top-1.4)+
-  'C'+round(x+.53*handle)+' '+round(top-1.4+.38*skew)+' '+r+' '+round(right-rim)+' '+r+' '+right+
-  'C'+r+' '+round(shoulder+skew*.46)+' '+round(center+width*.54)+' '+round(bottom)+' '+center+' '+round(bottom)+
-  'C'+round(center-width*.54)+' '+round(bottom)+' '+l+' '+round(shoulder-skew*.46)+' '+l+' '+left+'Z'
- path(j.lip,cavity);path(j.lipMask,cavity)
- const teeth=clamp(a.teeth,0,1.85)
- const edge=round(top-1.6+Math.min(4.86,depth*.48)*teeth)
- const inset=.9*width
- path(j.teeth,'M'+round(x-inset)+' 32H'+round(x+inset)+'V'+round(edge-2+.5*skew)+
-  'Q'+round(x+inset)+' '+round(edge+skew*.39)+' '+round(x+.56*width)+' '+edge+
-  'Q'+round(x)+' '+round(edge+1.5)+' '+round(x-.56*width)+' '+round(edge-.25*skew)+
-  'Q'+round(x-inset)+' '+round(edge-.48*skew)+' '+round(x-inset)+' '+round(edge-2-.48*skew)+'Z')
- opacity(j.teeth,ramp(teeth,0,.4)*ramp(depth,1.4,3.7))
- tf(j.tongue,shift(x-width*.29,bottom+1)+scale(width*.73,Math.max(1,depth*.51)))
- opacity(j.tongue,clamp(a.tongue)*ramp(depth,2.5,5))
+ const {points,weight,bias,span,rgb,dark,shape}=j.identity
+ const t=energy<.72?energy:mix(energy,1,ramp(energy,.72,.93))
+ if(!t&&j.atRest)return
+ j.atRest=!t
+ let outline=points
+ const circle=clamp(a.roundness),depth=clamp(a.open,0,15)
+ const open=ramp(depth,0,5)
+ const concern=clamp(a.care*(1-a.joy))
+ const x=bias*(1-.82*circle)+a.think*4.6
+ const width=mix(clamp(a.width*span,5,20),7,concern)
+ const skew=a.skew+bias*.32*a.joy
+ const bend=mix(a.bend,-3.25,concern)
+ const mid=p[12]===1?59:p[10]===3?53:p[3]>=18&&p[3]<21?52:50.2
+ const size=p[12]===1 ? .39 : 1
+ const top=mid+size*(.36*bend-depth*(.35+.13*circle)+a.think)
+ const bottom=Math.min(62.4,top+size*depth)
+ const y=mix(top-size*bend,(top+bottom)/2,circle)
+ const l=x-width,r=x+width,left=y-skew*.5,right=y+skew*.5
+ if(t){
+  const rim=width*(.48-.38*open-.1*circle)
+  const roll=(bottom-top)*(.04+.236*circle)
+  const shoulder=width*(.36+.19*circle)
+  // A closed smile has identical upper/lower curves. Jaw travel unfurls
+  // the lower rim and rolls the upper corners into the rounded O.
+  const lip=contour([l,left],[
+   [l+rim*.5,left+size*bend*.48*(1-open)-roll,x-shoulder,top-skew*.17,x,top],
+   [x+shoulder,top+skew*.17,r-rim*.5,right+size*bend*.48*(1-open)-roll,r,right]],[
+   [r-rim*.5,right+size*bend*.48*(1-open)+(bottom-top)*(.47-.194*circle),x+shoulder+skew*.32*open,bottom+skew*.17,x,bottom],
+   [x-shoulder+skew*.32*open,bottom-skew*.17,l+rim*.5,left+size*bend*.48*(1-open)+(bottom-top)*(.47-.194*circle),l,left]])
+  outline=points.map((v,i)=>mix(v,lip[i],t))
+ }
+ const d='M'+outline.slice(0,2).map(round).join(' ')+'C'+outline.slice(2).map(round).join(' ')+'Z'
+ const seam=!t&&j.identity.seam
+ path(j.lip,seam||d);path(j.lipMask,d)
+ tf(j.lip,seam?j.identity.offset:'')
+ const color='rgb('+rgb.map((v,i)=>Math.round(mix(v,[133,38,38][i],t*(weight ? .28+.72*open : 1)))).join(',')+')'
+ const thickness=mix(weight,2.55-1.75*open,t)
+ put(j.lip,'fill',seam?'none':color)
+ put(j.lip,'stroke',dark&&t?'rgb('+rgb.map((v,i)=>Math.round(mix(v,[236,131,108][i],t))).join(',')+')':color)
+ put(j.lip,'stroke-width',seam?j.lip.dataset.weight:round(thickness))
+ opacity(j.lipDetail,1-ramp(t,0,.28))
+ put(j.lipDetail,'clip-path',['laugh','grin','teeth'].includes(shape)?'url(#'+j.lipMask.parentNode.id+')':'none')
+ const edge=top+Math.min(4.4*size,(bottom-top)*.36)*clamp(a.teeth,0,1.8)
+ const inset=width*.84
+ path(j.teeth,'M'+round(x-inset)+' 30H'+round(x+inset)+'V'+round(edge-1.4+skew*.24)+
+  'Q'+round(x)+' '+round(edge+2.2)+' '+round(x-inset)+' '+round(edge-1.4-skew*.24)+'Z')
+ opacity(j.teeth,t*ramp(a.teeth,0,.55)*ramp(depth,1.4,4))
+ tf(j.tongue,shift(x-width*.23,bottom+.6)+scale(width*.75,Math.max(.1,(bottom-top)*.48)))
+ opacity(j.tongue,t*clamp(a.tongue)*ramp(depth,2.6,5))
 }
 function poseRig(j,p,a,breath,strength,trail){
  const b=bodies[p[1]]
@@ -25865,30 +26119,24 @@ function schedule(step,on){
 exports.bind=function bind(svg,initial,studio){
  const media=matchMedia('(prefers-reduced-motion: reduce)')
  const root=document.documentElement
- const runner=director(studio)
+ let runner=director(studio),profile='balanced'
  const weak=navigator.hardwareConcurrency<=2
- let rig=joints(svg),p=initial,visible=true,paused=false,dead=false,reduced=false
+ let rig=joints(svg),p=initial,visible=true,paused=false,dead=false,reduced=false,disabled=false
  let last=null,trail=0,slow=0,protect=0,pending=0,choice=null
- const gentle={...neutral}
  function draw(dt){
-  if(pending>0&&(pending-=dt)<=0&&!runner.busy&&choice)runner.start(choice)
-  let a=runner.advance(dt,reduced)
-  if(reduced||protect){
-   if(reduced){
-    for(const k of faceKeys)gentle[k]=k==='squint'?0:a[k]*(k==='brow' ? .76:1)
-    a=gentle
-   }
-   if(protect){
-    a={...a,blink:0,gazeX:0,gazeY:0}
-    for(const k of faceKeys)a[k]=0
-    protect=Math.max(0,protect-dt)
-   }
+  const frozen=disabled||reduced
+  if(!frozen&&pending>0&&(pending-=dt)<=0&&!runner.busy&&choice)runner.start(choice)
+  let a=frozen?neutral:runner.advance(dt,false)
+  if(protect){
+   a={...a,blink:0,gazeX:0,gazeY:0}
+   for(const k of faceKeys)a[k]=0
+   protect=Math.max(0,protect-dt)
   }
   const strength=runner.strength*(studio?1:.78)
   const lead=strength*(a.turn+a.lean+.42*a.lift)
   trail+= (lead-trail)*(1-Math.exp(-dt/.094))
   if(Math.abs(trail-lead)<.001)trail=lead
-  poseRig(rig,p,a,reduced?0:runner.breath,strength,clamp((trail-lead)*.38,-1.35,1.35))
+  poseRig(rig,p,a,frozen?0:runner.breath,strength,clamp((trail-lead)*.38,-1.35,1.35))
   put(svg,'data-action',runner.state)
  }
  function frame(stamp){
@@ -25898,20 +26146,21 @@ exports.bind=function bind(svg,initial,studio){
   if(!runner.quiet&&!weak)slow=clamp(slow+(ms>39?1:-.25),0,10)
   last=stamp
   draw(clamp(ms/1000,0,.075))
-  if(reduced&&!runner.busy)sync()
+
  }
  function sync(){
-  const off=media.matches||root.dataset.motion==='off'
-  if(reduced!==off){
-   reduced=off;trail=0;pending=0;protect=0
+  const off=root.dataset.motion==='off'
+  if(disabled!==off||reduced!==media.matches){
+   disabled=off;reduced=media.matches;trail=0;pending=0;protect=0;choice=null
+   runner=director(studio);runner.configure(profile)
    draw(0)
   }
-  const run=!dead&&visible&&!paused&&!document.hidden&&(!reduced||runner.busy)
+  const run=!dead&&visible&&!paused&&!document.hidden&&!disabled&&!reduced
   if(!run)last=null
   schedule(frame,run)
  }
  function play(state,force=false){
-  if(dead||!runner.start(state,force))return false
+  if(dead||disabled||reduced||paused||document.hidden||!runner.start(state,force))return false
   pending=0;protect=0
   sync()
   return true
@@ -25924,10 +26173,10 @@ exports.bind=function bind(svg,initial,studio){
    if(studio&&changed){
     const face=diff(3)||diff(2)||diff(8)||diff(10)||diff(12)
     choice=face?null:diff(7)||diff(6)?'blink':diff(5)||diff(14)?'adjust':diff(17)||diff(15)?'gentle':null
-    pending=!reduced&&choice ? .34:0
+    pending=!disabled&&!reduced&&choice ? .34:0
     if(face){
      runner.start('idle')
-     protect=reduced?0:.72
+     protect=disabled||reduced?0:.72
     }
    }
    p=next;rig=joints(svg)
@@ -25936,7 +26185,12 @@ exports.bind=function bind(svg,initial,studio){
   sync()
  }
  const intersection=typeof IntersectionObserver!=='undefined'&&new IntersectionObserver(entries=>{
-  visible=entries.at(-1).isIntersecting;sync()
+  visible=entries.at(-1).isIntersecting
+  // A closed dialog can report empty bounds during its first layout.
+  if(visible&&!dead&&rig.eyes.some(eye=>!eye.w||!eye.h)){
+   rig=joints(svg);draw(0)
+  }
+  sync()
  })
  if(intersection)intersection.observe(svg)
  const settings=new MutationObserver(sync)
@@ -25953,7 +26207,14 @@ exports.bind=function bind(svg,initial,studio){
   else media.removeListener(sync)
  }
  draw(0);sync()
- return {update,play,cancel:()=>play('idle'),dispose,configure:runner.configure}
+ // Delays share the visible frame clock. No independent reaction timers.
+ function later(name,delay){
+  if(disabled||reduced||paused||dead||runner.busy)return
+  choice=name;pending=delay
+  return ()=>{if(choice===name)pending=0}
+ }
+ return {update,play,later,cancel:()=>play('idle'),dispose,
+  configure(name){profile=name;runner.configure(name)}}
 }
 },
 "src/avatar/art":function(module,exports,require){
@@ -26102,42 +26363,56 @@ function hairStyle(i,c){
  }
 }
 // Expression families share the same eye and mouth anchors across every skin tone.
+// pair() reuses a React element. Each mounted instance owns its two IDs,
+// including the reflected eye, editor dialog and profile underneath it.
+function Aperture({whiteShape,irisArt,detail,underlay}){
+ const id=R.useId()
+ return h('g',{'data-joint':'eye'},
+  h('clipPath',{id:id+'-white'},whiteShape),
+  h('clipPath',{id:id+'-lid'},h('path',{'data-joint':'shutter',d:'M-44 -4H44V58H-44Z'})),
+  h('g',{clipPath:'url(#'+id+'-lid)'},
+   underlay,node('sclera',whiteShape),
+   h('g',{clipPath:'url(#'+id+'-white)'},irisArt),detail),
+  h('path',{'data-joint':'lash',fill:'none',stroke:'#422e2a',strokeWidth:2.8,strokeLinecap:'round',opacity:0}))
+}
 function expression(m,iris,skin,frames,live){
  const part=(name,...children)=>live?node(name,...children):group(...children)
  const lid=(...parts)=>part('lid',...parts)
  const family=Math.floor(m/3)
  const warm=skin==='#f3a07e'?'#d87850':tint(skin,.81),lips='#852626'
  const nose=path(warm,'M-3.4 39Q0 29 3.4 39C5 45-5 45-3.4 39')
+ const eye=(whiteShape,irisArt,detail,underlay)=>live?h(Aperture,{whiteShape,irisArt,detail,underlay}):group(underlay,whiteShape,irisArt,detail)
  const pupil=(x,y)=>part('pupil',box(iris,x-3.7,y-6.1,7.4,12.2,3.7),dot(white,x-2.4,y-4.4,1.85))
- const normal=(x=-8.6,y=26)=>group(box(white,-20.5,12.8,17.8,24,8.9),pupil(x,y))
+ const normal=(x=-8.6,y=26,detail)=>eye(box(white,-20.5,12.8,17.8,24,8.9),pupil(x,y),detail)
  const star=(x,y,r,fill=white)=>move('translate('+x+' '+y+') scale('+r+')',path(fill,'M0-1Q.1-.1 1 0Q.1.1 0 1Q-.1.1-1 0Q-.1-.1 0-1'))
- const dazzled=group(dot(white,-14.5,28,17),dot('#fac000',-14.5,28,12),path('#ef5838','M-26 32Q-30 17-12 16L-4 23L-19 39Z'),path('#ff922b','M-26 32L-10 17L-5 20L-21 38Z'),dot(white,-19,24,3.3),star(-12,29,6),star(-19,34,2.8))
- const half=group(normal(-9,26),lid(box(warm,-21,12,19,18,9),box(warm,-21,21,19,6,0)))
- const cheerful=group(path(white,'M-31 34C-34 5-3 4 0 25L0 35Q-14 30-31 34'),path(iris,'M-27 33C-28 12-5 10-3 34Q-14 30-27 33'),dot(white,-20,24,3),star(-11,29,5,'#c6edff'))
- const sleepy=group(normal(-9,26),lid(path(skin,'M-23 9H-2V27H-23Z')))
+ const dazzled=eye(dot(white,-14.5,28,17),group(dot('#fac000',-14.5,28,12),path('#ef5838','M-26 32Q-30 17-12 16L-4 23L-19 39Z'),path('#ff922b','M-26 32L-10 17L-5 20L-21 38Z'),dot(white,-19,24,3.3),star(-12,29,6),star(-19,34,2.8)))
+ const half=normal(-9,26,lid(box(warm,-21,12,19,18,9),box(warm,-21,21,19,6,0)))
+ const cheerful=eye(path(white,'M-31 34C-34 5-3 4 0 25L0 35Q-14 30-31 34'),part('pupil',path(iris,'M-27 33C-28 12-5 10-3 34Q-14 30-27 33'),dot(white,-20,24,3),star(-11,29,5,'#c6edff')))
+ const sleepy=extra=>normal(-9,26,lid(path(skin,'M-23 9H-2V27H-23Z'),extra))
  let eyes
  switch(family){
- case 0:eyes=group(normal(-6.6),move('translate(23 0)',normal(-6.6)),m===0&&path(skin,'M-22 29Q-11 31-6 39H-22Z'));break
- case 1:eyes=pair(group(path(white,'M-23 25C-25 14-3 10-2 26C-2 38-13 33-23 28Z'),pupil(-8,27)));break
+ case 0:eyes=group(normal(-6.6,26,m===0&&path(skin,'M-22 29Q-11 31-6 39H-22Z')),move('translate(23 0)',normal(-6.6)));break
+ case 1:eyes=pair(eye(path(white,'M-23 25C-25 14-3 10-2 26C-2 38-13 33-23 28Z'),pupil(-8,27)));break
  case 2:case 3:eyes=pair(normal());break
- case 4:eyes=pair(group(path(white,'M-21 28C-20 10-1 13-3 32Q-12 26-21 28'),pupil(-8,26),path(skin,'M-21 28Q-12 26-3 32V34H-21Z')));break
- case 5:case 8:eyes=pair(group(path(white,'M-26 27C-28 10-1 13-2 32Q-13 26-26 27'),pupil(-8,26),path(skin,'M-22 27Q-11 27-3 33V35H-22Z')));break
- case 6:eyes=group(dazzled,move('translate(29 0)',dot(white,-14.5,28,17),dot('#15c38d',-14.5,28,12),path('#ffca00','M-26 32Q-29 18-13 16L-8 17Z'),path('#8553c8','M-23 36L-6 19Q4 30-11 40H-19Z'),dot(white,-19,24,3.3),star(-12,29,6),star(-19,34,2.8)));break
+ case 4:eyes=pair(eye(path(white,'M-21 28C-20 10-1 13-3 32Q-12 26-21 28'),pupil(-8,26),path(skin,'M-21 28Q-12 26-3 32V34H-21Z')));break
+ case 5:case 8:eyes=pair(eye(path(white,'M-26 27C-28 10-1 13-2 32Q-13 26-26 27'),pupil(-8,26),path(skin,'M-22 27Q-11 27-3 33V35H-22Z')));break
+ case 6:eyes=group(dazzled,move('translate(29 0)',eye(dot(white,-14.5,28,17),group(dot('#15c38d',-14.5,28,12),path('#ffca00','M-26 32Q-29 18-13 16L-8 17Z'),path('#8553c8','M-23 36L-6 19Q4 30-11 40H-19Z'),dot(white,-19,24,3.3),star(-12,29,6),star(-19,34,2.8)))));break
  case 7:eyes=pair(cheerful);break
- case 9:eyes=pair(group(normal(-9,26),lid(path(warm,'M-21 12H-12Q-2 12-2 27H-21Z'))));break
- case 10:eyes=pair(group(normal(-10,28),lid(box(warm,-21,12,19,17,8),box(warm,-21,22,19,7,0))));break
+ case 9:eyes=pair(normal(-9,26,lid(path(warm,'M-21 12H-12Q-2 12-2 27H-21Z'))));break
+ case 10:eyes=pair(normal(-10,28,lid(box(warm,-21,12,19,17,8),box(warm,-21,22,19,7,0))));break
  case 11:eyes=pair(half);break
- case 12:eyes=pair(group(
-  path(warm,'M-30 27C-30 6-2 6-2 27L-5 28Z'),
-  path(white,'M-27 25Q-18 17-5 22V29Q-16 26-27 29Z'),
-  path(iris,'M-16 19.9Q-10 19.8-3 22.5V30Q-12 26.4-20 28Q-14 26-16 19.9'),
-  path(warm,'M-27 29Q-16 26-5 29C-9 39-23 38-27 29')));break
- case 13:eyes=group(pair(half),line(warm,2.8,'M-21 10Q-18 6-12 7M4 19Q13 23 20 22'));break
- case 14:eyes=group(pair(group(box(white,-24,24,21,6,3),path(iris,'M-14 24H-7V28Q-12 30-14 24Z'),line(warm,1.8,'M-15 15Q-5 15-3 10M-29 34L-23 39V50'))),line(warm,2,'M-8 63Q-4 66 0 63Q4 66 8 63'));break
- case 15:eyes=group(line(white,3.7,'M-22 26L-4 31M4 31L19 26'),line(iris,3.8,'M-7 30L-4 31M19 26H21'),line(warm,2.4,'M-25 24Q-17 24-1 29M4 20Q6 15 13 14'));break
- case 16:eyes=pair(group(sleepy,lid(path(skin,'M-23 25H-2V28Q-15 31-23 23Z'),line(warm,1,'M-1 21V25'))));break
- case 17:eyes=group(pair(sleepy),lid(line(warm,4,'M-23 27H23')));break
- case 18:eyes=group(pair(group(dot(white,-10.7,25,11.3),part('pupil',dot(iris,-8.5,26,2.5)))),ellipse('#9df5ee',-29,34,2,3.5),ellipse('#9df5ee',29,20,2,3.5));break
+ case 12:eyes=pair(eye(path(white,'M-27 25Q-18 17-5 22V29Q-16 26-27 29Z'),
+  part('pupil',path(iris,'M-16 19.9Q-10 19.8-3 22.5V30Q-12 26.4-20 28Q-14 26-16 19.9')),
+  path(warm,'M-27 29Q-16 26-5 29C-9 39-23 38-27 29'),path(warm,'M-30 27C-30 6-2 6-2 27L-5 28Z')));break
+ case 13:eyes=group(pair(half),lid(line(warm,2.8,'M-21 10Q-18 6-12 7M4 19Q13 23 20 22')));break
+ case 14:eyes=group(pair(group(eye(box(white,-24,24,21,6,3),part('pupil',path(iris,'M-14 24H-7V28Q-12 30-14 24Z'))),line(warm,1.8,'M-15 15Q-5 15-3 10M-29 34L-23 39V50'))),line(warm,2,'M-8 63Q-4 66 0 63Q4 66 8 63'));break
+ case 15:eyes=!live?group(line(white,3.7,'M-22 26L-4 31M4 31L19 26'),line(iris,3.8,'M-7 30L-4 31M19 26H21'),line(warm,2.4,'M-25 24Q-17 24-1 29M4 20Q6 15 13 14')):group(
+  move('translate(-22 26) rotate(15.524)',eye(box(white,-1.85,-1.85,22.38,3.7,1.85),part('pupil',line(iris,3.8,'M15.53 0L18.68 0')))),
+  move('translate(4 31) rotate(-18.435)',eye(box(white,-1.85,-1.85,19.51,3.7,1.85),part('pupil',line(iris,3.8,'M13.8 0H15.81')))),
+  line(warm,2.4,'M-25 24Q-17 24-1 29M4 20Q6 15 13 14'));break
+ case 16:eyes=pair(sleepy(group(path(skin,'M-23 25H-2V28Q-15 31-23 23Z'),line(warm,1,'M-1 21V25'))));break
+ case 17:eyes=group(pair(sleepy()),lid(line(warm,4,'M-23 27H23')));break
+ case 18:eyes=group(pair(eye(dot(white,-10.7,25,11.3),part('pupil',dot(iris,-8.5,26,2.5)))),ellipse('#9df5ee',-29,34,2,3.5),ellipse('#9df5ee',29,20,2,3.5));break
  }
  const mouthTypes=['small','smile','laugh','smile','laugh','teeth','smile','laugh','teeth','wide','sad','oh','grin','tongue','smile','laugh','oh','pout','drool','sad','smile','tongue','laugh','teeth','pout','smile','laugh','smile','frown','flat','smile','hm','sad','smile','teeth','sad','wide','kiss','frown','smile','hm','oh','kiss','smile','oh','hm','smile','wide','frown','flat','tongue','smile','wide','hm','flat','kiss','smile']
  let mouth
@@ -26169,7 +26444,7 @@ function expression(m,iris,skin,frames,live){
   else if(['laugh','smile','small','tongue','pout','teeth'].includes(type))
    mouth=move('translate(0 11) scale(.96 .85)',mouth)
  }
- return {eyes:safeEyes,nose,mouth,type}
+ return {eyes:safeEyes,nose,mouth,type,warm}
 }
 function details(i,skin){
  const color=tint(skin,.87)
@@ -26235,25 +26510,29 @@ function hairLayers(style,color){
 // Only live portraits get joints. The static path still renders the saved artwork directly.
 const node=(name,...children)=>h('g',{'data-joint':name},...children)
 const hidden=(name,...children)=>h('g',{'data-joint':name,opacity:0},...children)
-function actingEyes(eyes,id){
- const maskId=id+'-lid'
- const lash=name=>h('path',{'data-joint':name,fill:'none',stroke:'#422e2a',strokeWidth:3.1,strokeLinecap:'round',opacity:0})
- return group(
-  h('clipPath',{id:maskId},h('path',{'data-joint':'shutter',d:'M-37 -10H37V70H-37Z'})),
-  h('g',{clipPath:'url(#'+maskId+')'},eyes),lash('leftLash'),lash('rightLash'))
-}
-function actingMouth({mouth,type},skin,id,beard,hairColor){
+function actingMouth({type,warm,mouth},skin,id,beard,hairColor){
  const base=beard===2||beard===6?hairColor:skin
  const [red,green,blue]=base.slice(1).match(/../g).map(c=>parseInt(c,16))
  const dark=.3*red+.59*green+.11*blue<105
  const maskId=id+'-lip'
+ // Rest details (dimples, gloss, tooth seams) stay in their authored
+ // coordinates. The primary outline itself is the animated path.
+ const transformed=mouth.props.transform
+ const art=transformed?mouth.props.children:mouth
+ const children=R.Children.toArray(art.props.children)
+ const main=children[0]||art
+ const {stroke,strokeWidth,fill}=main.props
+ const accent={flat:'M-7 44V50M7 44V50',pout:'M-8 49Q-6 43-3 44M8 49Q6 43 3 44',kiss:'M-2 51H3'}[type]
+ const detail=group(...children.slice(1),accent&&line(warm,strokeWidth,accent))
  return group(
-  h('g',{'data-joint':'restMouth','data-shape':type},mouth),
+  h('path',{'data-joint':'lip','data-shape':type,'data-ink':stroke||fill,
+   'data-seam':stroke?(main.props.d.split('M')[1]||''):'','data-weight':strokeWidth||0,'data-offset':transformed||'','data-dark':dark?1:0,
+   strokeLinecap:'round',strokeLinejoin:'round'}),
+  node('lipDetail',transformed?move(transformed,detail):detail),
   h('clipPath',{id:maskId},h('path',{'data-joint':'lipMask'})),
-  hidden('voice',h('path',{'data-joint':'lip',fill:dark?'#861f28':'#96242b',stroke:dark?'#e87b68':'none',strokeWidth:.84}),
-   h('g',{clipPath:'url(#'+maskId+')'},
-    node('tongue',ellipse('#f95a62',0,0,1,1)),
-    h('path',{'data-joint':'teeth',fill:white}))))
+  h('g',{clipPath:'url(#'+maskId+')'},
+   node('tongue',ellipse('#e95153',0,0,1,1)),
+   h('path',{'data-joint':'teeth',fill:white})))
 }
 function sleeve(side,measure,c,skin){
  const {width,r,rest}=measure, tintColor=tint(c,.88)
@@ -26320,7 +26599,7 @@ function render(p,tile,studio,motion,clipId){
  const covered=hair&&!hat&&[21,25,26,27,30,31,32,33,35,36,37,39,41,69,70].includes(f)
  const ears=!wrap&&(!covered||jewel>0)
  const ringOnNose=nose===1?dot(gold,3.8,39,2):nose===2?dot('#f6ece5',3.8,39,2):ring('#c69157',1.25,0,42,3.2)
- const eyeLayer=face&&(motion?actingEyes(features.eyes,clipId):features.eyes)
+ const eyeLayer=face&&features.eyes
  const fringe=hat===4||hat===5?pair(path(colors.dye[d],'M-36 5H-23Q-23 20-36 20Z')):!hat&&front
  const head=group(
   ears&&pair(dot(skin,-37.6,27.6,7.8)),
@@ -26417,7 +26696,7 @@ function Mine({size,fallback}){
 }
 const tapChoices=[
  ['gentle',11],['wide',3],['grin',10],['excited',2],['chuckle',14],['laugh',15],['joyful',6],
- ['wink',9],['embarrassed',1],['greeting',10],['curious',6],['confident',7],['surprised',6]
+ ['wink',9],['embarrassed',1],['greeting',10],['curious',6],['confident',7],['surprised',6],['thinking',4],['concern',2]
 ]
 function Banner(){
  const actor=R.useRef(null),success=R.useRef(null),entered=R.useRef(false)
@@ -26433,15 +26712,11 @@ function Banner(){
    return
   }
   if(entered.current)return
-  const timer=setTimeout(()=>{
-   entered.current=true
-   if(document.hidden||last.current.at>0||Math.random()>.48)return
-   const options=['friendly','greeting','closed','attentive','gentle','curious']
-   const name=options[Math.floor(Math.random()*options.length)]
-   actor.current?.play(name)
-   last.current.name=name
-  },330)
-  return ()=>clearTimeout(timer)
+  if(document.hidden||last.current.at>0||Math.random()>.48)return
+  const options=['friendly','greeting','closed','attentive','gentle','curious']
+  const name=options[Math.floor(Math.random()*options.length)]
+  last.current.name=name
+  return actor.current.later(name,.33)
  },[editing,p])
  function react(){
   const at=performance.now()
@@ -26556,8 +26831,7 @@ exports.Editor=function Editor({start,close,existing,saved}){
  },[])
  R.useEffect(()=>{
   if(!busy)return
-  const delay=setTimeout(()=>actor.current?.play('thinking'),450)
-  return ()=>clearTimeout(delay)
+  return actor.current?.later('thinking',.45)
  },[busy])
  async function commit(){
   wait(true);fail(false)
