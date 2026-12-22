@@ -3664,7 +3664,6 @@ dialog.giftDialog{animation:none;margin:auto;padding:28px 22px 34px;box-sizing:b
 .myprofile .avCover>.avEdit,.avDice{position:absolute;right:14px;top:14px;display:flex;gap:7px;align-items:center;color:#144761;background:#fff;padding:9px 13px;border-radius:15px;font-weight:900;box-shadow:0 3px #17526e40;font-size:14px}
 .myprofile .avCover>.avEdit:hover,.avDice:hover{background:#eefaff}
 .myprofile .avCover>button{border:0;transform:none}
-.myprofile .avCover>.avReact{position:absolute;inset:0;margin:auto auto 0;width:auto;height:calc(100% - 60px);max-width:78%;aspect-ratio:1;padding:0;border-radius:0;background:transparent;box-shadow:none}
 .avOcclusion{flex:none;padding:6px 10px;font-size:13px;font-weight:750;text-align:center;background:var(--av-base);color:var(--av-ink)}
 .avCover>button:focus-visible{outline:4px solid #1273bb;outline-offset:-5px}
 .myprofile .pidentity{flex:1 1 0}
@@ -3684,13 +3683,13 @@ dialog.avStudio{
 .avStudio button:not(:disabled):hover{filter:none}
 .avStudio button:disabled{cursor:default;opacity:.4}
 .avStudio button:focus-visible{outline:3px solid var(--av-mark);outline-offset:-3px}
-.avBar,.avHistory,.avStudio .avTool,.avStudio .avSave,.avHello{display:flex;align-items:center;justify-content:center}
+.avBar,.avHistory,.avStudio .avTool,.avStudio .avSave{display:flex;align-items:center;justify-content:center}
 .avBar{gap:10px;flex:none;height:50px}
 .avBar strong{margin-right:auto;font-weight:900;font-size:24px;letter-spacing:-.5px}
 .avBar .avTool{width:44px;height:44px;border-radius:14px;color:var(--av-ink)}
 .avBar .avTool:hover:not(:disabled){background:var(--av-line)}
 .avBar .avTool:active:not(:disabled){transform:translateY(2px)}
-.avBar svg,.avHello svg{width:23px;height:23px}
+.avBar svg{width:23px;height:23px}
 .avBar .av-back svg{width:28px;height:28px}
 .avHistory{gap:4px;border-right:2px solid var(--av-line);padding-right:10px}
 .avBar .avSave{height:44px;border-radius:14px;gap:9px;min-width:154px;padding:0 18px;background:#70d815;color:#123d20;font-size:16px;font-weight:900;box-shadow:0 4px #4cab0d;margin:-4px 0 0 10px}
@@ -3703,9 +3702,6 @@ dialog.avStudio{
 .avLayout .avStage{position:relative;border-radius:0;overflow:hidden;width:100%;height:100%;isolation:isolate}
 .avStage>svg{width:100%;height:100%;position:absolute;inset:0}
 .avStage .avSparks{opacity:.6;pointer-events:none}
-.avHello{position:absolute;left:18px;top:18px;width:44px;height:44px;color:#1b4355;background:#fffffff2;border-radius:50%;box-shadow:0 3px 0 #11213326}
-.avStage:hover .avHello{background:white}
-.avStage:active .avHello{transform:translateY(2px)}
 .avControls{min-height:0;min-width:0;display:flex;flex-direction:column;border-left:2px solid var(--av-line)}
 .avCategories{flex:none;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;padding:0 12px;border-bottom:2px solid var(--av-line)}
 .avCategories button{position:relative;display:grid;place-items:center;color:var(--av-icon);height:70px;border-radius:9px}
@@ -3736,7 +3732,6 @@ dialog.avStudio{
  .avPane{padding:16px}
  .avOptions,.avOptions.avPalette{gap:11px}
  .avOptions button{border-radius:12px}
- .avHello{left:12px;bottom:12px;top:auto}
 }
 @media(max-width:760px) and (min-height:501px){
  .avDesk{height:100dvh;width:100%;min-height:0;gap:0;padding-top:env(safe-area-inset-top);background:var(--av-base)}
@@ -3758,10 +3753,7 @@ dialog.avStudio{
  .avPalette button{border-radius:10px}
  .avPalette span{inset:9%;border-radius:6px}
  .avCategories button svg{width:min(33px,85%)}
- .avHello{width:38px;height:38px}
- .avHello svg{width:20px;height:20px}
  .myprofile .avCover{height:225px}
- .myprofile .avCover>.avReact{height:178px}
  .myprofile .avCover>svg{height:178px;margin-bottom:0}
  .myprofile .avCover>.avEdit{top:7px;right:8px;padding:7px 10px}
 }
@@ -3781,8 +3773,6 @@ dialog.avStudio{
  .avLayout{grid-template-columns:39% 61%}
  .avCategories button{height:43px}
  .avCategories button svg{width:min(29px,80%)}
- .avHello{width:32px;height:32px}
- .avHello svg{width:17px;height:17px}
 }
 @media(max-width:370px){
  .avBar{padding:6px 8px;gap:2px}
@@ -3790,16 +3780,15 @@ dialog.avStudio{
  .avPane{padding:14px}
  .avOptions.avPalette{gap:8px}
 }
-/* Avatar poses use the live SVG rig. These transitions belong to the editor controls. */
+/* The two large custom portraits alone opt into this movement.
+   Translation is in SVG units. The head and face remain stationary. */
+@keyframes avBreathe{0%,100%{transform:translateY(0)}43%{transform:translateY(-.64px)}}
 @media(prefers-reduced-motion:no-preference){
- :root:not([data-motion=off]) .avStage .avSparks path:nth-child(-n+4){animation:avShine 3s ease-in-out infinite alternate}
- :root:not([data-motion=off]) .avStage .avSparks path:nth-child(even){animation-delay:-2s}
- :root:not([data-motion=off]) .avStage{transition:background-color .18s}
+ .avLive[data-idle] .avBody{animation:avBreathe 5.2s ease-in-out infinite}
  :root:not([data-motion=off]) .avCategories button svg{transition:transform .18s}
  :root:not([data-motion=off]) .avCategories button[aria-selected=true] svg{transform:translateY(-2px)}
  :root:not([data-motion=off]) .avOptions button[aria-pressed=true] span svg{animation:avCheck .22s ease-out}
 }
-@keyframes avShine{from{opacity:.42}to{opacity:1}}
 @keyframes avCheck{0%{transform:scale(.3)}70%{transform:scale(1.15)}}
 </style>
 <script src="./avatar-v1.js?v=2"></script>
@@ -25539,722 +25528,6 @@ exports.Panel=function(){
 };
 },
 
-"src/avatar/motion":function(module,exports,require){
-'use strict'
-// Local coordinates in the existing SVG art. Measured once per silhouette.
-// Arm radius, rest rotation and raised elbow bearing belong to the shoulder socket.
-const bodies=exports.bodies=[
- [11,16,11,6,13,68],[14,21,17,7,13,59],[15,26,21,8,12,50],
- [19,32,26,9,11,45],[36,39,33,10,10,39],[36,44,38,11.8,9,37]
-].map(([neck,width,mid,r,rest,raise])=>({neck,width,mid,r,rest,raise}))
-const clamp=(n,lo=0,hi=1)=>Math.min(hi,Math.max(lo,n))
-const mix=(a,b,t)=>a+(b-a)*t
-const ease=t=>t*t*(3-2*t)
-const ramp=(x,a,b)=>ease(clamp((x-a)/(b-a)))
-const round=n=>Math.round(n*1000)/1000
-const ratio=n=>Math.round(n*100000)/100000
-const deg=Math.PI/180
-const shift=(x,y)=>'translate('+round(x)+' '+round(y)+')'
-const tilt=(angle,x=0,y=0)=>'rotate('+round(angle)+' '+x+' '+y+')'
-const scale=(x,y)=>'scale('+ratio(x)+' '+ratio(y)+')'
-// Nonuniform Hermite interpolation. Tangents vanish only at extrema, holds and endpoints.
-function curve(keys){
- const slope=i=>(keys[i+3]-keys[i+1])/(keys[i+2]-keys[i])
- const tangents=[]
- for(let i=0;i<keys.length;i+=2){
-  const a=i?slope(i-2):0,b=i+2<keys.length?slope(i):0
-  tangents.push(a*b>0?2*a*b/(a+b):0)
- }
- return time=>{
-  if(time<=keys[0])return keys[1]
-  for(let i=0;i<keys.length-2;i+=2){
-   if(time>keys[i+2])continue
-   const dt=keys[i+2]-keys[i],u=(time-keys[i])/dt
-   return mix(keys[i+1],keys[i+3],ease(u))+dt*u*(1-u)*((1-u)*tangents[i/2]-u*tangents[i/2+1])
-  }
-  return keys[keys.length-1]
- }
-}
-// Seconds in the actor's local clock. The track mask assigns each channel once.
-// Body (weight, lean, lift, compression), gesture, face and gaze share a cue,
-// with independent holds and accents. Loose parts trail their own parent below.
-const profiles=exports.profiles={
- balanced:{tempo:1,body:1,face:1,rest:1},
- calm:{tempo:.89,body:.76,face:.9,rest:1.12},
- playful:{tempo:1.13,body:1.1,face:1.07,rest:.88},
- confident:{tempo:1.04,body:1.06,face:.96,rest:.98},
- supportive:{tempo:.95,body:.93,face:1.04,rest:1},
- reserved:{tempo:.92,body:.65,face:.83,rest:1.17}
-}
-const neutral=Object.freeze({smirk:0,grin:0,
- weight:0,lean:0,lift:0,compress:0,turn:0,dip:0,shrug:0,
- reach:0,both:0,wave:0,wrist:0,
- gazeX:0,gazeY:0,joy:0,open:0,care:0,think:0,surprise:0,
- brow:0,arch:0,squint:0,blink:0,
- width:0,bend:0,teeth:0,tongue:0,skew:0,cheek:0,wink:0,lid:0,blush:0,roundness:0
-})
-const channels=Object.keys(neutral)
-const clips=Object.create(null)
-function cue(name,priority,tracks){
- const length=Math.max(...Object.values(tracks).map(a=>a.at(-2)))
- clips[name]={name,priority,length,tracks:Object.entries(tracks).map(([k,v])=>[k,curve(v)])}
-}
-cue('listening',1,{
- gazeX:[0,0,.17,1.9,.97,1.4,1.24,0],arch:[0,0,.23,.78,1.21,0],
- turn:[0,0,.23,-.6,.53,4,1.1,3,1.52,0],lean:[.12,0,.62,1.8,1.48,0],
- dip:[.6,0,.86,1.35,1.1,-.4,1.34,0]
-})
-cue('waiting',1,{
- gazeX:[0,0,.19,-1.7,.84,-1.6,1.05,0],gazeY:[0,0,.18,.84,1.1,0],
- weight:[.12,0,.83,-1.65,1.32,-1.52,2,0],shrug:[.2,0,.82,-.83,1.82,0],
- turn:[.15,0,.64,-2.4,1.1,-2,1.68,0]
-})
-cue('thinking',2,{
- width:[0,0,.37,6,1.95,5.5,2.45,0],bend:[0,0,.4,-2,2.03,-1.55,2.45,0],skew:[0,0,.51,1.2,2.35,0],
- gazeX:[0,0,.16,-2.3,1.1,-2.3,1.29,.9,1.91,.9,2.13,0],
- gazeY:[0,0,.21,-2.55,1.8,-2,2.13,0],
- arch:[0,0,.33,1.22,1.22,.8,1.56,-.46,2.28,0],
- think:[0,0,.34,1,1.94,.92,2.45,0],squint:[0,0,.51,.23,1.7,.17,2.39,0],
- turn:[0,0,.15,-.6,.65,5.2,1.22,4.6,1.75,3.2,2.43,0],
- dip:[0,0,.17,.8,.56,-1.35,1.94,-1,2.2,.35,2.47,0],
- weight:[.15,0,.72,-1.7,1.87,-1.45,2.5,0],shrug:[.19,0,.58,1.45,2.21,0]
-})
-cue('greeting',3,{
- width:[.08,0,.33,13,.59,16,1.48,14,2,0],bend:[.07,0,.29,4.8,1.67,4,2,0],
- cheek:[.16,0,.43,.62,1.44,.72,1.91,0],teeth:[.18,0,.44,.94,1.35,.78,1.6,0],tongue:[.22,0,.5,.96,1.5,0],
- gazeX:[0,0,.11,1.65,.32,0],brow:[0,0,.14,1.24,.53,.55,.9,.84,1.63,0],
- joy:[0,0,.26,.88,.64,1,1.35,.89,1.75,.52,2,0],
- open:[0,0,.21,1.8,.49,10.5,.81,7.5,1.24,8.7,1.6,0],
- lean:[0,0,.22,-1.35,.61,2.7,1.22,1.85,1.73,-.35,1.97,0],
- turn:[0,0,.17,-1.3,.55,4.6,1.07,2.1,1.42,3.2,1.83,-.48,2,0],
- dip:[.08,0,.25,1.45,.51,-.8,.85,.36,1.42,0],
- shrug:[0,0,.17,-1.1,.41,2.2,.76,1.1,1.32,1.55,1.74,-.63,1.96,0],
- reach:[.14,0,.28,.13,.52,.94,.64,1,1.3,.97,1.44,.88,1.74,.06,1.88,0],
- wave:[.34,0,.54,-.82,.79,.93,1.04,-1,1.29,.62,1.53,-.33,1.68,0],
- wrist:[.38,0,.62,-.85,.85,.95,1.11,-1,1.36,.72,1.6,-.46,1.82,0],
- squint:[.55,0,.88,.25,1.4,0]
-})
-cue('goodbye',3,{
- width:[0,0,.37,13,1.35,12,1.85,0],bend:[0,0,.23,4.9,1.48,4,1.85,0],
- joy:[0,0,.29,.82,1.31,.75,1.85,0],brow:[0,0,.21,.79,1.32,0],
- dip:[0,0,.23,-.76,.55,1.87,.93,-.32,1.52,0],
- turn:[0,0,.19,1,.63,-4.4,1.23,-3.55,1.86,0],
- lean:[0,0,.26,.85,.74,-1.45,1.78,0],
- both:[.13,0,.32,.15,.62,.96,.8,1,1.16,.9,1.68,0],
- wave:[.34,0,.64,.7,.99,-.78,1.36,.32,1.52,0],
- wrist:[.37,0,.71,1,1.08,-.97,1.42,.58,1.63,0]
-})
-// Each smile has a lip contour and an eye/posture score. Width is half the
-// span in face units, open is the depth below the upper lip. Gaze and brow
-// lead the corners, which lead the lower lids, which lead the shoulders.
-function expression(name,lip,eyes,body,extras={},length=1.55){
- const [width,bend,open,teeth,tongue,skew]=lip
- const [brow,arch,lid,squint,cheek]=eyes
- const [turn,dip,shrug]=body
- const beat=(v,start,peak,end=length)=>[start,0,peak,v,end*.64,v*.93,end,0]
- cue(name,3,{
-  joy:beat(1,.045,.26),width:beat(width,.1,.32),bend:beat(bend,.06,.24),
-  open:beat(open,.16,.38,length*.9),teeth:beat(teeth,.17,.36,length*.9),
-  tongue:beat(tongue,.21,.42,length*.9),skew:beat(skew,.08,.29),
-  brow:beat(brow,0,.15,length*.88),arch:beat(arch,.025,.24),
-  lid:beat(lid,0,.19),squint:beat(squint,.14,.39),cheek:beat(cheek,.19,.42),
-  turn:[0,0,.14,-.16*turn,.46,turn,.82,.78*turn,length,0],
-  dip:beat(dip,.13,.39),shrug:beat(shrug,.18,.49),...extras
- })
-}
-expression('relaxed',[8,2,0,0,0,.6],[-.38,0,.56,.1,.13],[-1.9,1,-1.25])
-expression('gentle',[10,3.6,0,0,0,-1.6],[.45,.24,.17,.14,.36],[2.7,.6,-.8])
-expression('friendly',[13,3.9,6,.73,.5,-.8],[.86,.09,.05,.21,.48],[-3,-.62,-1])
-expression('wide',[18,6.7,0,0,0,.3],[.49,0,.1,.36,.9],[2.1,-1,-1.3])
-expression('grin',[17.6,4.1,8,1,0,-1.1],[1,.24,.14,.41,.89],[3.7,-1,1],{
- grin:[0,0,.12,0,.42,1,1.1,1,1.42,0,1.55,0],
- open:[0,0,1.55,0],tongue:[0,0,1.55,0],teeth:[0,0,1.55,0]})
-expression('closed',[14,5.4,1,0,0,0],[.75,0,.25,1.25,.98],[-4,1.23,-1])
-expression('wink',[12,4.6,3.8,.65,0,-4],[.65,-.91,.08,.07,.61],[5,1.1,1.5],{
- wink:[.16,0,.29,1,.58,1,.76,0],turn:[0,0,.15,-1.35,.34,6.4,.64,4.9,1.19,0],
- dip:[0,0,.14,-.66,.34,1.7,.67,-.38,1.06,0]})
-expression('curious',[5,1,4,0,.08,1.8],[.64,1.3,-.17,0,.04],[-5.5,-.86,.45],{
- roundness:[.08,0,.34,.66,.9,.6,1.55,0],gazeX:[0,0,.17,1.86,.69,1.72,.94,0]})
-expression('surprised',[5.8,0,12,0,.62,.2],[1.67,0,-.51,0,.02],[-3,-2.1,2.4],{
- surprise:[0,0,.13,1,.57,.91,.84,0],roundness:[0,0,.19,1,.62,1,.89,0],
- width:[.05,0,.23,5.7,.61,5.3,.94,11,1.55,0],bend:[.59,0,.9,3.9,1.54,0],
- open:[.085,0,.25,12,.56,10,.86,0],dip:[0,0,.09,.5,.29,-2.35,.65,.37,1,0]})
-expression('confident',[12.4,3.3,0,0,0,-4.4],[.61,1.24,.4,.18,.36],[-3.8,-1.86,1],{
- dip:[0,0,.2,-1.6,.43,2.34,.67,-1.64,1,-.97,1.55,0]})
-expression('shy',[7.7,3.46,0,0,0,1.97],[.16,.46,.38,.23,.66],[4,2.3,1.55],{
- gazeX:[0,0,.18,-1.9,.93,-1.6,1.17,0],gazeY:[0,0,.31,2.12,.83,2,1.26,0],
- blush:[.15,0,.48,.8,1,.7,1.55,0]})
-expression('embarrassed',[10,2,5,1.47,0,3.6],[.91,-.84,.26,.45,.94],[-5,1.8,2.85],{
- blush:[0,0,.35,1,.99,.96,1.55,0],care:[.07,0,.29,.68,1.31,0],
- gazeX:[0,0,.19,1.92,.7,1.82,.87,-1.3,1.31,0]})
-expression('sleepy',[5,1.2,2.2,0,0,-.65],[-.36,0,.89,.12,.04],[3,2.7,-1.7],{
- blink:[.54,0,.78,1,1.01,1,1.34,0],dip:[0,0,.32,1.6,.91,3.7,1.31,-.55,1.74,0]},1.74)
-expression('attentive',[7,1.7,0,0,0,0],[1.16,.11,-.21,0,.16],[.62,-.7,.52],{
- gazeY:[0,0,.13,.92,.34,0],dip:[0,0,.13,-.72,.34,1.69,.58,-.37,.83,0]})
-expression('excited',[15,3.35,12.6,.99,.9,2.4],[1.45,-.21,-.33,.08,.28],[4.19,-1.64,2.44],{
- compress:[0,0,.19,.033,.41,-.027,.72,.012,1.05,0],lean:[0,0,.21,-1.06,.53,1.89,1.38,0]})
-cue('adjust',1,{turn:[0,0,.15,-.65,.39,1.72,.77,0],dip:[0,0,.24,.7,.64,0]})
-cue('concern',2,{
- care:[0,0,.21,.94,.43,.85,.94,0],brow:[0,0,.19,.42,.46,.28,.94,0],
- gazeY:[0,0,.15,1.45,.47,1.26,.64,0],lid:[0,0,.21,.22,.94,0],
- dip:[0,0,.29,1.36,.53,1.2,.98,0],turn:[0,0,.25,-2.4,.98,0]
-})
-const blinkScore=[0,0,.045,.45,.075,1,.11,.6,.16,0]
-const blinkAt=curve(blinkScore)
-cue('blink',1,{blink:blinkScore,brow:[0,0,.19,.43,.52,0]})
-
-// Uneven laugh accents. The lips stay smiling between breaths. The second
-// shoulder peak trails the jaw, and the chin continues settling after release.
-cue('chuckle',3,{
- joy:[.03,0,.22,1,.87,.91,1.34,0],width:[.08,0,.26,11,.41,13,.64,10,.8,11.5,1,10,1.34,0],
- bend:[.05,0,.26,4.5,.86,4,1.34,0],open:[.24,0,.39,6.45,.57,2.1,.715,4.2,.96,0],
- skew:[.09,0,.32,-2.45,1.24,0],teeth:[.23,0,.35,.65,.65,.4,.94,0],tongue:[.29,0,.44,.71,.76,.32,.93,0],
- brow:[0,0,.13,.82,.54,.33,1.08,0],cheek:[.13,0,.37,.83,.82,.7,1.24,0],
- squint:[.14,0,.38,1,.54,.89,.71,.94,.96,.26,1.25,0],
- turn:[0,0,.21,-.88,.45,3.66,.86,2.23,1.34,0],dip:[.08,0,.26,-.86,.43,1.37,.61,.12,.76,1,1.19,0],
- shrug:[.09,0,.23,1,.42,1.94,.61,.28,.78,1.15,1.19,0],
- compress:[.18,0,.43,.021,.58,-.005,.756,.013,1.12,0]
-})
-function laugh(big){
- const m=big?1.22:1
- const tracks={
-  joy:[.035,0,.18,.83,.32,1,1.21,1,1.49,.87,1.81,0],
-  width:[.07,0,.18,9,.32,15,.49,big?20:17,.65,14,.81,big?18:15.8,1.04,13.4,1.36,14.2,1.81,0],
-  bend:[.055,0,.17,3,.31,5.4,.51,3.5,.68,4.8,.82,3.3,1.29,5,1.81,0],
-  open:[.19,0,.31,3.5,.48,big?15.8:12.3,.56,big?14.9:10.7,.68,4.4,.81,big?12.4:9.9,.96,4.7,1.045,6.7,1.29,0],
-  skew:[.08,0,.28,-1.15,.49,big?5.4:1.2,.86,big?2:-.94,1.33,-1.6,1.77,0],
-  teeth:[.2,0,.33,.69,.45,1,.7,.79,.85,1,1.14,.63,1.29,0],
-  tongue:[.27,0,.43,1,.59,1,.68,.45,.8,.98,1.1,.68,1.25,0],
-  brow:[0,0,.128,1.24,.31,.48,.52,1.02,.92,.62,1.42,0],
-  cheek:[.12,0,.41,1,1.02,.92,1.38,.58,1.73,0],
-  squint:[.08,0,.26,.33,.429,1.24,.93,1.17,1.11,.53,1.28,.19,1.68,0],
-  turn:[0,0,.25,-1.6,.53,big?6.4:4.6,.74,2.8,.91,3.74,1.34,1.82,1.84,0],
-  dip:[0,0,.286,1.46,.49,-2.38*m,.665,.94,.832,-1.54,.994,.63,1.08,-.57,1.38,.47,1.83,0],
-  shrug:[.12,0,.32,1.61,.495,3.27*m,.689,-.33,.856,2.38*m,.989,.45,1.094,1.22,1.4,-.73,1.87,0],
-  compress:[.12,0,.3,.029,.47,-.013,.634,.036*m,.821,-.009,.949,.023,1.075,.001,1.19,.011,1.52,0],
-  lean:[.08,0,.31,-.81,.57,1.64*m,1.01,.6,1.43,-.32,1.83,0]
- }
- if(big){
-  tracks.blush=[.22,0,.55,.55,1.1,.43,1.71,0]
-  tracks.weight=[.08,0,.32,-.8,.59,1.67,1.13,.8,1.67,0]
-  for(const values of Object.values(tracks))for(let i=0;i<values.length;i+=2)values[i]*=1.1
- }
- if(!big){
-  // Body tracks follow the 1.51 s face timeline.
-  const end=Math.max(...Object.values(tracks).map(v=>v.at(-2)))
-  for(const v of Object.values(tracks))for(let i=0;i<v.length;i+=2)v[i]*=1.51/end
-  Object.assign(tracks,{
-   smirk:[0,0,.09,1,.2,0,1.51,0],
-   joy:[0,0,.11,.25,.3,.9,1.1,.95,1.3,.5,1.51,0],
-   width:[0,0,.2,11,.55,14,1.3,11,1.51,0],bend:[0,0,.2,5,1.3,4,1.51,0],
-   open:[0,0,.19,0,.32,4,.48,12,.55,12,.68,5.5,.82,8.5,1,2.5,1.2,0,1.51,0],
-   teeth:[0,0,.3,1,1.05,1,1.25,0,1.51,0],tongue:[0,0,.45,1,.9,.8,1.1,0,1.51,0],
-   cheek:[0,0,.22,.4,.46,.8,1.15,.6,1.51,0],squint:[0,0,.28,0,.45,1,.92,.95,1.15,.2,1.51,0],
-   brow:[0,0,.16,.8,.5,1,1.1,.5,1.51,0]
-  })
- }
- cue(big?'joyful':'laugh',3,tracks)
-}
-laugh(false)
-laugh(true)
-const random=(min,max)=>min+Math.random()*(max-min)
-const faceKeys=['smirk','grin','joy','open','care','think','surprise','brow','arch','squint','blink','width','bend','teeth','tongue','skew','cheek','wink','lid','blush','roundness']
-const rests=['waiting','listening','waiting','relaxed','waiting','listening','shy','sleepy']
-function director(studio){
- const pose={...neutral}
- let profile=profiles.balanced
- let active=null,from=null,time=0,blend=0,direction=1,glance=null
- let now=0,blink=-1,nextBlink=random(2.5,5.5),second=false
- let inhale=0,period=random(3.5,5),nextLook=random(5,10),nextGesture=random(12,23)
- const breath=curve([0,0,.17,.36,.4,1,.51,.94,.87,0,1,0])
- const quiet=curve([0,0,.15,1,.85,1,1,0])
- function start(state,force=false){
-  const clip=clips[state]
-  if(state!=='idle'&&!clip)return false
-  if(!force&&active&&clip&&(active.priority>clip.priority||active===clip&&time<.25))return false
-  if(state==='attentive'||state==='waiting')direction*=-1
-  // Capture even a partially blended interruption. Never queue stale reactions.
-  from=channels.some(k=>pose[k])?{...pose}:null;time=0;active=clip||null
-  blend=pose.reach||pose.both ? .235:.185
-  glance=null;nextLook=now+(clip?.length||0)+random(5,10)
-  nextGesture=now+(clip?.length||0)+clamp(random(12,23)*profile.rest,12,25)
-  return true
- }
- function advance(dt,reduced){
-  now+=dt
-  time+=dt*profile.tempo
-  if(!reduced&&!active&&!from){
-   if(now>=nextGesture){
-    const pool=studio?3:rests.length
-    start(rests[Math.floor(Math.random()*pool)])
-   }
-   else if(now>=nextLook){
-    glance={at:now,x:(Math.random()<.5?-1:1)*random(1,1.85),y:random(-.83,1.25),duration:random(.64,1)}
-    nextLook=now+random(5,12)
-   }
-  }
-  Object.assign(pose,neutral)
-  if(active){
-   for(const [key,value] of active.tracks)pose[key]=value(time)
-   if(active===clips.attentive||active===clips.waiting){
-    pose.turn*=direction;pose.weight*=direction;pose.gazeX*=direction
-   }
-   for(const k of ['brow','arch','cheek','blush','skew','bend'])pose[k]*=profile.face
-   if(time>=active.length)active=null
-  }else if(glance){
-   const u=(now-glance.at)/glance.duration
-   pose.gazeX=glance.x*quiet(u);pose.gazeY=glance.y*quiet(u)
-   pose.turn=.86*glance.x*quiet((u-.13)*1.16)
-   if(u>=1)glance=null
-  }
-  if(from){
-   for(const k of channels){
-    const fast=faceKeys.includes(k)||k.startsWith('gaze')
-    pose[k]=mix(from[k],pose[k],ramp(time,0,fast ? .12:blend))
-   }
-   if(time>=blend)from=null
-  }
-  if(!reduced){
-   if(now>=nextBlink&&(!active||(active.priority<=2&&active!==clips.blink))){
-    blink=now
-    second=!second&&Math.random()<.12
-    nextBlink=now+(second ? .285:random(2.5,5.5))
-   }
-   const t=now-blink
-   pose.blink=Math.max(pose.blink,blinkAt(t))
-   inhale+=dt/period
-   if(inhale>=1){inhale--;period=random(3.5,5.5)}
-  }
-  return pose
- }
- return {start,advance,pose,
-  configure(name){if(Object.hasOwn(profiles,name)){profile=profiles[name]}},
-  get strength(){return profile.body},get breath(){return breath(inhale)},
-  get busy(){return !!(active||from)},get state(){return active?.name||'idle'},
-  get quiet(){return !active&&!from&&!glance&&now-blink>.21&&nextBlink-now>.08}}
-}
-// Attribute writes on the mounted rig only. No React updates or layout queries in a frame.
-function put(el,name,value){
- if(!el)return
- const text=String(value)
- if(el.getAttribute(name)!==text)el.setAttribute(name,text)
-}
-function tf(el,value){put(el,'transform',value)}
-function opacity(el,v){put(el,'opacity',round(clamp(v)))}
-function path(el,d){put(el,'d',d)}
-function joints(root){
- const result={heads:[],bodyGroups:[],eyes:[],pupils:[],lids:[],hoops:[]}
- for(const el of root.querySelectorAll('[data-joint]')){
-  const k=el.dataset.joint
-  if(k==='eye'){
-   const part=name=>el.querySelector('[data-joint="'+name+'"]')
-   const b=part('sclera').getBBox()
-   result.eyes.push({group:el,mask:part('shutter'),lash:part('lash'),
-    x:round(b.x+b.width/2),y:round(b.y+b.height/2),w:b.width,h:b.height})
-  }else if(k==='head')result.heads.push(el)
-  else if(k==='body')result.bodyGroups.push(el)
-  else if(k==='pupil'||k==='hoop'){
-   // pair() mirrors the second child. Counter-mirror its gaze or swing.
-   let sign=1
-   for(let parent=el.parentNode;parent!==root;parent=parent.parentNode)
-    if(parent.getAttribute('transform')==='scale(-1 1)')sign*=-1
-   result[k+'s'].push([el,sign])
-  }else if(k==='lid')result.lids.push(el)
-  else result[k]=el
- }
- const lip=result.lip
- result.identity=lipGeometry(lip)
- return result
-}
-// Art-directed projected joint positions in shoulder space. The elbow tucks
-// towards the ribs as the palm crosses the picture plane. A full-width body
-// needs more depth at this point than a narrow one. Solve each link between
-// its *own* endpoints, so sleeve, cuff and hand never use different pivots.
-const arc=curve([0,0,.23,.36,.5,1,.76,.51,1,0])
-const raisePalm=curve([0,0,.23,.12,.5,.43,.81,.89,1,1])
-const elbowLead=curve([0,0,.25,.39,.56,.83,.84,1,1,1])
-function arm(j,side,b,up,a,strength){
- if(!j[side+'Arm'])return
- const {width:w,r,rest,raise}=b
- const u=clamp(up),bend=elbowLead(u),sweep=arc(u)
- const shrug=a.shrug*strength*(side==='left'?1:.78)
- const reveal=j[side+'Reveal']
- if(reveal)opacity(reveal,ramp(u,0,.29))
- const accent=a.wave*strength
- const restX=25*Math.sin(rest*deg),restY=25*Math.cos(rest*deg)
- const out=(25-(r-6)*1.65)*Math.sin(raise*deg)
- const ex=mix(w+restX,w+out,bend)-sweep*Math.max(0,w-25)*.58
- const ey=mix(restY,25*Math.cos(raise*deg)-4.5,bend)-sweep*2
- const shoulder=Math.atan2(ex-w,ey)/deg
- const upper=Math.hypot(ex-w,ey)
- // Wrist passes outside the elbow during the turn. Foreshorten toward the
- // viewer instead of flipping a nearly zero-length forearm on the broad rig.
- const x=mix(w+restX+28*Math.sin(rest*deg),52-3.75*accent,u)
- const wx=mix(x,49.5,sweep)
- const dy=28*Math.cos((rest+(178-rest)*u)*deg)
- const dx=wx-ex,length=Math.hypot(dx,dy),bearing=Math.atan2(dx,dy)/deg
- const hand=mix(rest,177+16*a.wrist*strength,raisePalm(u))
- const curl=.24*sweep,spread=u*(1-curl)
- tf(j[side+'Shoulder'],shift(0,-shrug+(reveal?6*(1-bend):0)))
- tf(j[side+'Arm'],tilt(shoulder))
- put(j[side+'Upper'],'height',round(upper+r+6))
- tf(j[side+'Socket'],shift(0,upper))
- tf(j[side+'Elbow'],tilt(bearing-shoulder))
- put(j[side+'Sleeve'],'height',round(r+length+2.25))
- tf(j[side+'Wrist'],shift(0,length)+tilt(hand-bearing))
- tf(j[side+'Palm'],scale(1+.1*curl+.07*spread,1-.32*sweep))
- path(j[side+'Digits'],'M-4 6L'+round(-5-1.4*spread)+' '+round(17-6*curl)+
-  'M-1 8L-1.5 '+round(19-7*curl)+'M2 8L'+round(2.5+spread)+' '+round(18-6*curl)+
-  'M5 7L'+round(6+1.65*spread)+' '+round(15-5*curl)+'M-4 5L'+round(-9+6*curl)+' '+round(10+2*curl))
-}
-// Geometry is local to each eye, before head, fringe and lens transforms.
-// Upper and lower edges converge on the same quadratic at full closure.
-function eyes(j,p,a){
- const family=Math.floor(p[3]/3)
- const wake=clamp(a.joy+.89*a.surprise+.31*a.think+.45*a.brow)
- const smile=clamp(a.squint*.94+a.cheek*.46)
- const squint=ramp(a.squint,.24,.97)
- for(const [i,eye] of j.eyes.entries()){
-  const {mask,lash,x,y,w,h,group}=eye
-  if(!w||!h)continue
-  const wink=i===0?clamp(a.wink):0
-  const shut=1-(1-squint)*(1-Math.max(wink,clamp(a.blink)))
-  const happy=Math.max(wink,smile)
-  const line=y+h*(.15-.1*happy)
-  const arch=h*(.21-.74*happy)
-  const r=w*.51
-  const span=Math.min(10.5,w*.43)
-  const lid=clamp(.65*a.lid+.22*a.squint,0,.85)
-  const top=mix(y-h*(.58-.8*lid),line,shut)
-  const bottom=mix(y+h*(.55-.28*a.cheek-.15*a.squint),line,shut)
-  const upper=mix(-h*.14,arch*(r/span)**2,shut)
-  const lower=mix(h*(.14-.31*a.cheek),arch*(r/span)**2,shut)
-  const margin=(h+5)*(1-ramp(shut+lid+a.cheek+a.squint,0,.12))
-  const l=round(x-r-margin),right=round(x+r+margin)
-  const u=round(top-margin),d=round(bottom+margin)
-  const offset=(arch-arch*(r/span)**2)*.5*shut
-  path(mask,'M'+l+' '+round(u+offset)+'Q'+x+' '+round(u+upper+offset)+' '+right+' '+round(u+offset)+
-   'V'+round(d+offset)+'Q'+x+' '+round(d+lower+offset)+' '+l+' '+round(d+offset)+'Z')
-  path(lash,'M'+round(x-span)+' '+round(line)+'Q'+x+' '+round(line+arch)+' '+round(x+span)+' '+round(line))
-  opacity(lash,ramp(shut,.48,.99))
-  const widen=1+.095*clamp(a.surprise)*(1-shut)
-  tf(group,widen===1?'':shift(0,y)+scale(1,widen)+shift(0,-y))
-  const joint=j.pupils[i]
-  if(joint){
-   const [pupil,sign]=joint
-   const dx=clamp(a.gazeX/2.4,-1,1),dy=clamp(a.gazeY/2.6,-1,1)
-   const travel=family===15?1.45:Math.min(2.9,w*.135)
-   // The thin angled eyes slide along their own local axis.
-   tf(pupil,shift(sign*dx*travel,family===15?dy*.42:clamp(dy-.25*a.cheek,-1,1)*Math.min(2.65,h*.14)))
-  }
- }
- for(const lid of j.lids){
-  const lift=family>=16?shift(0,-wake*11.8):shift(0,12)+scale(1,1-.84*wake)+shift(0,-12)
-  tf(lid,lift)
-  if((family===17||family===13)&&lid.firstElementChild?.getAttribute('stroke'))
-   opacity(lid,1-Math.max(a.blink,a.wink,squint))
- }
-}
-function act(j,p,a){
- eyes(j,p,a)
- const {brow,arch,care,cheek,blush}=a
- const energy=clamp(a.joy+a.think+a.surprise+a.care*(1-a.joy))
- const h=10-2.6*brow
- const inner=h-3.35*care,outer=h+2.76*care
- path(j.brows,'M-21 '+round(outer-2*arch)+'Q-14 '+round(h-4-3*arch)+' -6 '+round(inner-arch)+
-  'M6 '+round(inner+2*arch)+'Q14 '+round(h-4+4*arch)+' 21 '+round(outer+arch))
- opacity(j.brows,Math.max(energy,brow*.85,Math.abs(arch)))
- opacity(j.cheeks,clamp(.24*cheek+.7*blush))
- tf(j.cheeks,shift(0,-2.35*cheek))
- mouth(j,p,a,energy)
-}
-// Control polygons in the same coordinates as expression(). A closed line
-// traverses its exact seam in both directions. Split quadratics and cubics
-// without approximating the saved curve, so all poses share eight segments.
-function splitCubic([a,b,c,d],t=.5){
- const lerp=(a,b)=>[mix(a[0],b[0],t),mix(a[1],b[1],t)]
- const ab=lerp(a,b),bc=lerp(b,c),cd=lerp(c,d),abc=lerp(ab,bc),bcd=lerp(bc,cd)
- const mid=lerp(abc,bcd)
- return [[a,ab,abc,mid],[mid,bcd,cd,d]]
-}
-function segments(first,parts){
- let p=first
- const curves=parts.map(v=>{
-  const end=v.slice(-2)
-  const [x,y,u,w]=v
-  const c=v.length===6?[p,[x,y],[u,w],end]:v.length===4?
-   [p,[mix(p[0],x,2/3),mix(p[1],y,2/3)],[mix(u,x,2/3),mix(w,y,2/3)],end]:[p,p,end,end]
-  p=end
-  return c
- })
- if(curves.length===1)curves.splice(0,1,...splitCubic(curves[0]))
- if(curves.length===2)return curves.flatMap(c=>splitCubic(c))
- curves.splice(1,1,...splitCubic(curves[1]))
- return curves
-}
-function contour(start,top,bottom){
- const a=segments(start,top)
- const b=bottom?segments(a[3][3],bottom):a.slice().reverse().map(c=>c.slice().reverse())
- return [start,...a.concat(b).flatMap(c=>c.slice(1))].flat()
-}
-function lipGeometry(lip){
- const {shape,weight,offset,ink,dark,seam}=lip.dataset
- let rest
- switch(shape){
- case 'small':rest=contour([-12,44],[[-8,49,-2,48]]);break
- case 'smile':rest=contour([-12,42],[[-9,48,-1,48]]);break
- case 'wide':rest=contour([-21,41],[[0,48,21,41]]);break
- case 'tongue':rest=contour([-8,41],[[-12,52,-1,53,-1,46]]);break
- case 'pout':rest=contour([-7,39],[[0,53,7,39]]);break
- case 'flat':rest=contour([-7,48],[[0,45,7,48]]);break
- case 'frown':rest=contour([-6,51],[[-2,41,3,49],[4,53]]);break
- case 'hm':rest=contour([3,47],[[11,42,12,49]]);break
- case 'kiss':rest=contour([-2,45],[[7,42,8,51,2,51],[4,55,-1,55]]);break
- case 'sad':rest=contour([-8,56],[[-2,52,2,58]]);break
- case 'oh':rest=contour([4,48],[[4,45.79,5.79,44,8,44],[10.21,44,12,45.79,12,48]],
-  [[12,50.21,10.21,52,8,52],[5.79,52,4,50.21,4,48]]);break
- case 'drool':rest=contour([-11,56],[[0,46,11,56]],[[-11,56]]);break
- case 'grin':rest=contour([-25,45],[[-31,27,-7,29,0,39],[7,29,31,27,25,45]],[[19,60,0,60],[-19,60,-25,45]]);break
- case 'laugh':{
-  const [up,down]=splitCubic([[0,44],[10,44],[0,57],[-10,48]],.3)
-  rest=contour([-12,44],[[-12,35,-6,44,0,44],up.slice(1).flat()],[down.slice(1).flat(),[-12,44]])
-  break
- }
- case 'teeth':{
-  const [up,down]=splitCubic([[2,46],[8,49],[0,63],[-12,54]],.22)
-  rest=contour([-15,47],[[-15,40,-10,41],[2,46],up.slice(1).flat()],[down.slice(1).flat(),[-15,51,-15,47]])
-  break
- }
- }
- const [dx,dy,sx=1,sy=1]=(offset.match(/[-.\d]+/g)||[0,0,1,1]).map(Number)
- const points=rest.map((v,i)=>i%2?v*sy+dy:v*sx+dx)
- const bias=clamp((points[0]+points[12])*.25,-3.7,3.7)
- const rgb=ink==='#fff'?[255,255,255]:ink.slice(1).match(/../g).map(c=>parseInt(c,16))
- return {seam:shape==='flat'?'M-7 48Q0 45 7 48':seam?'M'+seam:'',offset,points,weight:+weight*Math.sqrt(sx*sy),bias,rgb,dark:dark==='1',shape}
-}
-// One drawing per expression: left corner, right corner, upper and lower
-// centre (x,y), then how far each lip carries its corner direction.
-function mouthShape([lx,ly],[rx,ry],[tx,ty],[bx,by],xt,kt,xb,kb){
- const c=(x,y,cx,cy,k,w)=>[cx+(x-cx)*k,y+(cy-y)*w]
- return contour([lx,ly],[[...c(lx,ly,tx,ty,xt,kt),...c(tx,ty,tx,ty,1,0).map((v,i)=>i?v:tx+(lx-tx)*.36),tx,ty],
-  [tx+(rx-tx)*.36,ty,...c(rx,ry,tx,ty,xt,kt),rx,ry]],
-  [[...c(rx,ry,bx,by,xb,kb),bx+(rx-bx)*.52,by,bx,by],[bx+(lx-bx)*.52,by,...c(lx,ly,bx,by,xb,kb),lx,ly]])
-}
-const mouthKeys={
- smirk:mouthShape([-9,52],[13,45],[1,51],[1,53.4],.8,.7,.8,.7),
- smile:mouthShape([-12,46],[12,46],[0,53],[0,55.6],.85,.6,.85,.65),
- grin:mouthShape([-15,44],[17,42],[1,48],[0,57],.8,.6,.82,.6),
- small:mouthShape([-12,45],[12,44],[0,47.5],[0,58],.75,.7,.95,.55),
- chuckle:mouthShape([-13,46],[12,44],[-1,48.5],[-1,57],.6,.9,.9,.5),
- joy:mouthShape([-19,42],[20,40],[0,47],[1,61],.7,.7,.9,.6),
- laugh:mouthShape([-20,42],[23,36],[0,45],[2,62.4],.6,.7,.92,.65),
- sad:mouthShape([-11,54],[11,54],[0,47],[0,50],.8,.7,.8,.7),
- sadopen:mouthShape([-13,56],[13,56],[0,43],[0,52],.7,.8,.7,.8),
- think:mouthShape([-4,52],[14,49],[6,47.5],[6,51],.7,.7,.8,.7),
- oh:mouthShape([-5,50],[5,50],[0,44],[0,56],1,.55,1,.55),
- tall:mouthShape([-8,51],[8,51],[0,41],[0,62],1,.55,1,.55)
-}
-function mouth(j,p,a,energy){
- const {points,weight,bias,rgb,dark,shape}=j.identity
- const e=Math.max(energy,clamp(a.smirk),clamp(a.grin))
- const t=e<.72?e:mix(e,1,ramp(e,.72,.93))
- if(!t&&j.atRest)return
- j.atRest=!t
- let outline=points
- const circle=clamp(a.roundness),depth=clamp(a.open,0,15)
- const open=ramp(depth,0,5)
- const concern=clamp(a.care*(1-a.joy))
- const x=bias*(1-.82*circle)+a.think*4.6
- const skew=a.skew+bias*.32*a.joy
- const mid=p[10]===3?53:p[3]>=18&&p[3]<21?52:50.2
- if(t){
-  // Authored key shapes with matching segments, blended by expression.
-  const sad=ramp(concern,.15,.8)
-  const happy=ramp(a.joy,.45,1)
-  let key=mouthKeys.smile
-  const to=(name,w)=>{if(w>0)key=key.map((v,i)=>mix(v,mouthKeys[name][i],w))}
-  to('small',ramp(depth,.6,4))
-  to('chuckle',happy*ramp(depth,3,6))
-  to('joy',happy*ramp(depth,6,9))
-  to('laugh',happy*ramp(depth,9,12))
-  to('smirk',clamp(a.smirk))
-  to('grin',clamp(a.grin))
-  to('think',clamp(a.think)*(1-open))
-  to('sad',sad);to('sadopen',sad*ramp(depth,1,5))
-  to('oh',circle);to('tall',circle*ramp(depth,4,9))
-  const wide=mix(.9,1.1,clamp((a.width-7)/9))
-  const lip=key.map((v,i)=>i%2?mid+(v-50.2)+skew*.5*key[i-1]/22:x+v*wide)
-  outline=points.map((v,i)=>mix(v,lip[i],t))
- }
- const d='M'+outline.slice(0,2).map(round).join(' ')+'C'+outline.slice(2).map(round).join(' ')+'Z'
- const seam=!t&&j.identity.seam
- path(j.lip,seam||d);path(j.lipMask,d)
- tf(j.lip,seam?j.identity.offset:'')
- const color='rgb('+rgb.map((v,i)=>Math.round(mix(v,[133,38,38][i],t*(weight ? .28+.72*open : 1)))).join(',')+')'
- const thickness=mix(weight,2.55-1.75*open,t)
- put(j.lip,'fill',seam?'none':color)
- put(j.lip,'stroke',dark&&t?'rgb('+rgb.map((v,i)=>Math.round(mix(v,[236,131,108][i],t))).join(',')+')':color)
- put(j.lip,'stroke-width',seam?j.lip.dataset.weight:round(thickness))
- opacity(j.lipDetail,1-ramp(t,0,.28))
- put(j.lipDetail,'clip-path',['laugh','grin','teeth'].includes(shape)?'url(#'+j.lipMask.parentNode.id+')':'none')
- const [lx,ly,tx,ty,rx,ry,by]=[0,1,12,13,24,25,37].map(i=>outline[i])
- const bite=Math.min(4.6,Math.max(0,by-ty)*.34)*clamp(a.teeth,0,1.8)
- const g=clamp(a.grin),end=ly+mix(bite*.5,by-ly+4,g),far=ry+mix(bite*.5,by-ry+4,g)
- const low=mix(ty+bite*1.15,by+4,g)
- path(j.teeth,'M'+round(lx)+' 25H'+round(rx)+'V'+round(far)+
-  'Q'+round(tx)+' '+round(2*low-(end+far)/2)+' '+round(lx)+' '+round(end)+'Z')
- opacity(j.teeth,t*Math.max(ramp(g,0,.2),ramp(a.teeth,0,.55)*ramp(depth,1.4,4)))
- tf(j.tongue,shift(tx,by+.6)+scale((rx-lx)*.34,Math.max(.1,(by-ty)*.48)))
- opacity(j.tongue,t*clamp(a.tongue)*ramp(depth,2.6,5))
-}
-function poseRig(j,p,a,breath,strength,trail){
- const b=bodies[p[1]]
- const sy=1-(a.compress-.009*a.shrug)*strength+breath*.008
- const lean=a.lean*strength
- const dip=a.dip*(b.neck===36 ? .6 : 1)*strength
- const angle=a.turn*strength*(b.neck===36 ? .78 : 1)
- // Both drawing passes (behind and in front of the face) get the same
- // waist and shoulder matrices. The neck socket follows the scaled chest
- // without passing its scale to the jaw, hair, glasses or earrings.
- const waist=shift(a.weight*strength,-a.lift*strength)
- const chest=tilt(lean,0,125)
- const torso=chest+shift(0,125)+scale(1/sy,sy)+shift(0,-125)
- const neck=chest+shift(0,63*(1-sy)+dip)+tilt(angle,0,62)
- tf(j.root,waist)
- for(const part of j.heads)tf(part,neck)
- for(const part of j.bodyGroups)tf(part,torso)
- tf(j.hair,tilt(trail,0,10))
- tf(j.tail,tilt(-3*trail,14,70))
- for(const [hoop,sign] of j.hoops)tf(hoop,tilt(-sign*3.6*trail,-39,33))
- const face=a.lid||a.cheek||a.wink||a.blush||a.blink||a.gazeX||a.gazeY||a.arch||a.brow||a.joy||a.care||a.think||a.squint||a.surprise||a.open
- if(face||!j.rest)act(j,p,a)
- j.rest=!face
- for(const side of ['left','right']){
-  const u=side==='left'?a.reach:a.both
-  const moving=u||a.shrug
-  if(moving||!j[side+'Still'])arm(j,side,b,u,a,strength)
-  j[side+'Still']=!moving
- }
-}
-// Only visible, live portraits own a player. A shared frame request services
-// the visible set. Hidden tabs, covered banners and reduced idle use no frames.
-const awake=new Set()
-let ticket=0
-function tick(stamp){
- ticket=0
- for(const step of awake)step(stamp)
- if(awake.size)ticket=requestAnimationFrame(tick)
-}
-function schedule(step,on){
- if(on){
-  awake.add(step)
-  if(!ticket)ticket=requestAnimationFrame(tick)
- }else{
-  awake.delete(step)
-  if(!awake.size&&ticket){cancelAnimationFrame(ticket);ticket=0}
- }
-}
-exports.bind=function bind(svg,initial,studio){
- const media=matchMedia('(prefers-reduced-motion: reduce)')
- const root=document.documentElement
- let runner=director(studio),profile='balanced'
- const weak=navigator.hardwareConcurrency<=2
- let rig=joints(svg),p=initial,visible=true,paused=false,dead=false,reduced=false,disabled=false
- let last=null,trail=0,slow=0,protect=0,pending=0,choice=null
- function draw(dt){
-  const frozen=disabled||reduced
-  if(!frozen&&pending>0&&(pending-=dt)<=0&&!runner.busy&&choice)runner.start(choice)
-  let a=frozen?neutral:runner.advance(dt,false)
-  if(protect){
-   a={...a,blink:0,gazeX:0,gazeY:0}
-   for(const k of faceKeys)a[k]=0
-   protect=Math.max(0,protect-dt)
-  }
-  const strength=runner.strength*(studio?1:.78)
-  const lead=strength*(a.turn+a.lean+.42*a.lift)
-  trail+= (lead-trail)*(1-Math.exp(-dt/.094))
-  if(Math.abs(trail-lead)<.001)trail=lead
-  poseRig(rig,p,a,frozen?0:runner.breath,strength,clamp((trail-lead)*.38,-1.35,1.35))
-  put(svg,'data-action',runner.state)
- }
- function frame(stamp){
-  const ms=last===null?0:stamp-last
-  const interval=runner.quiet||weak||slow>=6||reduced?31:14
-  if(last!==null&&ms<interval)return
-  if(!runner.quiet&&!weak)slow=clamp(slow+(ms>39?1:-.25),0,10)
-  last=stamp
-  draw(clamp(ms/1000,0,.075))
-
- }
- function sync(){
-  const off=root.dataset.motion==='off'
-  if(disabled!==off||reduced!==media.matches){
-   disabled=off;reduced=media.matches;trail=0;pending=0;protect=0;choice=null
-   runner=director(studio);runner.configure(profile)
-   draw(0)
-  }
-  const run=!dead&&visible&&!paused&&!document.hidden&&!disabled&&!reduced
-  if(!run)last=null
-  schedule(frame,run)
- }
- function play(state,force=false){
-  if(dead||disabled||reduced||paused||document.hidden||!runner.start(state,force))return false
-  pending=0;protect=0
-  sync()
-  return true
- }
- function update(next,covered){
-  paused=!!covered
-  if(next!==p){
-   const changed=next.reduce((n,v,i)=>n+Number(v!==p[i]),0)
-   const diff=i=>next[i]!==p[i]
-   if(studio&&changed){
-    const face=diff(3)||diff(2)||diff(8)||diff(10)||diff(12)
-    choice=face?null:diff(7)||diff(6)?'blink':diff(5)||diff(14)?'adjust':diff(17)||diff(15)?'gentle':null
-    pending=!disabled&&!reduced&&choice ? .34:0
-    if(face){
-     runner.start('idle')
-     protect=disabled||reduced?0:.72
-    }
-   }
-   p=next;rig=joints(svg)
-   draw(0)
-  }
-  sync()
- }
- const intersection=typeof IntersectionObserver!=='undefined'&&new IntersectionObserver(entries=>{
-  visible=entries.at(-1).isIntersecting
-  // A closed dialog can report empty bounds during its first layout.
-  if(visible&&!dead&&rig.eyes.some(eye=>!eye.w||!eye.h)){
-   rig=joints(svg);draw(0)
-  }
-  sync()
- })
- if(intersection)intersection.observe(svg)
- const settings=new MutationObserver(sync)
- settings.observe(root,{attributes:true,attributeFilter:['data-motion']})
- document.addEventListener('visibilitychange',sync)
- if(media.addEventListener)media.addEventListener('change',sync)
- else media.addListener(sync)
- function dispose(){
-  dead=true;schedule(frame,false)
-  if(intersection)intersection.disconnect()
-  settings.disconnect()
-  document.removeEventListener('visibilitychange',sync)
-  if(media.removeEventListener)media.removeEventListener('change',sync)
-  else media.removeListener(sync)
- }
- draw(0);sync()
- // Delays share the visible frame clock. No independent reaction timers.
- function later(name,delay){
-  if(disabled||reduced||paused||dead||runner.busy)return
-  choice=name;pending=delay
-  return ()=>{if(choice===name)pending=0}
- }
- return {update,play,later,cancel:()=>play('idle'),dispose,
-  configure(name){profile=name;runner.configure(name)}}
-}
-},
 "src/avatar/art":function(module,exports,require){
 const R=require('react'),h=R.createElement,{limits,valid}=window.DinoAvatar
 const colors={
@@ -26401,35 +25674,45 @@ function hairStyle(i,c){
  case 71:return [group(pair(D(-28,-4,18)),pair(D(-19,-10,17)),D(0,-13,18)),group(under,scallop)]
  }
 }
-// Expression families share the same eye and mouth anchors across every skin tone.
-// pair() reuses a React element. Each mounted instance owns its two IDs,
-// including the reflected eye, editor dialog and profile underneath it.
-function Aperture({whiteShape,irisArt,detail,underlay}){
+// Local lid centre, half-width and travel above/below it. Both eyes
+// use the same coordinates before pair() mirrors or translates the artwork.
+// Stars, oversized highlights and deliberately narrow graphic eyes stay still.
+const openEye=[-11.6,27,9,15,11]
+const sleepyLid=[-11.6,32,8,7,6]
+const roundedLid=[-11.6,30,8,4,8]
+const lids=[
+ openEye,[-12.5,26,10,13,10],openEye,openEye,
+ [-12,24,9,11,9],[-14,24,11,11,9],null,null,[-14,24,11,11,9],
+ [-11.6,27.5,8,3,11],[-11.6,29.5,8,3,9],roundedLid,null,roundedLid,
+ null,null,sleepyLid,sleepyLid,[-10.7,27,10,14,11]
+]
+function Aperture({whiteShape,irisArt,detail,underlay,blink}){
  const id=R.useId()
- return h('g',{'data-joint':'eye'},
-  h('clipPath',{id:id+'-white'},whiteShape),
-  h('clipPath',{id:id+'-lid'},h('path',{'data-joint':'shutter',d:'M-44 -4H44V58H-44Z'})),
-  h('g',{clipPath:'url(#'+id+'-lid)'},
-   underlay,node('sclera',whiteShape),
-   h('g',{clipPath:'url(#'+id+'-white)'},irisArt),detail),
-  h('path',{'data-joint':'lash',fill:'none',stroke:'#422e2a',strokeWidth:2.8,strokeLinecap:'round',opacity:0}))
+ const eye=group(whiteShape,h('g',{clipPath:'url(#'+id+'-white)'},irisArt))
+ return group(underlay,h('clipPath',{id:id+'-white'},whiteShape),
+  blink?group(
+   h('clipPath',{id:id+'-lid'},h('path',{className:'avLid',d:openMask})),
+   h('g',{clipPath:'url(#'+id+'-lid)'},eye),
+   h('path',{className:'avLash',d:lash(blink),fill:'none',stroke:'#422e2a',strokeWidth:2.4,strokeLinecap:'round',opacity:0})
+  ):eye,detail)
 }
-function expression(m,iris,skin,frames,live,beardColor){
- const part=(name,...children)=>live?node(name,...children):group(...children)
- const lid=(...parts)=>part('lid',...parts)
+const openMask='M-44 -4H44V58H-44Z'
+function lash([x,y,r]){
+ return 'M'+(x-r*.84)+' '+y+'Q'+x+' '+(y+2.6)+' '+(x+r*.84)+' '+y
+}
+function expression(m,iris,skin,frames,live,beardColor,clipId){
  const family=Math.floor(m/3)
  const warm=skin==='#f3a07e'?'#d87850':tint(skin,.81),lips='#852626'
  const nose=path(warm,'M-3.4 39Q0 29 3.4 39C5 45-5 45-3.4 39')
- // Remount when the aperture geometry changes, so a newly measured
- // shutter cannot inherit the previous family's SVG bounds.
- const eye=(whiteShape,irisArt,detail,underlay)=>live?h(Aperture,{key:family,whiteShape,irisArt,detail,underlay}):group(underlay,whiteShape,irisArt,detail)
- const pupil=(x,y)=>part('pupil',box(iris,x-3.7,y-6.1,7.4,12.2,3.7),dot(white,x-2.4,y-4.4,1.85))
+ const eye=(whiteShape,irisArt,detail,underlay)=>live?
+  h(Aperture,{whiteShape,irisArt,detail,underlay,blink:lids[family]}):group(underlay,whiteShape,irisArt,detail)
+ const pupil=(x,y)=>group(box(iris,x-3.7,y-6.1,7.4,12.2,3.7),dot(white,x-2.4,y-4.4,1.85))
  const normal=(x=-8.6,y=26,detail)=>eye(box(white,-20.5,12.8,17.8,24,8.9),pupil(x,y),detail)
  const star=(x,y,r,fill=white)=>move('translate('+x+' '+y+') scale('+r+')',path(fill,'M0-1Q.1-.1 1 0Q.1.1 0 1Q-.1.1-1 0Q-.1-.1 0-1'))
  const dazzled=eye(dot(white,-14.5,28,17),group(dot('#fac000',-14.5,28,12),path('#ef5838','M-26 32Q-30 17-12 16L-4 23L-19 39Z'),path('#ff922b','M-26 32L-10 17L-5 20L-21 38Z'),dot(white,-19,24,3.3),star(-12,29,6),star(-19,34,2.8)))
- const half=normal(-9,26,lid(box(warm,-21,12,19,18,9),box(warm,-21,21,19,6,0)))
- const cheerful=eye(path(white,'M-31 34C-34 5-3 4 0 25L0 35Q-14 30-31 34'),part('pupil',path(iris,'M-27 33C-28 12-5 10-3 34Q-14 30-27 33'),dot(white,-20,24,3),star(-11,29,5,'#c6edff')))
- const sleepy=extra=>normal(-9,26,lid(path(skin,'M-23 9H-2V27H-23Z'),extra))
+ const half=normal(-9,26,group(box(warm,-21,12,19,18,9),box(warm,-21,21,19,6,0)))
+ const cheerful=eye(path(white,'M-31 34C-34 5-3 4 0 25L0 35Q-14 30-31 34'),group(path(iris,'M-27 33C-28 12-5 10-3 34Q-14 30-27 33'),dot(white,-20,24,3),star(-11,29,5,'#c6edff')))
+ const sleepy=extra=>normal(-9,26,group(path(skin,'M-23 9H-2V27H-23Z'),extra))
  let eyes
  switch(family){
  case 0:eyes=group(normal(-6.6,26,m===0&&path(skin,'M-22 29Q-11 31-6 39H-22Z')),move('translate(23 0)',normal(-6.6)));break
@@ -26439,35 +25722,39 @@ function expression(m,iris,skin,frames,live,beardColor){
  case 5:case 8:eyes=pair(eye(path(white,'M-26 27C-28 10-1 13-2 32Q-13 26-26 27'),pupil(-8,26),path(skin,'M-22 27Q-11 27-3 33V35H-22Z')));break
  case 6:eyes=group(dazzled,move('translate(29 0)',eye(dot(white,-14.5,28,17),group(dot('#15c38d',-14.5,28,12),path('#ffca00','M-26 32Q-29 18-13 16L-8 17Z'),path('#8553c8','M-23 36L-6 19Q4 30-11 40H-19Z'),dot(white,-19,24,3.3),star(-12,29,6),star(-19,34,2.8)))));break
  case 7:eyes=pair(cheerful);break
- case 9:eyes=pair(normal(-9,26,lid(path(warm,'M-21 12H-12Q-2 12-2 27H-21Z'))));break
- case 10:eyes=pair(normal(-10,28,lid(box(warm,-21,12,19,17,8),box(warm,-21,22,19,7,0))));break
+ case 9:eyes=pair(normal(-9,26,group(path(warm,'M-21 12H-12Q-2 12-2 27H-21Z'))));break
+ case 10:eyes=pair(normal(-10,28,group(box(warm,-21,12,19,17,8),box(warm,-21,22,19,7,0))));break
  case 11:eyes=pair(half);break
  case 12:eyes=pair(eye(path(white,'M-27 25Q-18 17-5 22V29Q-16 26-27 29Z'),
-  part('pupil',path(iris,'M-16 19.9Q-10 19.8-3 22.5V30Q-12 26.4-20 28Q-14 26-16 19.9')),
+  group(path(iris,'M-16 19.9Q-10 19.8-3 22.5V30Q-12 26.4-20 28Q-14 26-16 19.9')),
   path(warm,'M-27 29Q-16 26-5 29C-9 39-23 38-27 29'),path(warm,'M-30 27C-30 6-2 6-2 27L-5 28Z')));break
- case 13:eyes=group(pair(half),lid(line(warm,2.8,'M-21 10Q-18 6-12 7M4 19Q13 23 20 22')));break
- case 14:eyes=group(pair(group(eye(box(white,-24,24,21,6,3),part('pupil',path(iris,'M-14 24H-7V28Q-12 30-14 24Z'))),line(warm,1.8,'M-15 15Q-5 15-3 10M-29 34L-23 39V50'))),line(warm,2,'M-8 63Q-4 66 0 63Q4 66 8 63'));break
+ case 13:eyes=group(pair(half),group(line(warm,2.8,'M-21 10Q-18 6-12 7M4 19Q13 23 20 22')));break
+ case 14:eyes=group(pair(group(eye(box(white,-24,24,21,6,3),group(path(iris,'M-14 24H-7V28Q-12 30-14 24Z'))),line(warm,1.8,'M-15 15Q-5 15-3 10M-29 34L-23 39V50'))),line(warm,2,'M-8 63Q-4 66 0 63Q4 66 8 63'));break
  case 15:eyes=!live?group(line(white,3.7,'M-22 26L-4 31M4 31L19 26'),line(iris,3.8,'M-7 30L-4 31M19 26H21'),line(warm,2.4,'M-25 24Q-17 24-1 29M4 20Q6 15 13 14')):group(
-  move('translate(-22 26) rotate(15.524)',eye(box(white,-1.85,-1.85,22.38,3.7,1.85),part('pupil',line(iris,3.8,'M15.53 0L18.68 0')))),
-  move('translate(4 31) rotate(-18.435)',eye(box(white,-1.85,-1.85,19.51,3.7,1.85),part('pupil',line(iris,3.8,'M13.8 0H15.81')))),
+  move('translate(-22 26) rotate(15.524)',eye(box(white,-1.85,-1.85,22.38,3.7,1.85),group(line(iris,3.8,'M15.53 0L18.68 0')))),
+  move('translate(4 31) rotate(-18.435)',eye(box(white,-1.85,-1.85,19.51,3.7,1.85),group(line(iris,3.8,'M13.8 0H15.81')))),
   line(warm,2.4,'M-25 24Q-17 24-1 29M4 20Q6 15 13 14'));break
  case 16:eyes=pair(sleepy(group(path(skin,'M-23 25H-2V28Q-15 31-23 23Z'),line(warm,1,'M-1 21V25'))));break
- case 17:eyes=group(pair(sleepy()),lid(line(warm,4,'M-23 27H23')));break
- case 18:eyes=group(pair(eye(dot(white,-10.7,25,11.3),part('pupil',dot(iris,-8.5,26,2.5)))),ellipse('#9df5ee',-29,34,2,3.5),ellipse('#9df5ee',29,20,2,3.5));break
+ case 17:eyes=group(pair(sleepy()),group(line(warm,4,'M-23 27H23')));break
+ case 18:eyes=group(pair(eye(dot(white,-10.7,25,11.3),group(dot(iris,-8.5,26,2.5)))),ellipse('#9df5ee',-29,34,2,3.5),ellipse('#9df5ee',29,20,2,3.5));break
  }
  const mouthTypes=['small','smile','laugh','smile','laugh','teeth','smile','laugh','teeth','wide','sad','oh','grin','tongue','smile','laugh','oh','pout','drool','sad','smile','tongue','laugh','teeth','pout','smile','laugh','smile','frown','flat','smile','hm','sad','smile','teeth','sad','wide','kiss','frown','smile','hm','oh','kiss','smile','oh','hm','smile','wide','frown','flat','tongue','smile','wide','hm','flat','kiss','smile']
  let mouth
  // Line expressions sit directly on the beard. Keep them legible on both palettes.
  const stroke=(d,w=2.8)=>line(beardColor?(isDark(beardColor)?'#ffd4b5':'#672d27'):warm,w,d)
+ // Keep the original tooth and tongue details inside the selected outline.
+ const filled=(outline,...details)=>live?group(outline,
+  h('clipPath',{id:clipId+'-lip'},outline),
+  h('g',{clipPath:'url(#'+clipId+'-lip)'},...details)):group(outline,...details)
  switch(mouthTypes[m]){
  case 'small':mouth=stroke('M-12 44Q-8 49-2 48');break
  case 'smile':mouth=stroke('M-12 42Q-9 48-1 48');break
- case 'laugh':mouth=group(path(lips,'M-12 44C-12 35-6 44 0 44C10 44 0 57-10 48Z'),path('#d24844','M-11 45Q-4 44-1 51Q-9 51-11 45'));break
- case 'teeth':mouth=group(path('#862e26','M-15 47Q-15 40-10 41L2 46C8 49 0 63-12 54Q-15 51-15 47'),path(white,'M-13 43Q-11 40-6 42L3 46Q3 51-5 47L-6 44Q-10 48-13 43'),path('#d44848','M-14 51Q-8 50-4 57Q-12 56-14 51'));break
+ case 'laugh':mouth=filled(path(lips,'M-12 44C-12 35-6 44 0 44C10 44 0 57-10 48Z'),path('#d24844','M-11 45Q-4 44-1 51Q-9 51-11 45'));break
+ case 'teeth':mouth=filled(path('#862e26','M-15 47Q-15 40-10 41L2 46C8 49 0 63-12 54Q-15 51-15 47'),path(white,'M-13 43Q-11 40-6 42L3 46Q3 51-5 47L-6 44Q-10 48-13 43'),path('#d44848','M-14 51Q-8 50-4 57Q-12 56-14 51'));break
  case 'wide':mouth=group(stroke('M-21 41Q0 48 21 41'),pair(stroke('M-25 47Q-20 44-22 37',2)));break
  case 'sad':mouth=group(line(lips,4.5,'M-8 56Q-2 52 2 58'),line('#d44a4a',4,'M-8 56L-5 55'));break
  case 'oh':mouth=group(dot(lips,8,48,4),path('#d24c41','M4 49Q9 49 9 52Q5 52 4 49'),stroke('M14 45Q17 49 13 52',1.1));break
- case 'grin':mouth=group(path(white,'M-25 45C-31 27-7 29 0 39C7 29 31 27 25 45Q19 60 0 60Q-19 60-25 45'),line('#c4c4c4',2,'M0 47V59M-12 43L-18 54M12 43L18 54'));break
+ case 'grin':mouth=filled(path(white,'M-25 45C-31 27-7 29 0 39C7 29 31 27 25 45Q19 60 0 60Q-19 60-25 45'),line('#c4c4c4',2,'M0 47V59M-12 43L-18 54M12 43L18 54'));break
  case 'tongue':mouth=stroke('M-8 41C-12 52-1 53-1 46');break
  case 'pout':mouth=group(stroke('M-7 39Q0 53 7 39M-8 49Q-6 43-3 44M8 49Q6 43 3 44',2.3),family===8&&pair(ellipse('#fa9275',-19,38,6,3)));break
  case 'drool':mouth=group(path(lips,'M-11 56Q0 46 11 56Z'),line(white,3,'M-9 56H9M4 56V62'));break
@@ -26486,7 +25773,7 @@ function expression(m,iris,skin,frames,live,beardColor){
   else if(['laugh','smile','small','tongue','pout','teeth'].includes(type))
    mouth=move('translate(0 11) scale(.96 .85)',mouth)
  }
- return {eyes:safeEyes,nose,mouth,type,warm}
+ return {eyes:safeEyes,nose,mouth,type}
 }
 function details(i,skin){
  const color=tint(skin,.87)
@@ -26524,7 +25811,7 @@ function facialHair(i,c,skin){
  }
 }
 // Expose the rear locks along the edge of the brim, cuff or folded cap.
-// IDs 1 and 2 share a brim. Keep this clip fixed to the head as the ends sway.
+// IDs 1 and 2 share a brim.
 function hatOpening(hat){
  const [x,y,flare]=[null,[34,13,27],[34,13,27],[35,6,22],[35,6,22],[37,5,20]][hat]
  return path(white,'M-'+x+' '+y+'H'+x+'Q49 '+y+' 53 '+flare+
@@ -26562,57 +25849,28 @@ function hairLayers(style,color){
  }
  return hairCache.get(key)
 }
-// Only live portraits get joints. The static path still renders the saved artwork directly.
-const node=(name,...children)=>h('g',{'data-joint':name},...children)
-const hidden=(name,...children)=>h('g',{'data-joint':name,opacity:0},...children)
 function isDark(color,threshold=145){
  const [r,g,b]=color.slice(1).match(/../g).map(c=>parseInt(c,16))
  return .3*r+.59*g+.11*b<threshold
 }
-function actingMouth({type,warm,mouth},skin,id,beard,hairColor){
- const base=beard===2||beard===6?hairColor:skin
- const dark=isDark(base,beard===2||beard===6?145:105)
- const maskId=id+'-lip'
- // Rest details (dimples, gloss, tooth seams) stay in their authored
- // coordinates. The primary outline itself is the animated path.
- const transformed=mouth.props.transform
- const art=transformed?mouth.props.children:mouth
- const children=R.Children.toArray(art.props.children)
- const main=children[0]||art
- const {stroke,strokeWidth,fill}=main.props
- const accent={flat:'M-7 44V50M7 44V50',pout:'M-8 49Q-6 43-3 44M8 49Q6 43 3 44',kiss:'M-2 51H3'}[type]
- const detail=group(...children.slice(1),accent&&line(warm,strokeWidth,accent))
- return group(
-  h('path',{'data-joint':'lip','data-shape':type,'data-ink':stroke||fill,
-   'data-seam':stroke?(main.props.d.split('M')[1]||''):'','data-weight':strokeWidth||0,'data-offset':transformed||'','data-dark':dark?1:0,
-   strokeLinecap:'round',strokeLinejoin:'round'}),
-  node('lipDetail',transformed?move(transformed,detail):detail),
-  h('clipPath',{id:maskId},h('path',{'data-joint':'lipMask'})),
-  h('g',{clipPath:'url(#'+maskId+')'},
-   node('tongue',ellipse('#e95153',0,0,1,1)),
-   h('path',{'data-joint':'teeth',fill:white})))
-}
-function sleeve(side,measure,c,skin){
- const {width,r,rest}=measure, tintColor=tint(c,.88)
- // Local coordinates start at the shoulder, elbow and wrist respectively.
- // Each sleeve overlaps the pivot. Even at a folded elbow, the hand stays on the cuff.
- const palm=group(box(skin,-6,-1,12,16,6),
-  h('path',{'data-joint':side+'Digits',fill:'none',stroke:skin,strokeWidth:4,strokeLinecap:'round'}))
- return move('scale('+(side==='left'?1:-1)+' 1) translate('+(-width)+' '+(73+r)+')',
-  node(side+'Shoulder',h('g',{'data-joint':side+'Arm',transform:'rotate('+rest+')'},
-   h('rect',{'data-joint':side+'Upper',fill:c,x:-r,y:-r,width:2*r,height:31+r,rx:r}),
-   h('g',{'data-joint':side+'Socket',transform:'translate(0 25)'},
-    node(side+'Elbow',
-     h('rect',{'data-joint':side+'Sleeve',fill:c,x:-r,y:-r,width:2*r,height:31+r,rx:r*.78}),
-     h('g',{'data-joint':side+'Wrist',transform:'translate(0 28)'},node(side+'Palm',palm),
-      box(tintColor,-r,-4,r*2,6,2)))))))
+// Full-length editor clothing uses the original six rest silhouettes.
+const measures=[
+ [11,16,11,6,13],[14,21,17,7,13],[15,26,21,8,12],
+ [19,32,26,9,11],[36,39,33,10,10],[36,44,38,11.8,9]
+].map(([neck,width,mid,r,rest])=>({neck,width,mid,r,rest}))
+function sleeve({width,r,rest},c,skin){
+ const fingers='M-4 6L-5 17M-1 8L-1.5 19M2 8L2.5 18M5 7L6 15M-4 5L-9 10'
+ return move('translate('+(-width)+' '+(73+r)+') rotate('+rest+')',
+  box(c,-r,-r,2*r,31+r,r),
+  box(c,-r,25-r,2*r,30.25+r,r*.78),
+  move('translate(0 53)',box(skin,-6,-1,12,16,6),line(skin,4,fingers),box(tint(c,.88),-r,-4,r*2,6,2)))
 }
 function torso(b,shirt,c,skin){
- const measure=require('src/avatar/motion').bodies[b]
+ const measure=measures[b]
  const {width:w,neck,mid}=measure
  const cuff=tint(c,.88),pants=c==='#424242'?'#555555':'#35465e'
  const trim=shirt===2?cuff:'#ffffffd9'
- // Taper beneath a wide jaw so a tilted head cannot expose a shirt edge through the hair.
+ // The collar overlaps the jaw throughout the breath.
  const collar=b>=4?'M-1 50H33L36 63V73':'M-1 50H'+neck+'V73'
  const half=path(c,collar+'H'+w+'L'+(w+1)+' 125H-1Z')
  const trunk=group(
@@ -26622,7 +25880,7 @@ function torso(b,shirt,c,skin){
   shirt===2&&group(pair(path(trim,'M0 82L-18 74Q-26 68-20 61H0Z')),pair(line(white,2,'M-6 81V96')),box(cuff,-mid*.7,105,mid*1.4,17,5)),
   shirt===3&&group(...[87,101,115].map(y=>box(trim,-w-1,y,2*w+2,5,0))),
   shirt===4&&group(pair(path(white,'M-12 62L-15 81L0 74L0 62Z')),dot(cuff,0,86,2),dot(cuff,0,97,2),dot(cuff,0,108,2)))
- return [trunk,sleeve('left',measure,c,skin),sleeve('right',measure,c,skin)]
+ return group(trunk,pair(sleeve(measure,c,skin)))
 }
 // Crown contact above the forehead by zero-based style. Loose tufts,
 // bows and side buns sit outside the band and do not set its height.
@@ -26648,7 +25906,7 @@ function headphones(f,hat){
   'H'+flat+'C'+(flat+11)+' '+top+' '+side+' '+(top+6)+' '+side+' '+y+'L'+pad+' 28'
  return [line(ink,5,arc),pair(group(box(ink,-pad-8,14,16,29,7),box('#44a1cd',-pad-9,18,8,21,4)))]
 }
-function render(p,tile,studio,motion,clipId){
+function render(p,tile,studio,live,clipId){
  const [s,b,e,m,d,f,l,g,q,j,n,k,a,v,t,u,,shirt,x]=p
  const skin=colors.skin[s],fabric=colors.fabric[u]
  const full=!tile,body=tile==='body',dressed=full||body||tile==='shirt'
@@ -26657,10 +25915,8 @@ function render(p,tile,studio,motion,clipId){
  const hat=(full||tile==='hat')?t:0
  const hair=dressed||tile==='hair'||tile==='extra'
  const [rawBack,front,temple]=hair&&hat<6?hairLayers(f,d):[]
- // The fitted front and back of style 37 share a seam at the temple.
- const movingBack=rawBack&&motion&&f!==36?node('hair',rawBack):rawBack
  const back=rawBack&&hat?group(h('clipPath',{id:clipId+'b'},hatOpening(hat)),
-   h('g',{clipPath:'url(#'+clipId+'b)'},movingBack)):movingBack
+   h('g',{clipPath:'url(#'+clipId+'b)'},rawBack)):rawBack
  const [headBack,headFront]=hat?headwear(hat,colors.cap[v]):[]
  const beard=(full||tile==='beard')?a:0
  const jewel=(full||tile==='ear')?j:0
@@ -26671,18 +25927,14 @@ function render(p,tile,studio,motion,clipId){
  const wrap=hat===7||hat===8
  // Tall headwear covers the arch. A topknot or curl passes in front of it.
  const under=hat>=6||(!hat&&[3,13,17,18,20,22,23,47,53,54,55,59,65].includes(f))
- const part=(name,child)=>motion?node(name,child):child
- const pivot=child=>motion?node('head',child):child
- const features=face&&expression(m,colors.eyes[e],skin,frames,motion,
-  beard===2||beard===6?colors.facialTint[k]:null)
+ const features=face&&expression(m,colors.eyes[e],skin,frames,live,
+  beard===2||beard===6?colors.facialTint[k]:null,clipId)
  const wide=dressed&&b>=4
  const jaw=wide?path(skin,'M-36 64V15Q-36 0-21 0H21Q36 0 36 15V64Z'):box(skin,-36,0,72,64,14.5)
  const covered=hair&&!hat&&[21,25,26,27,30,31,32,33,35,36,37,39,41,69,70].includes(f)
  const ears=!wrap&&(!covered||jewel>0)
  const ringOnNose=nose===1?dot(gold,3.8,39,2):nose===2?dot('#f6ece5',3.8,39,2):ring('#c69157',1.25,0,42,3.2)
- // Apply the same local fit to the authored seam, animated contour,
- // dimples, teeth and tongue. Preserve the engine's interpolation.
- const mouth=face&&(motion?actingMouth(features,skin,clipId,beard,colors.facialTint[k]):features.mouth)
+ const mouth=face&&features.mouth
  const moustache=beard===1&&move('translate(0 22) scale(1 .42)',facialHair(1,colors.facialTint[k],skin))
  const bangs=!hat&&[27,31,37,69].includes(f)
  const fringe=hat?!!f&&hat<6&&pair(path(colors.dye[d],hat<3?
@@ -26690,42 +25942,96 @@ function render(p,tile,studio,motion,clipId){
  const [temples,spectacles]=frames?glasses(frames,colors.frameTint[l]):[]
  const head=group(
   ears&&pair(dot(skin,-37.6,27.6,7.8)),
-  jewel>=4&&!wrap&&pair(part('hoop',ring(earColor,2.6,-39,40,7.2))),
+  jewel>=4&&!wrap&&pair(ring(earColor,2.6,-39,40,7.2)),
   jaw,!hat&&temple,
   beard!==0&&beard!==1&&facialHair(beard,colors.facialTint[k],skin),
   (full||tile==='detail')&&details(q,skin),
-  motion&&hidden('cheeks',pair(ellipse('#fb7366',-24,39,7.8,3.6))),
   face&&frames<4&&features.eyes,
   face&&features.nose,
   beard===1?move('translate(0 25) scale(.82 .59)',mouth):
    (beard===2||beard===6)&&features.type==='wide'&&!frames?move('translate(0 4)',mouth):mouth,
   moustache,
   !!nose&&ringOnNose,
-  motion&&h('path',{'data-joint':'brows',fill:'none',stroke:tint(skin,.62),strokeWidth:2.25,strokeLinecap:'round',opacity:0}),
   !!jewel&&jewel<4&&!wrap&&pair(dot(earColor,-38.4,30.8,2.25)),
   under&&band,temples,
   bangs?move('translate(0 -7)',fringe):fringe,headFront,
   spectacles,
   !under&&band,pads)
- const [outfit,left,right]=studio?torso(b,shirt,fabric,skin):[dressed&&clothing(b,body?0:shirt,fabric)]
- const scarf=accessory===2&&group(box('#d74753',-27,62,54,11,5),part('tail',group(box('#d74753',9,69,12,29,5),box('#ffc700',9,87,12,4,0))))
- const rear=(back||headBack)&&pivot(group(back,headBack))
- if(!motion)return group(rear,outfit,head,scarf)
- // Back and front of the head share the same transform around the shirt.
- // A small continuation of the hem fills the profile crop when the shoulders lift.
- const hem=!studio&&dressed&&box(fabric,-[23,31,38,44,61,72][b],109.9,[46,62,76,88,122,144][b],12,0)
- return node('root',rear,node('body',hem,outfit),pivot(head),node('body',scarf,studio?left:hidden('leftReveal',sleeve('left',require('src/avatar/motion').bodies[b],fabric,skin)),
-  studio?right:hidden('rightReveal',sleeve('right',require('src/avatar/motion').bodies[b],fabric,skin))))
+ const outfit=studio?torso(b,shirt,fabric,skin):dressed&&clothing(b,body?0:shirt,fabric)
+ const scarf=accessory===2&&group(box('#d74753',-27,62,54,11,5),box('#d74753',9,69,12,29,5),box('#ffc700',9,87,12,4,0))
+ // Extend the profile hem past the viewport. Sleeves and hands move
+ // with the shirt, while hair, face and neck accessories stay together.
+ const hem=live&&!studio&&box(fabric,-[23,31,38,44,61,72][b],109.9,[46,62,76,88,122,144][b],12,0)
+ return group(back,headBack,live?h('g',{className:'avBody'},hem,outfit):outfit,head,scarf)
 }
-function Live({p,studio,actor,paused,children,...props}){
- const svg=R.useRef(null),engine=R.useRef(null)
+
+// One wake-up per blink. Only the two eyelid clips and lash opacity
+// change during the 180 ms close/hold/open sequence.
+function blinkLoop(svg,[x,y,r,up,down]){
+ let timer,frame,start
+ const masks=svg.querySelectorAll('.avLid'),lashes=svg.querySelectorAll('.avLash')
+ function paint(d,opacity){
+  for(const mask of masks)mask.setAttribute('d',d)
+  for(const line of lashes)line.setAttribute('opacity',opacity)
+ }
+ function step(now){
+  const ms=now-start
+  if(ms>=180){
+   paint(openMask,0)
+   schedule()
+   return
+  }
+  const t=Math.max(0,Math.min(1,ms/70,(180-ms)/95))
+  const shut=t*t*(3-2*t)
+  const top=y-up*(1-shut),bottom=y+down*(1-shut)
+  const left=x-r-2,right=x+r+2,bend=3.4*shut
+  paint('M'+left+' '+top+'Q'+x+' '+(top+bend)+' '+right+' '+top+
+   'V'+bottom+'Q'+x+' '+(bottom+bend)+' '+left+' '+bottom+'Z',Math.max(0,(shut-.65)/.35))
+  frame=requestAnimationFrame(step)
+ }
+ function schedule(){
+  timer=setTimeout(()=>{
+   start=performance.now()
+   frame=requestAnimationFrame(step)
+  },3000+Math.random()*3800)
+ }
+ schedule()
+ return ()=>{clearTimeout(timer);cancelAnimationFrame(frame);paint(openMask,0)}
+}
+function Live({paused,eyeFamily,children,...props}){
+ const svg=R.useRef(null)
+ const [active,setActive]=R.useState(false)
  R.useLayoutEffect(()=>{
-  const current=engine.current=require('src/avatar/motion').bind(svg.current,p,studio)
-  if(actor)actor.current=current
-  return ()=>{current.dispose();engine.current=null;if(actor)actor.current=null}
- },[studio,actor])
- R.useLayoutEffect(()=>{engine.current.update(p,paused)},[p,paused,studio,actor])
- return h('svg',{...props,ref:svg},children)
+  const root=document.documentElement,media=matchMedia('(prefers-reduced-motion: reduce)')
+  let visible=typeof IntersectionObserver==='undefined'
+  function sync(){
+   setActive(visible&&!document.hidden&&!media.matches&&root.dataset.motion!=='off')
+  }
+  const observer=visible?null:new IntersectionObserver(entries=>{
+   visible=entries[entries.length-1].isIntersecting
+   sync()
+  })
+  observer?.observe(svg.current)
+  const settings=new MutationObserver(sync)
+  settings.observe(root,{attributes:true,attributeFilter:['data-motion']})
+  document.addEventListener('visibilitychange',sync)
+  if(media.addEventListener)media.addEventListener('change',sync)
+  else media.addListener(sync)
+  sync()
+  return ()=>{
+   observer?.disconnect()
+   settings.disconnect()
+   document.removeEventListener('visibilitychange',sync)
+   if(media.removeEventListener)media.removeEventListener('change',sync)
+   else media.removeListener(sync)
+  }
+ },[])
+ const running=active&&!paused
+ R.useLayoutEffect(()=>{
+  const blink=lids[eyeFamily]
+  if(running&&blink)return blinkLoop(svg.current,blink)
+ },[running,eyeFamily])
+ return h('svg',{...props,ref:svg,'data-idle':running?'':undefined},children)
 }
 // Use a narrow edge only when a visible silhouette color is close to the backdrop.
 function portraitEdge(p){
@@ -26738,19 +26044,19 @@ function portraitEdge(p){
  if(edge.some(c=>Math.hypot(...rgb(c).map((v,i)=>v-back[i]))<55))
   return 'drop-shadow(0 0 1.5px '+(isDark(bg)?'#ffffffaa':'#38273585')+')'
 }
-const Portrait=R.memo(function Portrait({p,tile,size=36,banner=false,studio=false,actor,paused}){
+const Portrait=R.memo(function Portrait({p,tile,size=36,banner=false,studio=false,paused}){
  const clipId=R.useId()
  const empty=!valid({v:2,p})
  const torso=tile==='body'||tile==='shirt'
  const area=studio?'-84 -49 168 211':empty?'-80 -50 160 160':tile?(torso?'-78.75 -50 157.5 157.5':'-63 -40 126 126'):banner?'-78 -46 156 156':'-58 -27 116 116'
  const live=banner&&!empty
- return h(live?Live:'svg',{...(live?{p,studio,actor,paused}:{}),className:banner?'avLive':undefined,width:size,height:size,viewBox:area,preserveAspectRatio:'xMidYMax meet','aria-hidden':true,
+ return h(live?Live:'svg',{...(live?{paused,eyeFamily:p[7]<4?Math.floor(p[3]/3):-1}:{}),className:banner?'avLive':undefined,width:size,height:size,viewBox:area,preserveAspectRatio:'xMidYMax meet','aria-hidden':true,
  style:{display:'block',flexShrink:0,
  filter:banner&&!empty?portraitEdge(p):undefined,
  borderRadius:banner||tile?0:'50%',background:banner||tile?'transparent':empty?'#cff3ff':colors.bg[p[16]]}},
  empty?group(h('g',{fill:'#82d6f7',stroke:'#45b4db',strokeWidth:3,strokeDasharray:'9 6',strokeLinejoin:'round',strokeLinecap:'round'},
- h('path',{d:'M-31 112L-23 78Q-39 75-39 48Q-57 47-51 29Q-50 24-45 22C-53-12-22-30-8-22C15-43 49-15 44 22Q61 42 39 48Q39 75 23 78L31 112'})),line(white,5,'M-11 35H11M0 24V46')):render(p,tile,studio,banner,clipId))
-},(a,b)=>a.tile===b.tile&&a.size===b.size&&a.banner===b.banner&&a.studio===b.studio&&a.actor===b.actor&&a.paused===b.paused&&String(a.p)===String(b.p))
+ h('path',{d:'M-31 112L-23 78Q-39 75-39 48Q-57 47-51 29Q-50 24-45 22C-53-12-22-30-8-22C15-43 49-15 44 22Q61 42 39 48Q39 75 23 78L31 112'})),line(white,5,'M-11 35H11M0 24V46')):render(p,tile,studio,live,clipId))
+},(a,b)=>a.tile===b.tile&&a.size===b.size&&a.banner===b.banner&&a.studio===b.studio&&a.paused===b.paused&&String(a.p)===String(b.p))
 exports.colors=colors
 exports.Portrait=Portrait
 },
@@ -26798,47 +26104,15 @@ function Mine({size,fallback}){
  const {p}=useLook()
  return p?h(Portrait,{size,p}):fallback
 }
-const tapChoices=[
- ['gentle',11],['wide',3],['grin',10],['excited',2],['chuckle',14],['laugh',15],['joyful',6],
- ['wink',9],['embarrassed',1],['greeting',10],['curious',6],['confident',7],['surprised',6],['thinking',4],['concern',2]
-]
 function Banner(){
- const actor=R.useRef(null),success=R.useRef(null),entered=R.useRef(false)
- const last=R.useRef({at:-Infinity,name:null})
  const {p,loading,error}=useLook(),[editing,edit]=R.useState(false)
- R.useEffect(()=>{
-  if(editing||!p||!actor.current)return
-  if(success.current){
-   entered.current=true
-   actor.current.play(success.current,true)
-   last.current={name:success.current,at:performance.now()}
-   success.current=null
-   return
-  }
-  if(entered.current)return
-  if(document.hidden||last.current.at>0||Math.random()>.48)return
-  const options=['friendly','greeting','closed','attentive','gentle','curious']
-  const name=options[Math.floor(Math.random()*options.length)]
-  last.current.name=name
-  return actor.current.later(name,.33)
- },[editing,p])
- function react(){
-  const at=performance.now()
-  if(at-last.current.at<720)return
-  entered.current=true
-  const choices=tapChoices.filter(([name])=>name!==last.current.name)
-  let pick=Math.random()*choices.reduce((sum,[,n])=>sum+n,0)
-  const [name]=choices.find(([,n])=>(pick-=n)<0)||choices[0]
-  if(actor.current?.play(name,true))last.current={at,name}
- }
  const label=loading?'Уншиж байна…':error?'Дахин ачаалах':p?'Аватар засах':'Аватар үүсгэх'
  return h(R.Fragment,null,
  h('div',{className:'avCover',style:{backgroundColor:p?colors.bg[p[16]]:'#ccf2ff'}},
- h(Portrait,{p,banner:true,size:'100%',actor,paused:editing}),
+ h(Portrait,{p,banner:true,size:'100%',paused:editing}),
  h('button',{className:'avEdit',disabled:loading,onClick:error?load:()=>edit(true)},
- p&&!error?h('svg',{width:17,height:17,viewBox:'0 0 24 24','aria-hidden':true},path('currentColor','M3 17L16 4L21 9L8 22L2 23ZM17 3L19 1Q20 0 21 1L24 4L22 8Z')):null,label),
- p&&!error&&h('button',{className:'avReact','aria-label':'Мэндлэх',onClick:react})),
- editing&&h(require('src/avatar/editor').Editor,{existing:!!p,start:p||initial,close:()=>edit(false),saved:()=>{success.current='friendly';edit(false)}}))
+ p&&!error?h('svg',{width:17,height:17,viewBox:'0 0 24 24','aria-hidden':true},path('currentColor','M3 17L16 4L21 9L8 22L2 23ZM17 3L19 1Q20 0 21 1L24 4L22 8Z')):null,label)),
+ editing&&h(require('src/avatar/editor').Editor,{existing:!!p,start:p||initial,close:()=>edit(false)}))
 }
 exports.Banner=Banner
 exports.Mine=Mine
@@ -26897,14 +26171,13 @@ const actions={
  undo:'M9 5L4 10L9 15M4 10H14C22 10 22 19 15 19H12',
  redo:'M15 5L20 10L15 15M20 10H10C2 10 2 19 9 19H12',
  check:'M4 12L10 18L20 6',
- shuffle:'M3 6H6C11 6 13 18 18 18H21M3 18H6Q8 18 10 15M14 9Q16 6 18 6H21M18 3L21 6L18 9M18 15L21 18L18 21',
- wave:'M7 12L4 7C3 5 5 4 6 6L10 11L6 4C5 2 8 1 9 3L13 10L10 4C9 2 12 1 13 3L16 10L15 7C14 5 16 4 17 6L20 12C24 20 13 25 8 20L3 15C1 13 3 11 5 12L9 15M2 18L5 21M18 2Q21 3 22 7'
+ shuffle:'M3 6H6C11 6 13 18 18 18H21M3 18H6Q8 18 10 15M14 9Q16 6 18 6H21M18 3L21 6L18 9M18 15L21 18L18 21'
 }
 function icon(i){
  const tool=typeof i==='string'
  const path=d=>h('path',{d})
  const stroke='currentColor'
- return h('svg',{'aria-hidden':true,viewBox:tool?'0 0 24 24':'0 0 40 40',fill:'none',stroke,strokeWidth:tool?(i==='wave'?1.55:2.3):2.05,strokeLinecap:'round',strokeLinejoin:'round'},
+ return h('svg',{'aria-hidden':true,viewBox:tool?'0 0 24 24':'0 0 40 40',fill:'none',stroke,strokeWidth:tool?2.3:2.05,strokeLinecap:'round',strokeLinejoin:'round'},
  i===2?h('g',null,path('M8 29Q10 34 17 34'),h('path',{fill:stroke,stroke:'none',fillRule:'evenodd',d:'M5 12A6.5 6.5 0 0 1 18 12V17A6.5 6.5 0 0 1 5 17ZM22 12A6.5 6.5 0 0 1 35 12V17A6.5 6.5 0 0 1 22 17ZM11 13A2 2 0 0 1 15 13V17A2 2 0 0 1 11 17ZM25 13A2 2 0 0 1 29 13V17A2 2 0 0 1 25 17ZM17 27L20 21L23 27C23 30 17 30 17 27Z'})):
  path(tool?actions[i]:glyphs[i]),
  i===8&&[6,34].flatMap(cx=>[7,33].map(cy=>h('circle',{key:cx+'-'+cy,cx,cy,r:3}))))
@@ -26922,10 +26195,9 @@ function ornaments(){
 }
 const same=(a,b)=>a.every((value,i)=>value===b[i])
 const none=new Set([5,7,8,9,10,12,14,18])
-exports.Editor=function Editor({start,close,existing,saved}){
+exports.Editor=function Editor({start,close,existing}){
  const [history,update]=R.useState({list:[start],at:0}),{list,at}=history,p=list[at]
  const [tab,select]=R.useState(0),[busy,wait]=R.useState(false),[error,fail]=R.useState(false)
- const actor=R.useRef(null)
  const ref=R.useRef(null),panel=R.useRef(null),tabs=R.useRef(null)
  const id=R.useId()
  R.useEffect(()=>{
@@ -26933,13 +26205,9 @@ exports.Editor=function Editor({start,close,existing,saved}){
   dlg.showModal()
   return ()=>dlg.close()
  },[])
- R.useEffect(()=>{
-  if(!busy)return
-  return actor.current?.later('thinking',.45)
- },[busy])
  async function commit(){
   wait(true);fail(false)
-  try{await save(p);saved()}catch{fail(true);wait(false);actor.current?.play('gentle',true)}
+  try{await save(p);close()}catch{fail(true);wait(false)}
  }
  const btn=(label,fn,props={},content=label)=>h('button',{type:'button',onClick:fn,disabled:busy,'aria-label':label,...props},content)
  const tool=(name,label,fn,off=false)=>btn(label,fn,{disabled:busy||off,title:label,className:'avTool av-'+name},icon(name))
@@ -26987,8 +26255,8 @@ exports.Editor=function Editor({start,close,existing,saved}){
   tool('shuffle','Санамсаргүй сонгох',randomize),
   btn('Хадгалах',commit,{className:'avSave'},h(R.Fragment,null,icon('check'),busy?'…':'Хадгалах'))),
  h('div',{className:'avLayout'},
-  btn('Гараа даллах',()=>actor.current?.play('greeting'),{className:'avStage',title:'Гараа даллах',style:{backgroundColor:colors.bg[p[16]]}},
-   h(R.Fragment,null,ornaments(),h(Portrait,{p,size:'100%',banner:true,studio:true,actor}),h('span',{className:'avHello'},icon('wave')))),
+  h('div',{className:'avStage',role:'img','aria-label':'Аватар',style:{backgroundColor:colors.bg[p[16]]}},
+   ornaments(),h(Portrait,{p,size:'100%',banner:true,studio:true})),
   h('div',{className:'avControls'},
    h('div',{className:'avCategories',ref:tabs,role:'tablist','aria-label':'Ангилал',onKeyDown:navigate},
     groups.map(([label],i)=>btn(label,()=>choose(i),{key:i,id:id+i,role:'tab','aria-controls':id+'options',title:label,'aria-selected':tab===i,tabIndex:tab===i?0:-1},icon(i)))),
