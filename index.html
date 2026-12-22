@@ -26299,6 +26299,7 @@ function clothing(body,shirt,color){
   shirt===4&&group(pair(path(white,'M-12 62L-15 81L0 74L0 62Z')),dot(trim,0,84,2),dot(trim,0,94,2)))
 }
 // Hairstyles are independent back and fringe layers, so ears, shoulders and hats can overlap.
+// Hair layers are rear silhouette, foreground locks and optional scalp fade.
 function hairStyle(i,c){
  const P=d=>path(c,d),D=(x,y,r)=>dot(c,x,y,r),B=(x,y,w,z,r)=>box(c,x,y,w,z,r)
  const side=pair(path(c,'M-36 21V15Q-36 7-29 4Q-23 9-27 18Q-29 21-36 21Z'))
@@ -26339,16 +26340,16 @@ function hairStyle(i,c){
  case 10:return [null,group(P('M-36 11Q-37-16-18-12Q-8-9 2-20C13-31 38-25 36 1V9L29 0H-29Z'),under)]
  case 11:return [null,group(move('translate(0 -10)',scallop),B(-36,-21,72,25,6),under)]
  case 12:return [null,P('M-36 20V-19L-27-17L-20-26L-9-22L0-29L9-22L20-26L27-17L36-19V20L30 4L22 7L10 0L0 5L-10 0L-22 7L-30 4Z')]
- case 13:return [null,group(D(-15,-4,15),D(11,-9,18),pair(P('M-36 20Q-36 4-24-2L-19 0Q-21 20-36 20Z')))]
+ case 13:return [null,group(D(-15,-4,15),D(11,-9,18),pair(P('M-36.6 20V14Q-36.6-1-23-2L-19 0Q-21 20-36.6 20Z')))]
  case 14:return [null,P('M-41 20Q-42 12-36 2Q-34-15-19-18Q-10-18-6-23Q0-30 12-22Q16-18 24-18Q35-15 36 2Q42 12 41 20H33V12Q32 0 19 3Q0 8-19 3Q-32 0-33 12V20Z')]
- case 15:return [null,group(fade,P('M-42 12C-47-12-29-23-8-14C9-28 42-18 42 13Q0 0-42 12'))]
+ case 15:return [null,P('M-37 12C-39-12-27-23-8-14C9-28 37-18 37 12Q0 1-37 12Z'),fade]
  case 16:return [null,P('M-36 21V8Q-36-10-22-10Q-17-23-2-20L-5-17Q5-23 19-17L18-12Q36-9 36 9V21H33Q35-1 20 2Q0 8-20 2Q-35-1-33 21Z')]
  case 17:return [null,group(under,D(-15,1,8),ellipse(c,11,-3,18,13),P('M-28-5L-32-13L-25-11L-23-17L-13-6Z'))]
- case 18:return [null,P('M-37 21V9Q-37-10-16-10Q-11-24 4-24H16Q37-24 37-2V21Q29 21 29 10H20Q3 10-2-2H-17Q-30-2-30 12Q-30 20-37 21Z')]
+ case 18:return [null,P('M-37 21V9Q-37-10-16-10Q-11-24 4-24H16Q37-24 37-2V21Q29 21 29 10H20Q4 10-2 1H-17Q-30 1-30 12Q-30 20-37 21Z')]
  case 19:return [null,P('M-36 21V5C-35-31-6-39 16-27L15-23Q35-19 31-9Q39-5 36 20H33Q35 0 22 2Q0 9-22 2Q-35 0-33 21Z')]
  case 20:return [pair(P('M-32 34L-50 50Q-54 55-42 55Q-52 73-40 70L-14 60Z')),sweep]
  case 21:return [P('M-55 83L-43 10Q-40-21-4-21Q34-22 41 11L55 83Z'),P('M-43 42V14Q-38-24-4-20Q31-20 41 13H26Q-2 13-23 1L-26 71H-43Z')]
- case 22:return [null,group(fade,P('M-18-10Q-17-16-6-19L23-33Q27-34 26-21Q54-18 57 11L49 10Q55 30 44 43Q38 46 33 36Q19 6-18-10Z'))]
+ case 22:return [null,P('M-18-10Q-17-16-6-19L23-33Q27-34 26-21Q54-18 57 11L49 10Q55 30 44 43Q38 46 33 36Q24 16 2 2C-6 2-13 0-21 1Q-20-6-14-8L-18-10Z'),fade]
  case 23:return [group(D(34,22,22),D(31,38,18)),group(fade,D(10,-6,18),D(23,3,18),D(34,12,12))]
  case 24:return [P('M-51 55V11C-51-9-28-27 0-12C28-27 51-9 51 11V55Z'),split]
  case 25:return [waves,curtain]
@@ -26362,7 +26363,7 @@ function hairStyle(i,c){
  case 33:return [long,fluffy]
  case 34:return [long,part]
  case 35:return [long,curtain]
- case 36:return [P('M-31 88Q-45 70-55 57Q-69 36-48 17Q-60 8-45 8Q-31-32-8-21Q12-33 27-13L45 8Q60 8 48 17Q69 36 55 57Q45 70 31 88Z'),P('M-48 20Q-15 20-5 0Q12 22 43 20L25-6Q-11-33-33-8Z')]
+ case 36:return [P('M-31 88Q-45 70-55 57Q-69 36-48 17Q-60 8-45 8Q-31-32-8-21Q12-33 27-13L45 8Q60 8 48 17Q69 36 55 57Q45 70 31 88Z'),P('M-48 20Q-15 20-5 0Q12 22 43 20Q37 5 26-7Q-11-33-33-8Z')]
  case 37:return [P('M-52 88V24Q-52-18-15-18H15Q52-18 52 24V88Z'),bangs]
  case 38:return [longCurls,fluffy]
  case 39:return [longCurls,coil]
@@ -26419,7 +26420,9 @@ function expression(m,iris,skin,frames,live,beardColor){
  const family=Math.floor(m/3)
  const warm=skin==='#f3a07e'?'#d87850':tint(skin,.81),lips='#852626'
  const nose=path(warm,'M-3.4 39Q0 29 3.4 39C5 45-5 45-3.4 39')
- const eye=(whiteShape,irisArt,detail,underlay)=>live?h(Aperture,{whiteShape,irisArt,detail,underlay}):group(underlay,whiteShape,irisArt,detail)
+ // Remount when the aperture geometry changes, so a newly measured
+ // shutter cannot inherit the previous family's SVG bounds.
+ const eye=(whiteShape,irisArt,detail,underlay)=>live?h(Aperture,{key:family,whiteShape,irisArt,detail,underlay}):group(underlay,whiteShape,irisArt,detail)
  const pupil=(x,y)=>part('pupil',box(iris,x-3.7,y-6.1,7.4,12.2,3.7),dot(white,x-2.4,y-4.4,1.85))
  const normal=(x=-8.6,y=26,detail)=>eye(box(white,-20.5,12.8,17.8,24,8.9),pupil(x,y),detail)
  const star=(x,y,r,fill=white)=>move('translate('+x+' '+y+') scale('+r+')',path(fill,'M0-1Q.1-.1 1 0Q.1.1 0 1Q-.1.1-1 0Q-.1-.1 0-1'))
@@ -26499,12 +26502,16 @@ function glasses(i,c){
   h('circle',{cx:dark?-16:-14.75,cy:26,r:12.8,...props})
  // Eyes already have independent sclera and blink clips. Clear lenses
  // leave the original artwork visible, including oversized decorative eyes.
- return group(d&&pair(box(c,-35,kind===0?11.9:15.9,8,8.2,4)),
-  dark&&pair(shape({fill:'#304259'})),
-  line(c,2.6,dark?'M-4 26Q0 23 4 26':'M-2 26Q0 24 2 26'),pair(group(
-   shape({fill:'none',stroke:c,strokeWidth:2.35,strokeLinejoin:'round'}),
-   !d&&dot(c,-30,26,3.5),dot('#ffffff70',-31,[16,20,26][kind],1.25),
-   dark&&line('#ffffff19',2.5,kind===1?'M-23 30L-17 24M-16 31L-10 25':'M-23 28L-16 20M-17 32L-10 24'))))
+ // The temple fittings tuck under the locks. The lens assembly stays
+ // in front of the face even when only one hinge is hidden.
+ const y=[16,20,26][kind]
+ const arm=box(c,-34,y-3,d?9:7,6,3)
+ const hinge=group(dot(c,-30,y,3.3),dot('#ffffff70',-30,y,1.1))
+ const lens=dark&&shape({fill:'#304259'})
+ const rim=shape({fill:'none',stroke:c,strokeWidth:2.35,strokeLinejoin:'round'})
+ const bridge=line(c,2.6,dark?'M-4 26Q0 23 4 26':'M-2 26Q0 24 2 26')
+ const shine=dark&&line('#ffffff19',2.5,kind===1?'M-23 30L-17 24M-16 31L-10 25':'M-23 28L-16 20M-17 32L-10 24')
+ return [pair(group(arm,hinge)),group(pair(group(lens,rim,shine)),bridge)]
 }
 function facialHair(i,c,skin){
  switch(i){
@@ -26515,6 +26522,13 @@ function facialHair(i,c,skin){
  case 5:return path(tint(skin,.94),'M-36 28Q-36 39-27 39H27Q36 39 36 28V49Q36 64 21 64H-21Q-36 64-36 49Z')
  case 6:return path(c,'M-36 20Q-32 20-32 29Q-32 39-24 39H24Q32 39 32 29Q32 20 36 20L40 49Q41 70 22 70H-22Q-41 70-40 49Z')
  }
+}
+// Expose the rear locks along the edge of the brim, cuff or folded cap.
+// IDs 1 and 2 share a brim. Keep this clip fixed to the head as the ends sway.
+function hatOpening(hat){
+ const [x,y,flare]=[null,[34,13,27],[34,13,27],[35,6,22],[35,6,22],[37,5,20]][hat]
+ return path(white,'M-'+x+' '+y+'H'+x+'Q49 '+y+' 53 '+flare+
+  'T72 49V110H-72V49Q-57 '+(2*flare-y)+' -53 '+flare+'Q-49 '+y+' -'+x+' '+y+'Z')
 }
 function headwear(i,c){
  const darker=tint(c,.85),dark=tint(c,.72)
@@ -26613,17 +26627,17 @@ function torso(b,shirt,c,skin){
 // Crown contact above the forehead by zero-based style. Loose tufts,
 // bows and side buns sit outside the band and do not set its height.
 const hairRise=[
- 0,0,0,0,21,10,23,22,16,21,24,26,
- 28,23,25,18,19,14,23,31,13,21,25,23,
- 12,12,26,17,12,12,12,12,12,12,12,12,
- 23,18,29,29,29,26,1,1,1,1,17,0,
+ 0,0,0,0,0,10,0,0,13,14,9,23,
+ 21,8,20,14,10,3,9,26,0,15,0,0,
+ 12,12,11,17,12,12,12,12,12,12,12,12,
+ 16,18,18,18,18,25,1,1,1,1,1,0,
  1,1,1,1,2,2,8,6,0,0,1,0,
- 0,14,0,1,1,1,1,14,1,27,27,30
+ 0,11,0,1,1,1,1,11,1,16,14,30
 ]
 const hatRise=[0,23,23,20,20,27,31,13,18,19,40,40]
 function headphones(f,hat){
  const rise=hat?hatRise[hat]:hairRise[f]
- const thick=hat?hat>=6:(f>=21&&f<=41)||(f>=48&&f<=53)||[61,67,69,70].includes(f)
+ const thick=hat?hat>=6:(f===21||f>=24&&f<=41)||(f>=48&&f<=53)||[61,67,69,70].includes(f)
  const pad=thick?43:40
  const side=hat?[0,40,40,39,39,40,44,40,40,46,45,45][hat]:thick?44:38
  const parted=!hat&&[24,25,28,29,30,31,32,33,34,35].includes(f)
@@ -26642,9 +26656,11 @@ function render(p,tile,studio,motion,clipId){
  const frames=(full||tile==='frames')?g:0
  const hat=(full||tile==='hat')?t:0
  const hair=dressed||tile==='hair'||tile==='extra'
- const [rawBack,front]=hair&&hat<6?hairLayers(f,d):[]
- const back=rawBack&&hat?group(h('clipPath',{id:clipId+'b'},box(white,-72,1,144,110,0)),
-   h('g',{clipPath:'url(#'+clipId+'b)'},rawBack)):rawBack
+ const [rawBack,front,temple]=hair&&hat<6?hairLayers(f,d):[]
+ // The fitted front and back of style 37 share a seam at the temple.
+ const movingBack=rawBack&&motion&&f!==36?node('hair',rawBack):rawBack
+ const back=rawBack&&hat?group(h('clipPath',{id:clipId+'b'},hatOpening(hat)),
+   h('g',{clipPath:'url(#'+clipId+'b)'},movingBack)):movingBack
  const [headBack,headFront]=hat?headwear(hat,colors.cap[v]):[]
  const beard=(full||tile==='beard')?a:0
  const jewel=(full||tile==='ear')?j:0
@@ -26654,7 +26670,7 @@ function render(p,tile,studio,motion,clipId){
  const [band,pads]=accessory===1?headphones(f,hat):[]
  const wrap=hat===7||hat===8
  // Tall headwear covers the arch. A topknot or curl passes in front of it.
- const under=hat>=6||(!hat&&[3,22,23,47,53,54,55,59,65].includes(f))
+ const under=hat>=6||(!hat&&[3,13,17,18,20,22,23,47,53,54,55,59,65].includes(f))
  const part=(name,child)=>motion?node(name,child):child
  const pivot=child=>motion?node('head',child):child
  const features=face&&expression(m,colors.eyes[e],skin,frames,motion,
@@ -26669,11 +26685,13 @@ function render(p,tile,studio,motion,clipId){
  const mouth=face&&(motion?actingMouth(features,skin,clipId,beard,colors.facialTint[k]):features.mouth)
  const moustache=beard===1&&move('translate(0 22) scale(1 .42)',facialHair(1,colors.facialTint[k],skin))
  const bangs=!hat&&[27,31,37,69].includes(f)
- const fringe=hat===4||hat===5?pair(path(colors.dye[d],'M-36 5H-23Q-23 20-36 20Z')):!hat&&front
+ const fringe=hat?!!f&&hat<6&&pair(path(colors.dye[d],hat<3?
+  'M-36 14L-27 10Q-28 21-36 21Z':'M-36 5H-24Q-24 20-36 21Z')):front
+ const [temples,spectacles]=frames?glasses(frames,colors.frameTint[l]):[]
  const head=group(
   ears&&pair(dot(skin,-37.6,27.6,7.8)),
   jewel>=4&&!wrap&&pair(part('hoop',ring(earColor,2.6,-39,40,7.2))),
-  jaw,
+  jaw,!hat&&temple,
   beard!==0&&beard!==1&&facialHair(beard,colors.facialTint[k],skin),
   (full||tile==='detail')&&details(q,skin),
   motion&&hidden('cheeks',pair(ellipse('#fb7366',-24,39,7.8,3.6))),
@@ -26685,13 +26703,13 @@ function render(p,tile,studio,motion,clipId){
   !!nose&&ringOnNose,
   motion&&h('path',{'data-joint':'brows',fill:'none',stroke:tint(skin,.62),strokeWidth:2.25,strokeLinecap:'round',opacity:0}),
   !!jewel&&jewel<4&&!wrap&&pair(dot(earColor,-38.4,30.8,2.25)),
-  under&&band,
+  under&&band,temples,
   bangs?move('translate(0 -7)',fringe):fringe,headFront,
-  !!frames&&glasses(frames,colors.frameTint[l]),
+  spectacles,
   !under&&band,pads)
  const [outfit,left,right]=studio?torso(b,shirt,fabric,skin):[dressed&&clothing(b,body?0:shirt,fabric)]
  const scarf=accessory===2&&group(box('#d74753',-27,62,54,11,5),part('tail',group(box('#d74753',9,69,12,29,5),box('#ffc700',9,87,12,4,0))))
- const rear=(back||headBack)&&pivot(group(back&&part('hair',back),headBack))
+ const rear=(back||headBack)&&pivot(group(back,headBack))
  if(!motion)return group(rear,outfit,head,scarf)
  // Back and front of the head share the same transform around the shirt.
  // A small continuation of the hem fills the profile crop when the shoulders lift.
@@ -26709,6 +26727,17 @@ function Live({p,studio,actor,paused,children,...props}){
  R.useLayoutEffect(()=>{engine.current.update(p,paused)},[p,paused,studio,actor])
  return h('svg',{...props,ref:svg},children)
 }
+// Use a narrow edge only when a visible silhouette color is close to the backdrop.
+function portraitEdge(p){
+ if(p[16]===2)return 'drop-shadow(0 0 2px #ffffffbf)'
+ const rgb=c=>c.slice(1).match(/../g).map(x=>parseInt(x,16))
+ const bg=colors.bg[p[16]],back=rgb(bg)
+ const edge=[colors.fabric[p[15]],colors.skin[p[0]]]
+ if(p[14])edge.push(colors.cap[p[13]])
+ if(p[5]&&p[14]<6)edge.push(colors.dye[p[4]])
+ if(edge.some(c=>Math.hypot(...rgb(c).map((v,i)=>v-back[i]))<55))
+  return 'drop-shadow(0 0 1.5px '+(isDark(bg)?'#ffffffaa':'#38273585')+')'
+}
 const Portrait=R.memo(function Portrait({p,tile,size=36,banner=false,studio=false,actor,paused}){
  const clipId=R.useId()
  const empty=!valid({v:2,p})
@@ -26717,7 +26746,7 @@ const Portrait=R.memo(function Portrait({p,tile,size=36,banner=false,studio=fals
  const live=banner&&!empty
  return h(live?Live:'svg',{...(live?{p,studio,actor,paused}:{}),className:banner?'avLive':undefined,width:size,height:size,viewBox:area,preserveAspectRatio:'xMidYMax meet','aria-hidden':true,
  style:{display:'block',flexShrink:0,
- filter:banner&&!empty&&p[16]===2?'drop-shadow(0 0 2px #ffffffbf)':undefined,
+ filter:banner&&!empty?portraitEdge(p):undefined,
  borderRadius:banner||tile?0:'50%',background:banner||tile?'transparent':empty?'#cff3ff':colors.bg[p[16]]}},
  empty?group(h('g',{fill:'#82d6f7',stroke:'#45b4db',strokeWidth:3,strokeDasharray:'9 6',strokeLinejoin:'round',strokeLinecap:'round'},
  h('path',{d:'M-31 112L-23 78Q-39 75-39 48Q-57 47-51 29Q-50 24-45 22C-53-12-22-30-8-22C15-43 49-15 44 22Q61 42 39 48Q39 75 23 78L31 112'})),line(white,5,'M-11 35H11M0 24V46')):render(p,tile,studio,banner,clipId))
