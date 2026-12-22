@@ -26018,6 +26018,20 @@ function lipGeometry(lip){
  const rgb=ink==='#fff'?[255,255,255]:ink.slice(1).match(/../g).map(c=>parseInt(c,16))
  return {seam:shape==='flat'?'M-7 48Q0 45 7 48':seam?'M'+seam:'',offset,points,weight:+weight*Math.sqrt(sx*sy),bias,span,rgb,dark:dark==='1',shape}
 }
+// One drawing per expression: half width, corner y, upper/lower centre y,
+// then how the upper and lower lips curve (x of first control, y weight).
+function mouthShape(w,c,top,bottom,xt,kt,xb,kb){
+ const u=c+(top-c)*kt,d=c+(bottom-c)*kb
+ return contour([-w,c],[[-w*xt,u,-w*.36,top,0,top],[w*.36,top,w*xt,u,w,c]],
+  [[w*xb,d,w*.52,bottom,0,bottom],[-w*.52,bottom,-w*xb,d,-w,c]])
+}
+const mouthKeys={
+ smile:mouthShape(14,45,51,53.6,.72,.75,.74,.75),
+ grin:mouthShape(19,43,46.5,59,.7,.8,.94,.55),
+ laugh:mouthShape(22,40.5,43,62.4,.6,.6,1,.6),
+ sad:mouthShape(11,54,48,51,.7,.75,.72,.75),
+ oh:mouthShape(7,51,43,59,1,.55,1,.55)
+}
 function mouth(j,p,a,energy){
  const {points,weight,bias,span,rgb,dark,shape}=j.identity
  const t=energy<.72?energy:mix(energy,1,ramp(energy,.72,.93))
@@ -26038,16 +26052,15 @@ function mouth(j,p,a,energy){
  const y=mix(top-size*bend,(top+bottom)/2,circle)
  const l=x-width,r=x+width,left=y-skew*.5,right=y+skew*.5
  if(t){
-  const rim=width*(.48-.38*open-.1*circle)
-  const roll=(bottom-top)*(.04+.236*circle)
-  const shoulder=width*(.36+.19*circle)
-  // A closed smile has identical upper/lower curves. Jaw travel unfurls
-  // the lower rim and rolls the upper corners into the rounded O.
-  const lip=contour([l,left],[
-   [l+rim*.5,left+size*bend*.48*(1-open)-roll,x-shoulder,top-skew*.17,x,top],
-   [x+shoulder,top+skew*.17,r-rim*.5,right+size*bend*.48*(1-open)-roll,r,right]],[
-   [r-rim*.5,right+size*bend*.48*(1-open)+(bottom-top)*(.47-.194*circle),x+shoulder+skew*.32*open,bottom+skew*.17,x,bottom],
-   [x-shoulder+skew*.32*open,bottom-skew*.17,l+rim*.5,left+size*bend*.48*(1-open)+(bottom-top)*(.47-.194*circle),l,left]])
+  // Authored key shapes with matching segments, blended by expression.
+  const sad=ramp(concern,.15,.8)
+  const laugh=ramp(a.joy,.45,1)*ramp(depth,4,9)
+  const grin=ramp(depth,.6,4)
+  let key=mouthKeys.smile
+  for(const [name,w] of [['grin',grin],['laugh',laugh],['sad',sad],['oh',circle]])
+   if(w)key=key.map((v,i)=>mix(v,mouthKeys[name][i],w))
+  const wide=mix(.9,1.1,clamp((a.width-7)/9))
+  const lip=key.map((v,i)=>i%2?mid+size*(v-50.2)+skew*.5*key[i-1]/22:x+size*v*wide)
   outline=points.map((v,i)=>mix(v,lip[i],t))
  }
  const d='M'+outline.slice(0,2).map(round).join(' ')+'C'+outline.slice(2).map(round).join(' ')+'Z'
@@ -26061,12 +26074,12 @@ function mouth(j,p,a,energy){
  put(j.lip,'stroke-width',seam?j.lip.dataset.weight:round(thickness))
  opacity(j.lipDetail,1-ramp(t,0,.28))
  put(j.lipDetail,'clip-path',['laugh','grin','teeth'].includes(shape)?'url(#'+j.lipMask.parentNode.id+')':'none')
- const edge=top+Math.min(4.4*size,(bottom-top)*.36)*clamp(a.teeth,0,1.8)
- const inset=width*.84
- path(j.teeth,'M'+round(x-inset)+' 30H'+round(x+inset)+'V'+round(edge-1.4+skew*.24)+
-  'Q'+round(x)+' '+round(edge+2.2)+' '+round(x-inset)+' '+round(edge-1.4-skew*.24)+'Z')
+ const [lx,ly,tx,ty,rx,ry,by]=[0,1,12,13,24,25,37].map(i=>outline[i])
+ const bite=Math.min(4.6*size,Math.max(0,by-ty)*.34)*clamp(a.teeth,0,1.8)
+ path(j.teeth,'M'+round(lx)+' 25H'+round(rx)+'V'+round(ry+bite)+
+  'Q'+round(tx)+' '+round(2*ty-(ly+ry)/2+bite)+' '+round(lx)+' '+round(ly+bite)+'Z')
  opacity(j.teeth,t*ramp(a.teeth,0,.55)*ramp(depth,1.4,4))
- tf(j.tongue,shift(x-width*.23,bottom+.6)+scale(width*.75,Math.max(.1,(bottom-top)*.48)))
+ tf(j.tongue,shift(tx,by+.6)+scale((rx-lx)*.34,Math.max(.1,(by-ty)*.48)))
  opacity(j.tongue,t*clamp(a.tongue)*ramp(depth,2.6,5))
 }
 function poseRig(j,p,a,breath,strength,trail){
