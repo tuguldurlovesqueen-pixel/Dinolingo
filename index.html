@@ -25619,16 +25619,6 @@ cue('thinking',2,{
  dip:[0,0,.17,.8,.56,-1.35,1.94,-1,2.2,.35,2.47,0],
  weight:[.15,0,.72,-1.7,1.87,-1.45,2.5,0],shrug:[.19,0,.58,1.45,2.21,0]
 })
-cue('laugh',3,{
- smirk:[0,0,.09,1,.2,0,1.51,0],
- joy:[0,0,.11,.25,.3,.9,1.1,.95,1.3,.5,1.51,0],
- width:[0,0,.2,11,.55,14,1.3,11,1.51,0],bend:[0,0,.2,5,1.3,4,1.51,0],
- open:[0,0,.19,0,.32,4,.48,12,.55,12,.68,5.5,.82,8.5,1,2.5,1.2,0,1.51,0],
- teeth:[0,0,.3,1,1.05,1,1.25,0,1.51,0],tongue:[0,0,.45,1,.9,.8,1.1,0,1.51,0],
- cheek:[0,0,.22,.4,.46,.8,1.15,.6,1.51,0],squint:[0,0,.28,0,.45,1,.92,.95,1.15,.2,1.51,0],
- brow:[0,0,.16,.8,.5,1,1.1,.5,1.51,0],
- dip:[0,0,.18,1,.48,-1.4,.68,.4,.82,-.8,1.1,.3,1.51,0],shrug:[0,0,.45,1.6,.68,.4,.82,1.1,1.51,0]
-})
 cue('greeting',3,{
  width:[.08,0,.33,13,.59,16,1.48,14,2,0],bend:[.07,0,.29,4.8,1.67,4,2,0],
  cheek:[.16,0,.43,.62,1.44,.72,1.91,0],teeth:[.18,0,.44,.94,1.35,.78,1.6,0],tongue:[.22,0,.5,.96,1.5,0],
@@ -25677,7 +25667,8 @@ expression('gentle',[10,3.6,0,0,0,-1.6],[.45,.24,.17,.14,.36],[2.7,.6,-.8])
 expression('friendly',[13,3.9,6,.73,.5,-.8],[.86,.09,.05,.21,.48],[-3,-.62,-1])
 expression('wide',[18,6.7,0,0,0,.3],[.49,0,.1,.36,.9],[2.1,-1,-1.3])
 expression('grin',[17.6,4.1,8,1,0,-1.1],[1,.24,.14,.41,.89],[3.7,-1,1],{
- teeth:[.13,0,.32,1.82,1,1.72,1.36,0]})
+ grin:[0,0,.12,0,.42,1,1.1,1,1.42,0,1.55,0],
+ open:[0,0,1.55,0],tongue:[0,0,1.55,0],teeth:[0,0,1.55,0]})
 expression('closed',[14,5.4,1,0,0,0],[.75,0,.25,1.25,.98],[-4,1.23,-1])
 expression('wink',[12,4.6,3.8,.65,0,-4],[.65,-.91,.08,.07,.61],[5,1.1,1.5],{
  wink:[.16,0,.29,1,.58,1,.76,0],turn:[0,0,.15,-1.35,.34,6.4,.64,4.9,1.19,0],
@@ -25747,6 +25738,20 @@ function laugh(big){
   tracks.blush=[.22,0,.55,.55,1.1,.43,1.71,0]
   tracks.weight=[.08,0,.32,-.8,.59,1.67,1.13,.8,1.67,0]
   for(const values of Object.values(tracks))for(let i=0;i<values.length;i+=2)values[i]*=1.1
+ }
+ if(!big){
+  // Body tracks follow the 1.51 s face timeline.
+  const end=Math.max(...Object.values(tracks).map(v=>v.at(-2)))
+  for(const v of Object.values(tracks))for(let i=0;i<v.length;i+=2)v[i]*=1.51/end
+  Object.assign(tracks,{
+   smirk:[0,0,.09,1,.2,0,1.51,0],
+   joy:[0,0,.11,.25,.3,.9,1.1,.95,1.3,.5,1.51,0],
+   width:[0,0,.2,11,.55,14,1.3,11,1.51,0],bend:[0,0,.2,5,1.3,4,1.51,0],
+   open:[0,0,.19,0,.32,4,.48,12,.55,12,.68,5.5,.82,8.5,1,2.5,1.2,0,1.51,0],
+   teeth:[0,0,.3,1,1.05,1,1.25,0,1.51,0],tongue:[0,0,.45,1,.9,.8,1.1,0,1.51,0],
+   cheek:[0,0,.22,.4,.46,.8,1.15,.6,1.51,0],squint:[0,0,.28,0,.45,1,.92,.95,1.15,.2,1.51,0],
+   brow:[0,0,.16,.8,.5,1,1.1,.5,1.51,0]
+  })
  }
  cue(big?'joyful':'laugh',3,tracks)
 }
@@ -26106,7 +26111,7 @@ function mouth(j,p,a,energy){
  const low=mix(ty+bite*1.15,by+4,g)
  path(j.teeth,'M'+round(lx)+' 25H'+round(rx)+'V'+round(far)+
   'Q'+round(tx)+' '+round(2*low-(end+far)/2)+' '+round(lx)+' '+round(end)+'Z')
- opacity(j.teeth,t*Math.max(g,ramp(a.teeth,0,.55)*ramp(depth,1.4,4)))
+ opacity(j.teeth,t*Math.max(ramp(g,0,.2),ramp(a.teeth,0,.55)*ramp(depth,1.4,4)))
  tf(j.tongue,shift(tx,by+.6)+scale((rx-lx)*.34,Math.max(.1,(by-ty)*.48)))
  opacity(j.tongue,t*clamp(a.tongue)*ramp(depth,2.6,5))
 }
@@ -26735,7 +26740,7 @@ function Mine({size,fallback}){
  const {p}=useLook()
  return p?h(Portrait,{size,p}):fallback
 }
-const tapChoices=[['laugh',4],
+const tapChoices=[
  ['gentle',11],['wide',3],['grin',10],['excited',2],['chuckle',14],['laugh',15],['joyful',6],
  ['wink',9],['embarrassed',1],['greeting',10],['curious',6],['confident',7],['surprised',6],['thinking',4],['concern',2]
 ]
