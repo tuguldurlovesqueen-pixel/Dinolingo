@@ -25586,7 +25586,7 @@ const profiles=exports.profiles={
  supportive:{tempo:.95,body:.93,face:1.04,rest:1},
  reserved:{tempo:.92,body:.65,face:.83,rest:1.17}
 }
-const neutral=Object.freeze({
+const neutral=Object.freeze({smirk:0,grin:0,
  weight:0,lean:0,lift:0,compress:0,turn:0,dip:0,shrug:0,
  reach:0,both:0,wave:0,wrist:0,
  gazeX:0,gazeY:0,joy:0,open:0,care:0,think:0,surprise:0,
@@ -25618,6 +25618,16 @@ cue('thinking',2,{
  turn:[0,0,.15,-.6,.65,5.2,1.22,4.6,1.75,3.2,2.43,0],
  dip:[0,0,.17,.8,.56,-1.35,1.94,-1,2.2,.35,2.47,0],
  weight:[.15,0,.72,-1.7,1.87,-1.45,2.5,0],shrug:[.19,0,.58,1.45,2.21,0]
+})
+cue('laugh',3,{
+ smirk:[0,0,.09,1,.2,0,1.51,0],
+ joy:[0,0,.11,.25,.3,.9,1.1,.95,1.3,.5,1.51,0],
+ width:[0,0,.2,11,.55,14,1.3,11,1.51,0],bend:[0,0,.2,5,1.3,4,1.51,0],
+ open:[0,0,.19,0,.32,4,.48,12,.55,12,.68,5.5,.82,8.5,1,2.5,1.2,0,1.51,0],
+ teeth:[0,0,.3,1,1.05,1,1.25,0,1.51,0],tongue:[0,0,.45,1,.9,.8,1.1,0,1.51,0],
+ cheek:[0,0,.22,.4,.46,.8,1.15,.6,1.51,0],squint:[0,0,.28,0,.45,1,.92,.95,1.15,.2,1.51,0],
+ brow:[0,0,.16,.8,.5,1,1.1,.5,1.51,0],
+ dip:[0,0,.18,1,.48,-1.4,.68,.4,.82,-.8,1.1,.3,1.51,0],shrug:[0,0,.45,1.6,.68,.4,.82,1.1,1.51,0]
 })
 cue('greeting',3,{
  width:[.08,0,.33,13,.59,16,1.48,14,2,0],bend:[.07,0,.29,4.8,1.67,4,2,0],
@@ -25743,7 +25753,7 @@ function laugh(big){
 laugh(false)
 laugh(true)
 const random=(min,max)=>min+Math.random()*(max-min)
-const faceKeys=['joy','open','care','think','surprise','brow','arch','squint','blink','width','bend','teeth','tongue','skew','cheek','wink','lid','blush','roundness']
+const faceKeys=['smirk','grin','joy','open','care','think','surprise','brow','arch','squint','blink','width','bend','teeth','tongue','skew','cheek','wink','lid','blush','roundness']
 const rests=['waiting','listening','waiting','relaxed','waiting','listening','shy','sleepy']
 function director(studio){
  const pose={...neutral}
@@ -26018,23 +26028,32 @@ function lipGeometry(lip){
  const rgb=ink==='#fff'?[255,255,255]:ink.slice(1).match(/../g).map(c=>parseInt(c,16))
  return {seam:shape==='flat'?'M-7 48Q0 45 7 48':seam?'M'+seam:'',offset,points,weight:+weight*Math.sqrt(sx*sy),bias,span,rgb,dark:dark==='1',shape}
 }
-// One drawing per expression: half width, corner y, upper/lower centre y,
-// then how the upper and lower lips curve (x of first control, y weight).
-function mouthShape(w,c,top,bottom,xt,kt,xb,kb){
- const u=c+(top-c)*kt,d=c+(bottom-c)*kb
- return contour([-w,c],[[-w*xt,u,-w*.36,top,0,top],[w*.36,top,w*xt,u,w,c]],
-  [[w*xb,d,w*.52,bottom,0,bottom],[-w*.52,bottom,-w*xb,d,-w,c]])
+// One drawing per expression: left corner, right corner, upper and lower
+// centre (x,y), then how far each lip carries its corner direction.
+function mouthShape([lx,ly],[rx,ry],[tx,ty],[bx,by],xt,kt,xb,kb){
+ const c=(x,y,cx,cy,k,w)=>[cx+(x-cx)*k,y+(cy-y)*w]
+ return contour([lx,ly],[[...c(lx,ly,tx,ty,xt,kt),...c(tx,ty,tx,ty,1,0).map((v,i)=>i?v:tx+(lx-tx)*.36),tx,ty],
+  [tx+(rx-tx)*.36,ty,...c(rx,ry,tx,ty,xt,kt),rx,ry]],
+  [[...c(rx,ry,bx,by,xb,kb),bx+(rx-bx)*.52,by,bx,by],[bx+(lx-bx)*.52,by,...c(lx,ly,bx,by,xb,kb),lx,ly]])
 }
 const mouthKeys={
- smile:mouthShape(14,45,51,53.6,.72,.75,.74,.75),
- grin:mouthShape(19,43,46.5,59,.7,.8,.94,.55),
- laugh:mouthShape(22,40.5,43,62.4,.6,.6,1,.6),
- sad:mouthShape(11,54,48,51,.7,.75,.72,.75),
- oh:mouthShape(7,51,43,59,1,.55,1,.55)
+ smirk:mouthShape([-9,52],[13,45],[1,51],[1,53.4],.8,.7,.8,.7),
+ smile:mouthShape([-12,46],[12,46],[0,53],[0,55.6],.85,.6,.85,.65),
+ grin:mouthShape([-15,44],[17,42],[1,48],[0,57],.8,.6,.82,.6),
+ small:mouthShape([-12,45],[12,44],[0,47.5],[0,58],.75,.7,.95,.55),
+ chuckle:mouthShape([-13,46],[12,44],[-1,48.5],[-1,57],.6,.9,.9,.5),
+ joy:mouthShape([-19,42],[20,40],[0,47],[1,61],.7,.7,.9,.6),
+ laugh:mouthShape([-20,42],[23,36],[0,45],[2,62.4],.6,.7,.92,.65),
+ sad:mouthShape([-11,54],[11,54],[0,47],[0,50],.8,.7,.8,.7),
+ sadopen:mouthShape([-13,56],[13,56],[0,43],[0,52],.7,.8,.7,.8),
+ think:mouthShape([-4,52],[14,49],[6,47.5],[6,51],.7,.7,.8,.7),
+ oh:mouthShape([-5,50],[5,50],[0,44],[0,56],1,.55,1,.55),
+ tall:mouthShape([-8,51],[8,51],[0,41],[0,62],1,.55,1,.55)
 }
 function mouth(j,p,a,energy){
  const {points,weight,bias,span,rgb,dark,shape}=j.identity
- const t=energy<.72?energy:mix(energy,1,ramp(energy,.72,.93))
+ const e=Math.max(energy,clamp(a.smirk),clamp(a.grin))
+ const t=e<.72?e:mix(e,1,ramp(e,.72,.93))
  if(!t&&j.atRest)return
  j.atRest=!t
  let outline=points
@@ -26054,11 +26073,18 @@ function mouth(j,p,a,energy){
  if(t){
   // Authored key shapes with matching segments, blended by expression.
   const sad=ramp(concern,.15,.8)
-  const laugh=ramp(a.joy,.45,1)*ramp(depth,4,9)
-  const grin=ramp(depth,.6,4)
+  const happy=ramp(a.joy,.45,1)
   let key=mouthKeys.smile
-  for(const [name,w] of [['grin',grin],['laugh',laugh],['sad',sad],['oh',circle]])
-   if(w)key=key.map((v,i)=>mix(v,mouthKeys[name][i],w))
+  const to=(name,w)=>{if(w>0)key=key.map((v,i)=>mix(v,mouthKeys[name][i],w))}
+  to('small',ramp(depth,.6,4))
+  to('chuckle',happy*ramp(depth,3,6))
+  to('joy',happy*ramp(depth,6,9))
+  to('laugh',happy*ramp(depth,9,12))
+  to('smirk',clamp(a.smirk))
+  to('grin',clamp(a.grin))
+  to('think',clamp(a.think)*(1-open))
+  to('sad',sad);to('sadopen',sad*ramp(depth,1,5))
+  to('oh',circle);to('tall',circle*ramp(depth,4,9))
   const wide=mix(.9,1.1,clamp((a.width-7)/9))
   const lip=key.map((v,i)=>i%2?mid+size*(v-50.2)+skew*.5*key[i-1]/22:x+size*v*wide)
   outline=points.map((v,i)=>mix(v,lip[i],t))
@@ -26076,9 +26102,11 @@ function mouth(j,p,a,energy){
  put(j.lipDetail,'clip-path',['laugh','grin','teeth'].includes(shape)?'url(#'+j.lipMask.parentNode.id+')':'none')
  const [lx,ly,tx,ty,rx,ry,by]=[0,1,12,13,24,25,37].map(i=>outline[i])
  const bite=Math.min(4.6*size,Math.max(0,by-ty)*.34)*clamp(a.teeth,0,1.8)
- path(j.teeth,'M'+round(lx)+' 25H'+round(rx)+'V'+round(ry+bite)+
-  'Q'+round(tx)+' '+round(2*ty-(ly+ry)/2+bite)+' '+round(lx)+' '+round(ly+bite)+'Z')
- opacity(j.teeth,t*ramp(a.teeth,0,.55)*ramp(depth,1.4,4))
+ const g=clamp(a.grin),end=ly+mix(bite*.5,by-ly+4,g),far=ry+mix(bite*.5,by-ry+4,g)
+ const low=mix(ty+bite*1.15,by+4,g)
+ path(j.teeth,'M'+round(lx)+' 25H'+round(rx)+'V'+round(far)+
+  'Q'+round(tx)+' '+round(2*low-(end+far)/2)+' '+round(lx)+' '+round(end)+'Z')
+ opacity(j.teeth,t*Math.max(g,ramp(a.teeth,0,.55)*ramp(depth,1.4,4)))
  tf(j.tongue,shift(tx,by+.6)+scale((rx-lx)*.34,Math.max(.1,(by-ty)*.48)))
  opacity(j.tongue,t*clamp(a.tongue)*ramp(depth,2.6,5))
 }
@@ -26707,7 +26735,7 @@ function Mine({size,fallback}){
  const {p}=useLook()
  return p?h(Portrait,{size,p}):fallback
 }
-const tapChoices=[
+const tapChoices=[['laugh',4],
  ['gentle',11],['wide',3],['grin',10],['excited',2],['chuckle',14],['laugh',15],['joyful',6],
  ['wink',9],['embarrassed',1],['greeting',10],['curious',6],['confident',7],['surprised',6],['thinking',4],['concern',2]
 ]
