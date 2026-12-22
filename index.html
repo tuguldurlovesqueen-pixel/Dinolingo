@@ -2420,6 +2420,49 @@ transition:translate .15s ease-out,box-shadow .15s ease-out,filter .15s}
 .rankStats small{font-size:11px}.rankStats strong{font-size:18px}.rankJoin{flex-direction:column;text-align:center;gap:10px;padding:20px 14px}
 .rankBoard{padding:14px}.rankSelect{gap:7px}.rankSelect select{width:100%}
 }
+.leagueV2{width:100%;max-width:760px;grid-template-columns:minmax(0,1fr);--sub:#51645a;--up:#257514;--stay:#865900;--down:#bb303b;--blue:#076b9e}
+[data-theme=dark] .leagueV2{--sub:#b9cfc7;--up:#a1e876;--stay:#ffcf63;--down:#ff919b;--blue:#67ceff}
+.leagueV2 .rankBoard{min-width:0}
+.leagueV2 .badgeStrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(3px,1vw,12px);margin-bottom:20px}
+.badgeStrip button{display:grid;justify-items:center;align-content:center;position:relative;gap:7px;min-width:0;border:2px solid transparent;border-radius:17px;padding:10px 0;font-size:clamp(11px,2vw,15px);font-weight:850;background:none;color:var(--ink);cursor:pointer}
+.badgeStrip button[aria-pressed=true],.badgeStrip button:hover,.leagueV2 .self{background:#1cb0f61a;border-color:#1cb0f6}
+.badgeStrip button[aria-pressed=true]{box-shadow:0 3px #159bd6;color:var(--blue)}
+.badgeStrip img{width:clamp(32px,8vw,63px);height:auto;display:block}
+.badgeStrip i{position:absolute;top:5px;right:6%;color:white;background:#328411;border:2px solid var(--surface);font:900 13px/19px system-ui;border-radius:50%;width:23px;box-sizing:border-box}
+.leagueV2 :is(button,select,summary):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.leagueTitle,.leagueTitle b,.leagueMeta,.leagueAction,.zoneStats,.leagueV2 .prizeEstimate span,.lastWeek span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.leagueTitle,.leagueMeta,.leagueAction{justify-content:space-between}
+.leagueTitle h1{color:var(--ink);font-size:clamp(24px,4vw,32px);line-height:1.15;margin:0}
+.leagueTitle b,.leagueTitle select{background:#1cb0f615;border-radius:12px;padding:6px 10px;color:var(--blue);font-weight:850}
+.leagueTitle select{min-height:40px;background:var(--surface);border:2px solid var(--line)}
+.leagueMeta{font-size:13px;font-weight:700;color:var(--sub);margin:8px 0 0}
+.leagueV2 summary{cursor:pointer;font-size:14px;font-weight:800;color:var(--blue);padding:10px 0}
+.leagueV2 .lastWeek{padding:0 14px}
+.leagueV2 section p{color:var(--sub);font-size:14px;line-height:1.55;margin:10px 0 0}
+.leagueAction{border-bottom:2px solid var(--line);padding-bottom:15px;margin-bottom:16px;gap:12px}
+.leagueV2 .leagueAction p{margin:0}
+.leagueAction .primary{width:auto;max-width:100%;white-space:normal;font-size:15px}
+.leagueV2 .up{color:var(--up)}.leagueV2 .stay{color:var(--stay)}.leagueV2 .down{color:var(--down)}
+.zoneStats{font-size:13px;font-weight:800;gap:12px;margin:12px 0}
+.leagueV2 .division{display:flex;align-items:center;gap:10px;font-size:14px;margin:20px 0 7px;font-weight:900}
+.leagueV2 .division:before,.leagueV2 .division:after{content:"";flex:1;border-top:2px dashed currentColor;opacity:.55}
+.leagueV2 .weeklyRow{border-color:transparent;margin:0;padding:11px 9px;border-radius:14px}
+.leagueV2 .weeklyRow.self{border-color:#1cb0f6}
+.leagueV2 .weeklyRow+.weeklyRow:not(.self){box-shadow:0 -1px var(--line)}
+.leagueV2 .place{font-size:14px;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;font-weight:900;color:var(--sub)}
+.leagueV2 .medal1{background:#ffda39;color:#714500;box-shadow:0 3px #d69404}
+.leagueV2 .medal2{background:#dfe6f2;color:#44526a;box-shadow:0 3px #9eaec3}
+.leagueV2 .medal3{background:#ffa26b;color:#6f310d;box-shadow:0 3px #c66d3b}
+.leagueV2 .prizeEstimate{color:var(--blue);font-weight:800}
+.leagueV2 .prizeEstimate span{gap:2px}
+@media(max-width:540px){
+.leagueV2 .rankBoard{padding:13px 10px}
+.leagueV2 .badgeStrip button{border-radius:12px;font-size:clamp(10px,2.8vw,14px)}
+.badgeStrip i{right:-5px;top:1px}
+.leagueV2 .weeklyRow{padding:10px 3px;gap:6px;font-size:14px}
+.leagueV2 .leagueMeta{font-size:12px}
+.leagueAction .primary{width:100%}
+}
 </style><style>.mapscene .nodepos.locked,[data-theme=dark] .mapscene .nodepos.locked{--tile:#e0eddc;--rim:#aec9aa;--mark:#799f83;--edge:#f5fbeb}
 .mapscene .nodepos:is(.current,.available){--tile:#63d20e;--rim:#399b12;--mark:white;--edge:#98ec49}
 .mapscene .nodepos.completed{--edge:#ffe679}
@@ -3209,12 +3252,14 @@ const account = (() => {
     appId: "1:980191159621:web:0907c4c7ce2825b0c94a2c"
   };
   const $ = id => document.getElementById(id);
-  let accessMode=null,accessPending=false,previewing=false,accessTimer;
+  let accessChecked=0,accessMode=null,accessPending=false,previewing=false,accessTimer;
   function resumeSite(){
+    const unblocked=mounted&&$('root').hidden;
     $('maintenance').hidden=true;
     $('root').hidden=false;
     $('root').inert=false;
     if(!mounted)enter(accessMode);
+    if(unblocked)dispatchEvent(new Event('dl-resume'));
   }
   async function refreshAccess(){
     if(!accessMode||leaving||accessPending||previewing)return;
@@ -3232,12 +3277,13 @@ const account = (() => {
       if(!response.ok)throw Error();
       const result=await response.json();
       if(leaving||previewing||user&&!same())return;
+      accessChecked=Date.now();
       if(result.allowed===true)resumeSite();
       else maintenance();
     }catch{if(!leaving&&!previewing)maintenance(true)}
     finally{
       accessPending=false;
-      if(!leaving&&!ownerOK())accessTimer=setTimeout(()=>{if(!document.hidden)refreshAccess()},45000);
+      if(!leaving&&!ownerOK())accessTimer=setTimeout(()=>{if(!document.hidden)refreshAccess()},120000+Math.random()*15000);
     }
   }
   function beginGuest(){
@@ -3414,7 +3460,7 @@ const account = (() => {
   });
   function recheck(){
     if(document.hidden||leaving||previewing||!accessMode)return;
-    if(grant)authorize();else refreshAccess();
+    if(grant)authorize();else if(Date.now()-accessChecked>45000||$('root').hidden)refreshAccess();
   }
   window.addEventListener('online',recheck);
   document.addEventListener('visibilitychange',recheck);
@@ -3485,14 +3531,23 @@ const account = (() => {
     const headers={'Content-Type':'application/json'}
     if(user){
       check()
-      if(!['view','join','sync','avatar','saveAvatar'].includes(body.action))throw Error()
+      if(!['view','status','wallet','join','sync','avatar','saveAvatar'].includes(body.action))throw Error()
       headers.Authorization='Bearer '+await user.getIdToken()
     }else if(body.action!=='view')throw Error()
     const r=await fetch('/api/weekly',{method:'POST',cache:'no-store',redirect:'error',headers,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)})
-    if(!r.ok)throw Error()
+    if(!r.ok)throw Object.assign(Error(),{status:r.status})
     const result=await r.json();if(user){check();if(leaving)throw Error()}return result
   }
-  return Object.freeze({dev,read,change,weekly,get isGoogle(){return !!user;},
+  return Object.freeze({dev,read,change,weekly,warn:notice,
+    get ticketKey(){return key('league-ticket')},
+    get queueKey(){return key('xp-batch')},
+    pending(){
+      if(!user)return [];
+      const suffix=':google:'+user.uid;
+      return Object.keys(localStorage).filter(k=>k.startsWith('dl-test-v1:xp-')&&k.endsWith(suffix))
+        .map(k=>k.slice('dl-test-v1:'.length,-suffix.length)).filter(k=>/^xp-[a-f0-9-]{36}$/.test(k));
+    },
+get isGoogle(){return !!user;},
     get email(){return user?.email||''},get label(){return user ? (read('dl-name') || user.displayName || user.email || 'Хэрэглэгч') : 'GUEST';},
     rename(v){const n=String(v||'').trim().slice(0,20);if(!user || !n)return false;change('dl-name',n);dispatchEvent(new CustomEvent('dl-name'));return true;},
     async leave(){
@@ -3792,6 +3847,7 @@ dialog.avStudio{
 @keyframes avCheck{0%{transform:scale(.3)}70%{transform:scale(1.15)}}
 </style>
 <script src="./avatar-v1.js?v=2"></script>
+<script src="./competition-v2.js"></script>
 <script>
 var process={env:{NODE_ENV:"production"}};
 var __defs={"react":function(module,exports,require){/**
@@ -21864,6 +21920,8 @@ const useGame = (0, zustand_1.create)()((0, middleware_1.persist)((set, get) => 
         ...p,
         inventory,
         frozenDays,
+        bonusXP:replay?(p.bonusXP||0):Math.max(0,(p.bonusXP||0)-(p.remoteLessonXP||0)),
+        remoteLessonXP:0,
         lessons: [...p.lessons, {...r,award:replay?0:rules.lessonXP*boost}],
         activity: { ...p.activity, [(0, fixtures_1.localDate)()]: (p.activity[(0, fixtures_1.localDate)()] || 0) + (replay ? 0 : rules.lessonXP * boost) },
       };
@@ -21874,7 +21932,6 @@ const useGame = (0, zustand_1.create)()((0, middleware_1.persist)((set, get) => 
       delete sessions[l.id];
       return {live:{...live,sessions}};
     });
-    dispatchEvent(new Event('dl-rewards'));
   },
 }), {
   name: "dinolingo-v1" ,
@@ -23377,59 +23434,114 @@ function Practice() {
  tile("book","Алдаагаа давтах",n?"Алдсан "+Math.min(n,10)+" асуултаа дахин бодож, тайлбарыг нь уншаарай.":"Одоогоор давтах алдаа алга. Дараагийн хичээлдээ бэлэн үү?",n?"Давтаж эхлэх":"Хичээл рүү очих",n?"/lesson/practice":"/",n+" алдаа"),
  tile("heart","Зүрх нөхөх",full?"Зүрх дүүрсэн байна. Нээлттэй хичээлүүдээсээ дасгал хийж болно.":"Нээлттэй хичээлүүдийн асуултаар дасгал хийж, 1 зүрх нөхөөрэй.",full?"Дасгал хийх":"1 зүрх нөхөх","/lesson/heart-practice",p.hearts+" / "+max)));
 }
+const rankNames=['','Хүрэл','Мөнгө','Алт','Номин','Алмааз']
+const badges=['','bronze','silver','gold','sapphire','diamond']
+const zones={'1':['up','Цол ахих бүс','↑'],'0':['stay','Цолоо хадгалах бүс','•'],'-1':['down','Цол буурах бүс','↓']}
+const mongolTime=new Intl.DateTimeFormat('mn-MN',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Ulaanbaatar'})
 function League(){
- const h=react_1.createElement,art=(name,size)=>h(Art_1.Art,{name,size})
- const [data,set]=react_1.useState(null),[error,fail]=react_1.useState(""),[busy,wait]=react_1.useState(false)
- const [version,reload]=react_1.useReducer(n=>n+1,0)
- react_1.useEffect(()=>{
+ const R=react_1,h=R.createElement,art=(name,size)=>h(Art_1.Art,{name,size})
+ const [choice,pick]=R.useState(null),[data,set]=R.useState(null),[error,fail]=R.useState(''),[busy,wait]=R.useState(false)
+ const [mine,personal]=R.useState(contest.mine),[now,tick]=R.useState(contest.now)
+ const [version,reload]=R.useReducer(n=>n+1,0)
+ const tier=choice?.tier||mine?.tier||1,group=choice?.group||mine?.enrollment?.group||1
+ const selected=data?.tier===tier&&data?.group===group&&data?.end>now?data:null
+ const enrolled=mine?.end>now?mine.enrollment:null
+ const ownGroup=tier===mine?.tier&&group===(enrolled?.group||1)
+ R.useEffect(()=>{
+   const update=()=>personal(contest.mine)
+   const visible=()=>{if(!document.hidden)reload()}
+   const id=setInterval(()=>{if(!document.hidden)tick(contest.now())},15000)
+   document.addEventListener('visibilitychange',visible)
+   window.addEventListener('league-status',update)
+   window.addEventListener('online',visible)
+   window.addEventListener('dl-resume',visible)
+   return ()=>{clearInterval(id);document.removeEventListener('visibilitychange',visible);window.removeEventListener('online',visible);window.removeEventListener('league-status',update)}
+ },[])
+ R.useEffect(()=>{
    let live=true,timer
-   async function read(){
-     let delay=60000
+   async function read(first=false){
+     if(!live||document.hidden||document.getElementById('root').hidden)return
+     let delay=180000
      try{
-       const result=await account.weekly({action:"view"})
-       if(live){set(result);fail("");delay=Math.max(250,Math.min(delay,result.end-result.now))}
-     }catch{if(live){set(null);fail("Чансааг шинэчилж чадсангүй.")}}
-     if(live)timer=setTimeout(()=>{if(!document.hidden)read()},delay)
+       const s=contest.mine
+       const rollover=s&&s.end<=contest.now()
+       const privateData=account.isGoogle&&(!s||rollover||(first&&!choice))?await contest.personal():s
+       if(!live||document.hidden)return
+       if(rollover){pick(null);dispatchEvent(new Event('dl-rewards'))}
+       const current=rollover?null:choice
+       const board=await contest.board(current?.tier||privateData?.tier||1,current?.group||privateData?.enrollment?.group||1)
+       if(!live)return
+       const time=contest.now()
+       tick(time);set(board);fail('')
+       delay=Math.min(board.end-time+500,Math.max(board.stale?30000:5000,board.at+180000-time)+Math.random()*12000)
+     }catch{if(live)fail('Чансааг шинэчилж чадсангүй.')}
+     if(live)timer=setTimeout(read,Math.max(1000,delay))
    }
-   read()
-   const refresh=()=>{if(!document.hidden)reload()}
-   window.addEventListener("dl-score",refresh)
-   document.addEventListener("visibilitychange",refresh)
-   return ()=>{live=false;clearTimeout(timer);window.removeEventListener("dl-score",refresh);document.removeEventListener("visibilitychange",refresh)}
- },[version])
+   const start=setTimeout(()=>read(true),0)
+   return ()=>{live=false;clearTimeout(start);clearTimeout(timer)}
+ },[choice,version])
  async function join(){
-   if(busy||!data||data.joined||!account.isGoogle)return
+   if(busy||!mine?.eligible||enrolled||!ownGroup||mine.w!==selected?.w)return
    wait(true)
-   try{
-    await account.weekly({action:"join",w:data.w})
-    set(null);reload()
-   }catch{fail("Бүртгэж чадсангүй. Чансааг шинэчлээд дахин оролдоорой.")}
+   try{await contest.join();pick(null);reload()}
+   catch{fail('Бүртгэж чадсангүй. Чансааг шинэчлээд дахин оролдоорой.');contest.personal(true).catch(()=>{})}
    finally{wait(false)}
  }
- const rows=data?.rows||[],minutes=data?Math.ceil((data.end-data.now)/60000):0
- const count=data?Math.floor(minutes/1440)+" өдөр "+Math.floor(minutes%1440/60)+" цаг "+minutes%60+" минут үлдлээ":"…"
- return h("div",{className:"studyHub"},
- h("header",{className:"studyCover rankCover"},
- h("div",null,h("small",null,"ЭНЭ ДОЛОО ХОНОГИЙН"),h("h1",null,"Чансаа"),h("b",null,count)),
- h("aside",{"aria-hidden":true},art("cup",145))),
- error&&h("p",{role:"alert"},error," ",h("button",{onClick:()=>reload()},"Шинэчлэх")),
- !data&&!error&&h("p",{role:"status"},"Уншиж байна…"),
- data&&!data.joined&&h("section",{className:"rankJoin"},
-  h("div",null,h("h2",null,"Энэ долоо хоногт оролцох уу?"),
-    h("p",null,account.isGoogle?"Бүртгүүлснээс хойш авсан хичээлийн болон бэлгийн XP-г тооцно. Даваа гараг бүр шинээр бүртгүүлнэ.":"Чансаанд оролцохын тулд Google бүртгэлээрээ нэвтэрнэ үү.")),
-  account.isGoogle&&h("button",{className:"primary",disabled:busy,onClick:join},busy?"Бүртгэж байна…":"Чансаанд оролцох")),
- data?.joined&&h("div",{className:"rankStats"},...[["energy","Энэ долоо хоногт",data.xp],["bolt","Өнөөдөр",data.today]].map(([icon,label,n])=>
- h("div",{key:icon},art(icon,40),h("div",null,h("small",null,label),h("strong",null,n+" XP"))))),
- data&&h("section",{className:"rankBoard"},
- h("h3",null,"Оролцогчид · "+rows.length),
- h("p",{className:"weeklyPrize"},art("gem",22),rows.some(r=>r.amount)?"Эхний 3 байрны шагнал оролцогчдын тооноос хамаарч өөрчлөгдөнө.":"3-аас доошгүй хүн XP авбал эхний 3 байр эрдэнийн чулуугаар шагнуулна."),
- !rows.length&&h("p",null,"Одоогоор оролцогч алга."),
- rows.map(r=>h("div",{key:r.rank,className:"weeklyRow",style:{borderLeftColor:r.me?"#1cb0f6":"var(--line)",background:r.me?"#1cb0f620":""}},
- h("b",null,r.xp&&r.rank<=3?["🥇","🥈","🥉"][r.rank-1]:r.rank),
- h(require("src/avatar").Row,{row:r}),
- h("div",null,h("strong",null,r.name),r.me&&h("small",null," · Таны байр")),
- h("b",null,r.xp+" XP",r.amount>0&&h("small",{className:"prizeEstimate"},"≈ "+r.amount,art("gem",16)))))))
-
+ const rows=selected?.rows||[],minutes=selected?Math.max(0,Math.ceil((selected.end-now)/60000)):0
+ const duration=Math.floor(minutes/1440)+' өдөр '+Math.floor(minutes%1440/60)+' цаг '+minutes%60+' мин'
+ const result=mine?.result
+ const reward=r=>h(R.Fragment,null,r.gems>0&&h('span',null,art('gem',16),r.gems),r.hearts>0&&h('span',null,art('heart',16),r.hearts))
+ const zoneCounts=[1,0,-1].map(move=>({move,n:rows.filter(r=>r.move===move).length})).filter(z=>z.n)
+ function renderRow(r,i){
+   const me=ownGroup&&enrolled?.w===selected.w&&enrolled.seat===r.seat
+   const [kind,label,arrow]=zones[r.move]
+   return h(R.Fragment,{key:r.seat},
+    selected.valid&&rows[i-1]?.move!==r.move&&h('h3',{className:'division '+kind},h('span',null,arrow+'  '+label)),
+    h('div',{className:'weeklyRow'+(me?' self':'')},
+     h('b',{className:'place'+(selected.valid&&r.xp>0?' medal'+r.place:'')},r.place),
+     h(require('src/avatar').Row,{row:r}),
+     h('div',null,h('strong',null,r.name),me&&h('small',null,' · Та')),
+     h('b',null,r.xp+' XP',!!(r.gems||r.hearts)&&h('small',{className:'prizeEstimate',title:'Шагналын тооцоо'},'≈ ',reward(r)))))
+ }
+ return h('div',{className:'studyHub leagueV2'},
+  h('section',{className:'rankBoard leagueHead'},
+   h('nav',{'aria-label':'Цол сонгох',className:'badgeStrip'},badges.slice(1).map((badge,i)=>{
+     const n=i+1,own=mine?.tier===n
+     return h('button',{type:'button',key:badge,'aria-pressed':n===tier,'aria-label':rankNames[n]+(own?' · Таны цол':''),disabled:busy,
+      onClick:()=>pick({tier:n,group:own&&enrolled?enrolled.group:1})},
+      h('img',{src:'./assets/ranks/'+badge+'.svg',alt:''}),h('span',null,rankNames[n]),own&&h('i',{'aria-hidden':true},'✓'))
+   })),
+   h('div',{className:'leagueTitle'},h('h1',null,rankNames[tier]+' цол'),
+    selected&&h('b',null,art('cup',22),rows.length+' / '+selected.capacity)),
+   h('div',{className:'leagueMeta'},
+    selected&&h('strong',null,duration+' үлдлээ'),
+    mine&&h('span',null,'Таны цол · '+rankNames[mine.tier])),
+   selected&&h('details',null,h('summary',null,'Долоо хоногийн дүрэм'),
+    h('p',null,'Даваа гарагийн 00:00 цагаас өмнө (Улаанбаатар) серверт баталгаажсан XP тооцно. Бүртгүүлсний дараа анх удаа дуусгасан хичээл бүр 10 XP. Долоо хоног бүр шинээр бүртгүүлнэ.'),
+    h('p',null,['','Эхний 25% нь цол ахина. Бусад нь цолоо хадгална.','Эхний 25% нь цол ахиж, сүүлийн 25% нь буурна. Бусад нь цолоо хадгална.','Эхний 25% нь цол ахиж, сүүлийн 25% нь буурна. Бусад нь цолоо хадгална.','Эхний хагас нь цол ахиж, бусад нь буурна.','Тэргүүн байр цолоо хадгалж, бусад нь буурна.'][tier]+' Бутархай тоог доош тоймлоно. XP тэнцвэл түрүүлж оноогоо авсан хүн дээгүүр жагсана.'),
+    h('p',null,'3-аас доошгүй хүн XP авбал цол, шагналыг тооцно. 0 XP-тэй хүн цол ахихгүй, шагнал авахгүй. Хоёр долоо хоног дараалан чансааны XP аваагүй бол нэг цол буурна.'),
+    h('p',null,tier===5?'Тэргүүн байр 100 алмааз, 10 зүрх авна.':'Эхний гурван байрны шагнал '+['','40 / 30 / 20','55 / 40 / 30','70 / 55 / 40','85 / 65 / 50'][tier]+' хүртэл алмааз. XP авсан хүний тооноос хамаарна.'+(tier===1?' 1–3-р байр тус бүр 5, 4–10-р байр тус бүр 2 зүрх авна.':''))),
+   selected&&minutes<=30&&h('p',{role:'status'},'Даваа 00:00 (УБ) цагаас өмнө XP-гээ илгээхийн тулд сүлжээнд холбогдоно уу.')),
+  error&&h('div',{role:'alert'},error,' ',h('button',{className:'secondary',onClick:reload},'Шинэчлэх')),
+  !selected&&!error&&h('p',{role:'status'},'Уншиж байна…'),
+  result&&h('details',{className:'lastWeek'},h('summary',null,'Сүүлийн дүн · '+rankNames[result.tier]+' · '+result.place+'-р байр'),
+   h('span',null,new Date(result.w).toLocaleDateString('mn-MN',{timeZone:'Asia/Ulaanbaatar'})+' · '+result.xp+' XP · '+rankNames[result.tier]+' → '+rankNames[result.to]+' ',reward(result))),
+  selected&&h('section',{className:'rankBoard'},
+   h('div',{className:'leagueAction'},
+    !mine?h('p',null,'Оролцохын тулд Google бүртгэлээрээ нэвтэрнэ үү.'):
+    !ownGroup||!mine.eligible?h('p',null,'Зөвхөн үзэх горим · '+rankNames[mine.tier]+' цолтой бүлэгтээ оролцоно.'):
+    enrolled?h('strong',null,'Таны баталгаажсан оноо · '+mine.xp+' XP'):
+    h(R.Fragment,null,h('p',null,'Бүртгүүлсний дараах хичээлийн XP тооцогдоно.'),
+     h('button',{className:'primary',disabled:busy||mine.w!==selected.w,onClick:join},busy?'Бүртгэж байна…':'Чансаанд оролцох'))),
+   h('div',{className:'leagueTitle'},h('h2',null,'Оролцогчид'),
+    selected.groups>1&&h('select',{'aria-label':'Бүлэг сонгох',value:group,disabled:busy,onChange:e=>pick({tier,group:+e.target.value})},
+      Array.from({length:selected.groups},(_,i)=>h('option',{key:i,value:i+1},'Бүлэг '+(i+1)+(enrolled?.tier===tier&&enrolled.group===i+1?' · Та':''))))),
+   h('div',{className:'leagueMeta'},h('span',null,(selected.stale?'Хуучин мэдээлэл · ':'Шинэчилсэн · ')+mongolTime.format(selected.at)),
+    h('span',null,'Дараагийнх ≈ '+mongolTime.format(Math.max(now,selected.at+180000))+' (УБ)')),
+   ownGroup&&enrolled&&!rows.some(r=>r.seat===enrolled.seat)&&h('p',null,'Таны байр дараагийн шинэчлэлтээр харагдана.'),
+   !selected.valid?h('p',{className:'minimum'},'Цол, шагнал тооцохын тулд 3 хүн XP авах шаардлагатай. Одоогоор '+selected.active+' хүн XP авсан.'):
+   h('div',{className:'zoneStats'},zoneCounts.map(({move,n})=>h('span',{key:move,className:zones[move][0]},zones[move][2]+' '+n+' '+(move===1?'ахина':move===0?'хадгална':'буурна')))),
+   rows.length?rows.map(renderRow):h('div',{className:'boardEmpty'},art('cup',56),h('p',null,'Одоогоор оролцогч алга.'))))
 }
 function Quests() {
  const h=react_1.createElement, p=game_1.useGame(game_1.current), claim=game_1.useGame(s=>s.claim);
@@ -23472,10 +23584,18 @@ function Shop(){
  const h=react_1.createElement,G=game_1,p=G.useGame(G.current),spend=G.useGame(s=>s.spend),[bought,setBought]=react_1.useState(false);
  const max=G.rules.maxHearts,price=G.rules.prices[0],full=p.hearts>=max,short=account.dev.flag("gems")?0:price-p.gems;
  const art=(name,size)=>h(Art_1.Art,{name,size});
- function buy(){
+ const [buying,hold]=react_1.useState(false),[issue,problem]=react_1.useState('');
+ async function buy(){
  const before=G.current(G.useGame.getState());
  if((!account.dev.flag("gems")&&before.gems<price)||before.hearts>=max)return;
- spend(0);
+ if(buying)return;
+ hold(true);problem('');
+ try{
+   if(account.isGoogle&&!account.dev.on&&!G.useGame.getState().demo){
+     await require('src/real').refill();
+   }else spend(0);
+ }catch{problem('Худалдан авалтыг баталгаажуулж чадсангүй. Үлдэгдлээ шалгана уу.')}
+ finally{hold(false)}
  setBought(G.current(G.useGame.getState()).hearts===max);
  }
  return h("div",{className:"nshop"},
@@ -23488,7 +23608,7 @@ function Shop(){
  ...Array.from({length:max},(_,i)=>h("span",{key:i,className:i>=p.hearts?"missing":"",style:{animationDelay:i*80+"ms"}},art("heart",48)))),
  h("h3",{role:"status"},full?(bought?"Зүрхээ нөхлөө!":"Бүх зүрх дүүрсэн байна!"):p.hearts+" / "+max+" зүрх"),
  h("p",null,full?(bought?price+" алмааз зарцууллаа.":"Хичээлээ үргэлжлүүлэхэд бэлэн!"):short>0?"Бүх зүрхээ нөхөхөд "+short+" алмааз дутуу байна.":"Бүх зүрхээ нэг дор нөхөөрэй."),
- full?h(router_1.Link,{className:"primary",to:"/"},"Хичээл рүү очих"):short>0?h(router_1.Link,{className:"primary",to:"/quests"},"Алмааз цуглуулах"):h("button",{className:"primary",onClick:buy},"Зүрх нөхөх · "+price+" алмааз")),
+ issue&&h("p",{role:"alert"},issue),full?h(router_1.Link,{className:"primary",to:"/"},"Хичээл рүү очих"):short>0?h(router_1.Link,{className:"primary",to:"/quests"},"Алмааз цуглуулах"):h("button",{className:"primary",onClick:buy,disabled:buying},"Зүрх нөхөх · "+price+" алмааз")),
  h("nav",{"aria-label":"Бусад боломж"},
  ...[[ "book","Дасгал хийж 1 зүрх нөхөх","/lesson/heart-practice"],["chest","Даалгавар биелүүлж алмааз авах","/quests"]].filter((_,i)=>i===0?!full:full||short<=0).map(([icon,label,to])=>h(router_1.Link,{key:to,to},art(icon,40),h("strong",null,label),h(lucide_1.ChevronRight,{size:22})))));
 }
@@ -25182,7 +25302,7 @@ const actorMemory=R.useRef(null);
 const go=Rt.useNavigate(),refill=id==="heart-practice",practice=id==="practice"||refill,lesson=Ls.find(l=>l.id===id),demo=G.useGame(s=>s.demo),p=G.useGame(G.current),mutate=G.useGame(s=>s.mutate),dev=useDev()===2,[peek,setPeek]=R.useState(false);
 const[init]=R.useState(()=>{const live=G.current(G.useGame.getState());const open=lesson&&["available","completed"].includes(P.getLessonAvailability(lesson,Ls,Qs,live).status);
 return{open:practice||open,s:(!practice&&live.sessions?.[id])||{queue:refill?heartPracticeQueue(live):practice?(live.mistakes||[]).filter(qid=>Q[qid]).slice(0,10):lesson?[...lesson.questionIds]:[],first:{},elapsed:0}}});
-const sync="";
+const sync=account.isGoogle&&contest.mine?.enrollment&&contest.mine.end-contest.now()<1800000?"Чансааны XP-г даваа гарагийн 00:00 (УБ) цагаас өмнө сүлжээнд холбогдон илгээнэ үү.":"";
 const[s,setS]=R.useState(init.s),[turn,setTurn]=R.useState(0),q=Q[s.queue[0]];
 const[shown,setShown]=R.useState(q),[a,setA]=R.useState(q?empty(q):[]),[fb,setFb]=R.useState(null),[end,setEnd]=R.useState(null),[pop,setPop]=R.useState(null);
 const at=R.useRef(Date.now()),lock=R.useRef(false);
@@ -25250,7 +25370,9 @@ const wasWrongBefore=(i in s.first)&&s.first[i]===false;
 const isComeback=ok&&wasWrongBefore&&!skip;
 const nextCombo=skip?combo:(ok?{current:combo.current+1,best:Math.max(combo.best,combo.current+1),lastWasWrong:false}:{current:0,best:combo.best,lastWasWrong:true});
 const comboMilestone=!skip&&ok&&Fun.MILESTONES.includes(nextCombo.current)?nextCombo.current:0;
-const n={queue,first,elapsed:s.elapsed+Math.min(Date.now()-at.current,300000)};setS(n);
+const answers={...s.answers};
+if(ok&&!practice&&!dev)answers[i]=a;
+const n={queue,first,answers,elapsed:s.elapsed+Math.min(Date.now()-at.current,300000)};setS(n);
 if(!skip){
   setCombo(nextCombo);
   present({ok,isComeback,comboMilestone,final:!queue.length});
@@ -25266,7 +25388,13 @@ const lose=!ok&&!practice&&!Owner.flag("hearts")&&!Owner.flag("safe");return{...
 if(!queue.length){const all=Object.values(first),correct=all.filter(Boolean).length,r={lessonId:id,finishedAt:new Date().toISOString(),total:all.length,correct,reviewed:all.length-correct,accuracy:Math.round(correct/all.length*100),seconds:Math.round(n.elapsed/1000)};
 const live=G.current(G.useGame.getState()),before=G.stats(live).total;
 const replay=!practice&&live.lessons.some(l=>l.lessonId===id);
-if(!practice&&lesson.questionIds.every(x=>x in first)){G.useGame.getState().finish(lesson,r);mutate(v=>{const ses={...v.sessions};delete ses[id];return{...v,sessions:ses}})}
+if(!practice&&lesson.questionIds.every(x=>x in first)){G.useGame.getState().finish(lesson,r);
+if(!dev&&!demo&&!replay&&account.isGoogle){
+ const proof=lesson.questionIds.map(x=>answers[x]);
+ if(proof.every(v=>v!=null))contest.queue(id,proof,account.read('league-ticket'));
+ else account.warn('Өмнөх хувилбарт эхэлсэн хичээлийн XP зөвхөн төхөөрөмж дээр хадгалагдлаа.');
+}
+mutate(v=>{const ses={...v.sessions};delete ses[id];return{...v,sessions:ses}})}
 let heartAward = 0;
 if(refill)mutate(v=>{
   heartAward = v.hearts < G.rules.maxHearts ? 1 : 0;
@@ -25422,7 +25550,7 @@ function GiftControl(){
    }finally{wait(false)}
  }
  return h('section',{className:'siteControl'},
-  h('h2',null,'Бэлэг илгээх'),h('small',null,'Зөвхөн Developer · Бодит үлдэгдэлд нэмэгдэнэ. Бүртгүүлсэн оролцогчийн XP чансаанд орно.'),
+  h('h2',null,'Бэлэг илгээх'),h('small',null,'Зөвхөн Developer · Бодит үлдэгдэлд нэмэгдэнэ. Бэлгийн XP чансаанд орохгүй.'),
   h('form',{onSubmit:send,className:'giftForm'},
    h('div',{className:'siteRow'},h('input',{type:'email',required:true,'aria-label':'Хүлээн авагч',value:email,placeholder:'name@gmail.com',disabled:busy,onChange:e=>setEmail(e.target.value)}),B('Өөртөө',()=>setEmail(account.email),{disabled:busy})),
    h('div',{className:'giftKinds'},Object.entries(rewardsList).map(([k,[title,name]])=>B([h(require('src/Art').Art,{key:k,name,size:30}),title],()=>choose(k),{key:k,disabled:busy,'aria-pressed':kind===k}))),
@@ -25430,59 +25558,97 @@ function GiftControl(){
    h('button',{className:'sendGift',type:'submit',disabled:busy},busy?'Илгээж байна…':'Бэлэглэх')),
   h('small',{role:'status'},msg));
 }
+// Serialize immediate debits, notification acknowledgments and wallet refreshes.
+// XP submission has a separate queue and cannot fund a purchase.
+let walletWork=Promise.resolve();
+function walletTask(fn){
+ const run=walletWork.then(fn,fn);
+ walletWork=run.catch(()=>{});
+ return run;
+}
+function reconcile(result,debit){
+ const live=G.useGame.getState().live;
+ const debits=(live.debits||[]).filter(d=>d.id!==debit?.id);
+ const next={...live,debits,wallet:{...live.wallet}};
+ const local=live.lessons.some(l=>l.lessonId==='test-u1-l1');
+ next.remoteLessonXP=local?0:result.earned;
+ next.bonusXP=Math.max(0,result.xp-(local?result.earned:0));
+ for(const k of ['hearts','gems']){
+   const remaining=Math.max(0,result[k]-debits.reduce((s,d)=>s+d[k],0));
+   next[k]=Math.max(0,live[k]-(live.wallet?.[k]||0))+remaining;
+   next.wallet[k]=remaining;
+ }
+ if(debit?.refill){
+   next.gems=Math.max(0,next.gems-(G.rules.prices[0]-debit.gems));
+   next.hearts=Math.max(next.hearts,G.rules.maxHearts+next.wallet.hearts);
+   next.inventory={...live.inventory,0:(live.inventory[0]||0)+1};
+   delete next.purchase;
+ }
+ G.useGame.setState({live:next});
+ if(Owner.on)Owner.update(v=>({...v,hearts:Math.max(0,v.hearts+next.hearts-live.hearts),gems:Math.max(0,v.gems+next.gems-live.gems),bonusXP:next.bonusXP}));
+}
+async function confirmRefill(debit){
+ try{
+   const result=await account.weekly({action:'wallet',debit});
+   reconcile(result,debit);
+ }catch(e){
+   if(e.status===409){
+     G.useGame.setState(s=>({live:{...s.live,purchase:null}}));
+     dispatchEvent(new Event('dl-rewards'));
+   }
+   throw e;
+ }
+}
+exports.refill=()=>walletTask(async()=>{
+ const p=G.useGame.getState().live,price=G.rules.prices[0];
+ if(p.hearts>=G.rules.maxHearts||p.gems<price)throw Error();
+ const debit=p.purchase||{id:crypto.randomUUID(),refill:true,gems:Math.min(price,p.wallet?.gems||0),hearts:0};
+ if(!p.purchase)G.useGame.setState({live:{...p,purchase:debit}});
+ await confirmRefill(debit);
+});
 exports.GiftInbox=function GiftInbox(){
  const [gift,show]=R.useState(null),modal=R.useRef(null);
  R.useEffect(()=>{
   if(!account.isGoogle)return;
-  let busy=false,again=false,open=false,alive=true;
-  async function sync(){
-   if(!alive||document.hidden||document.getElementById('root').hidden)return;
-   if(busy){again=true;return}
-   busy=true;
-   try{
-    const p=G.useGame.getState().live,debit=p.debits?.[0],seen=new Set(),lessons=[];
-    for(const l of p.lessons){
-     if(seen.has(l.lessonId))continue;
-     seen.add(l.lessonId);
-     const day=require('src/preview/fixtures').localDate(new Date(l.finishedAt));
-     lessons.push({id:l.lessonId,at:l.finishedAt,xp:l.award||((p.activity[day]||0)>=20?20:10)});
+  let alive=true,open=false,last=0,retry,attempts=0,ack,starting=true;
+  const stop=contest.start();
+  function sync(){
+   return walletTask(async()=>{
+    if(!alive||!navigator.onLine||document.getElementById('root').hidden)return;
+    try{
+      clearTimeout(retry);
+      const p=G.useGame.getState().live;
+      if(p.purchase)await confirmRefill(p.purchase);
+      const debit=p.debits?.[0];
+      const result=await account.weekly({action:'wallet',notify:!open,ack,debit,status:starting&&location.hash!=='#/league'});
+      if(!alive)return;
+      last=Date.now();starting=false;ack=undefined;attempts=0;
+      if(result.status)contest.remember(result.status);
+      reconcile(result,debit);
+      if(result.notice){open=true;show(result.notice)}
+      if(G.useGame.getState().live.debits?.length)setTimeout(sync,0);
+    }catch{
+      if(alive&&attempts<5)retry=setTimeout(sync,5000*2**attempts++);
     }
-    const result=await account.weekly({action:'sync',notify:!open,lessons,debit});
-    if(!alive)return;
-    if(result.notice){open=true;show(result.notice)}
-    const live=G.useGame.getState().live;
-    const debits=(live.debits||[]).filter(d=>d.id!==debit?.id);
-    const next={...live,debits,bonusXP:Math.max(0,result.xp-lessons.reduce((s,l)=>s+l.xp,0))};
-    for(const k of ['hearts','gems']){
-     const remaining=Math.max(0,result[k]-debits.reduce((s,d)=>s+d[k],0));
-     next[k]=live[k]-(live.wallet?.[k]||0)+remaining;
-     next.wallet={...next.wallet,[k]:remaining};
-    }
-    if(debit||next.bonusXP!==live.bonusXP||next.hearts!==live.hearts||next.gems!==live.gems){
-     G.useGame.setState({live:next});
-     if(Owner.on)Owner.update(v=>({...v,hearts:Math.max(0,v.hearts+next.hearts-live.hearts),gems:Math.max(0,v.gems+next.gems-live.gems),bonusXP:next.bonusXP}));
-    }
-    if(debits.length)again=true;
-    if(result.notice||p!==live||next.bonusXP!==(live.bonusXP||0))dispatchEvent(new Event('dl-score'));
-   }catch{console.warn('Dinolingo: бэлэг, XP-г дахин синк хийнэ.')}
-   finally{busy=false;if(again){again=false;setTimeout(sync,100)}}
+   });
   }
-  function close(){open=false;sync()}
-  const timer=setInterval(sync,30000),start=setTimeout(sync,0);
-  const events=['dl-rewards','online','focus'];
+  function close(e){open=false;ack=e.detail;sync()}
+  function resume(){if(!document.hidden&&Date.now()-last>120000)sync()}
+  const start=setTimeout(sync,0);
+  const events=['dl-rewards','online','dl-resume'];
   events.forEach(k=>window.addEventListener(k,sync));
   window.addEventListener('gift-closed',close);
-  document.addEventListener('visibilitychange',sync);
-  return ()=>{alive=false;clearTimeout(start);clearInterval(timer);events.forEach(k=>window.removeEventListener(k,sync));window.removeEventListener('gift-closed',close);document.removeEventListener('visibilitychange',sync)};
+  document.addEventListener('visibilitychange',resume);
+  return ()=>{alive=false;stop();clearTimeout(start);clearTimeout(retry);events.forEach(k=>window.removeEventListener(k,sync));window.removeEventListener('gift-closed',close);document.removeEventListener('visibilitychange',resume)};
  },[]);
  R.useEffect(()=>{if(gift)modal.current.showModal()},[gift]);
  if(!gift)return null;
  const [,name,color]=rewardsList[gift.kind];
- function dismiss(){show(null);dispatchEvent(new Event('gift-closed'))}
+ function dismiss(){show(null);dispatchEvent(new CustomEvent('gift-closed',{detail:gift.sequence}))}
  return h('dialog',{ref:modal,role:'dialog',className:'giftDialog','aria-labelledby':'congrats',onCancel:dismiss},
    h('div',{className:'giftArt','aria-hidden':true},h('span',null,'✦'),h(require('src/Art').Art,{name,size:108}),h('span',null,'✦')),
    h('h2',{id:'congrats'},'Баяр хүргэе!'),
-   gift.source==='weekly'?h('p',null,'Та долоо хоногийн чансаанд ',h('b',{style:{color:'#ffce26'}},gift.rank+'-р байр'),' эзэлж, ',h('b',{style:{color}},rewardText(gift.kind,gift.amount)),' авлаа!'):
+   gift.source==='weekly'?h('p',null,'Та долоо хоногийн чансаанд ',h('b',{style:{color:'#ffce26'}},gift.rank+'-р байр'),' эзэлж, ',h('b',{style:{color}},rewardText(gift.kind,gift.amount)+(gift.gems&&gift.hearts?' + '+rewardText('hearts',gift.hearts):'')),' авлаа!'):
    h('p',null,'Developer ',h('b',{style:{color:'#91df37'}},'JustTugo'),' танд ',h('br'),h('b',{style:{color}},rewardText(gift.kind,gift.amount)),' бэлэглэлээ!'),
    h('button',{onClick:dismiss},'АВАХ'));
 };
@@ -26097,7 +26263,8 @@ async function save(p){
 }
 load()
 window.addEventListener('storage',event=>{if(!account.isGoogle&&event.key===guestKey)load()})
-document.addEventListener('visibilitychange',()=>{if(account.isGoogle&&!document.hidden)load()})
+let lastPortraitCheck=Date.now()
+document.addEventListener('visibilitychange',()=>{if(account.isGoogle&&!document.hidden&&Date.now()-lastPortraitCheck>300000){lastPortraitCheck=Date.now();load()}})
 const snapshot=()=>state
 const useLook=()=>R.useSyncExternalStore(subscribe,snapshot)
 function Mine({size,fallback}){
@@ -26133,8 +26300,7 @@ function RankedPortrait({p}){
  return h('span',{ref,style:{width:36,height:36}},visible&&h(Portrait,{p}))
 }
 exports.Row=({row})=>{
- const fallback=valid(row.look)?h(RankedPortrait,{p:read(row.look)}):row.avatar?h('img',{src:row.avatar,loading:'lazy',alt:'',referrerPolicy:'no-referrer'}):h('b',{className:'initial'},row.name[0])
- return row.me?h(Mine,{fallback}):fallback
+ return valid(row.look)?h(RankedPortrait,{p:read(row.look)}):h('b',{className:'initial'},row.name[0])
 }
 exports.parts={Portrait,colors,keys,limits,save}
 },
