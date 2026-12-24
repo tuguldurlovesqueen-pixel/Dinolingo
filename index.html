@@ -3083,6 +3083,45 @@ main:has(.map-dock) .resume,main:has(.map-dock) .learnheading{margin-bottom:8px}
  .map-dock .unitsteps{margin-top:2px}
 }
 </style>
+<style>
+/* Frame enables these variants only on pointer-driven desktops. */
+.frame[data-desktop] .side{overflow-y:auto;overflow-x:hidden;padding-inline:14px}
+.frame[data-desktop] .side>.ownerToggle{align-self:center;margin:0 auto 12px;font-size:11px;background:none;border:0;box-shadow:none;padding:0;min-height:24px}
+.frame[data-desktop] .side>.logo{max-width:90%;margin-inline:auto}
+.frame[data-desktop] .side>.logo:has(+.ownerToggle){margin-bottom:4px}
+.frame[data-desktop] .navSwitch{justify-self:center}
+.frame[data-desktop] .sidebottom{padding-top:12px}
+.frame[data-desktop] .resourceRail{display:grid;gap:16px;min-width:0}
+.frame[data-desktop] .statsbar{width:100%;margin:0;justify-content:space-around;gap:4px;flex-wrap:wrap}
+.frame[data-desktop] .statsbar button{font-size:clamp(18px,1.3vw,22px);gap:8px;padding:4px;font-weight:800;overflow-wrap:anywhere}
+.frame[data-desktop] .stat-icon{width:32px;height:32px}
+.frame[data-desktop=learn] .bodygrid{padding:38px 2vw 70px 2.6vw;gap:24px;grid-template-columns:minmax(0,1fr) clamp(282px,20.5vw,350px)}
+.frame[data-desktop=learn] .resourceRail{gap:14px;position:sticky;top:18px}
+.frame[data-desktop=learn] .dashboard{position:static}
+.frame[data-desktop=learn] main{padding-top:18px}
+.frame[data-desktop=learn] .map-dock{margin:0 2px 16px}
+.frame[data-desktop=learn] .map-dock .unitbanner{padding-block:15px}
+.frame[data-desktop=shop] .bodygrid{max-width:1440px;padding:clamp(32px,7.4vh,70px) 18px 50px;gap:18px;grid-template-columns:minmax(0,1fr) min(39%,550px)}
+.frame[data-desktop=shop] .statsbar{background:var(--surface);border:2px solid var(--line);border-radius:20px;min-height:58px}
+.frame[data-desktop=shop] .shopPortrait{width:100%;height:auto;object-fit:contain;border-radius:26px}
+.frame[data-desktop=shop] .nshop{max-width:none;container-type:inline-size}
+.frame[data-desktop=shop] :is(.refill,.cosStore){padding:clamp(14px,2.5cqw,22px);box-shadow:none}
+.frame[data-desktop=shop] :is(.nrow h2,.refill h3){font-size:clamp(20px,3cqw,26px)}
+.frame[data-desktop=shop] .nlife{padding:12px 0}
+.frame[data-desktop=shop] .nlife span{width:clamp(46px,7cqw,60px)}
+.frame[data-desktop=shop] .nlife img{width:100%;height:auto}
+.frame[data-desktop=shop] .refill p,.frame[data-desktop=shop] .cosStore>p{font-size:clamp(16px,2.25cqw,20px)}
+.frame[data-desktop=shop] .refill .primary{width:min(435px,100%);min-height:52px;font-size:20px;margin-top:6px}
+.frame[data-desktop=shop] .cosShelf{gap:1.5cqw;margin:18px 0}
+.frame[data-desktop=shop] .cosShelf button{padding:16px 4px;min-width:0;font-size:clamp(14px,2cqw,18px)}
+.frame[data-desktop=shop] .cosShelf .coinValue{width:90%;min-height:40px}
+.frame[data-desktop=shop] .cosStore>.cosEdit{min-height:50px;font-size:20px}
+@media(min-width:1280px){
+ .frame[data-desktop]:not(.collapsed){--sidebar:clamp(236px,14.6vw,256px)}
+ .frame[data-desktop]:not(.collapsed) .side>.logo:has(+.ownerToggle){width:calc(100% - 60px);margin:0 0 42px}
+ .frame[data-desktop]:not(.collapsed) .side>.ownerToggle{position:absolute;right:12px;top:39px}
+}
+</style>
 </head>
 <body><dialog id="installDino" aria-labelledby="installHeading">
 <button class="iconbtn ix" aria-label="Хаах">×</button>
@@ -23517,14 +23556,29 @@ function StatsBar({phone=false}) {
     )
   );
 }
+const desktopQuery = matchMedia("(min-width:1200px) and (hover:hover) and (pointer:fine)");
+function subscribeDesktop(update) {
+  desktopQuery.addEventListener("change",update);
+  return () => desktopQuery.removeEventListener("change",update);
+}
+const DesktopLayout = exports.DesktopLayout = react_1.createContext(false);
+const shopArtwork = exports.shopArtwork = "./assets/8ad87c0046eb0bf9599f.webp";
+function ShopPortrait(){
+  return react_1.createElement("img", {className:"shopPortrait", width:1122, height:1402,
+    src:shopArtwork, alt:"Нандиа дэлгүүрт"});
+}
+
 function Frame() {
   const phone = usePhone();
   usePhoneChrome(phone);
   const path = (0, router_1.useLocation)().pathname;
   const index = routes.indexOf(path);
   const demo = (0, game_1.useGame)((s) => s.demo);
+  const wide = react_1.useSyncExternalStore(subscribeDesktop, () => desktopQuery.matches);
+  const desktop = wide && (index===0 || index===4);
   const [collapsed, setCollapsed] = (0, react_1.useState)(false);
   return (0, jsx_runtime_1.jsxs)("div", {
+    "data-desktop": desktop ? (index===0 ? "learn" : "shop") : undefined,
     className: "frame " + (collapsed ? "collapsed" : "") + (phone ? (index === 0 ? " phone phone-learn" : " phone") : ""),
     children: [
       (0, jsx_runtime_1.jsxs)("aside", {
@@ -23537,6 +23591,7 @@ function Frame() {
               src: "./assets/625e75feb2ead58de160.png"
           }),
         }),
+        desktop && react_1.createElement(require("src/real").Toggle,{plain:true}),
         (0, jsx_runtime_1.jsx)("nav", {
           "aria-label": mn_1.t.navLabel,
           children: routes.slice(0, 6).map((url, i) => (0, jsx_runtime_1.jsxs)(router_1.NavLink, {
@@ -23547,6 +23602,9 @@ function Frame() {
         (0, jsx_runtime_1.jsxs)("div", {
           className: "sidebottom",
           children: [
+            desktop && react_1.createElement("button", {type:"button",className:"iconbtn navSwitch",
+              onClick:()=>setCollapsed(!collapsed),title:mn_1.t.navLabel,"aria-label":mn_1.t.navLabel},
+              react_1.createElement(lucide_1.PanelLeft,{size:21})),
             (0, jsx_runtime_1.jsxs)(router_1.NavLink, {
               to: "/settings", title: mn_1.t.settings,
               children: [(0, jsx_runtime_1.jsx)(Art_1.Art, { name: "settings", size: 30 }), (0, jsx_runtime_1.jsx)("span", { children: mn_1.t.settings })],
@@ -23565,7 +23623,7 @@ function Frame() {
       (0, jsx_runtime_1.jsxs)("div", {
         className: "mainwrap",
         children: [
-          (0, jsx_runtime_1.jsxs)("header", {
+          !desktop && (0, jsx_runtime_1.jsxs)("header", {
             className: "topbar",
             children: [phone ? react_1.createElement(PhoneProfile,{settings:index===6}) : (0,jsx_runtime_1.jsx)("img",{className:"pocketlogo",alt:"Dinolingo",src:"./assets/625e75feb2ead58de160.png"}),
               !phone && (0,jsx_runtime_1.jsx)(require("src/real").Toggle,{plain:true}),
@@ -23585,8 +23643,11 @@ function Frame() {
           (0, jsx_runtime_1.jsxs)("div", {
             className: "bodygrid",
             children: [
-              (0, jsx_runtime_1.jsx)("main", { children: (0, jsx_runtime_1.jsx)(router_1.Outlet, {}) }, path),
-              !(phone && index === 0) && (0, jsx_runtime_1.jsx)(Dashboard, {}),
+              (0, jsx_runtime_1.jsx)("main", { "aria-label": desktop ? mn_1.t.nav[index] : undefined, children: react_1.createElement(DesktopLayout.Provider,{value:desktop},react_1.createElement(router_1.Outlet)) }, path),
+              desktop ? react_1.createElement("div",{className:"resourceRail"},
+                react_1.createElement(StatsBar),
+                index===0 ? react_1.createElement(Dashboard,{dailyOnly:true}) : react_1.createElement(ShopPortrait)
+              ) : !(phone && index === 0) && (0, jsx_runtime_1.jsx)(Dashboard, {}),
             ],
           }),
         ],
@@ -23601,7 +23662,7 @@ function Frame() {
     ],
   });
 }
-function Dashboard() {
+function Dashboard({dailyOnly=false}) {
   const p = (0, game_1.useGame)(game_1.current);
   const goal = (0, game_1.useGame)((s) => s.settings.goal);
   const xp = (0, game_1.stats)(p).today;
@@ -23647,7 +23708,7 @@ function Dashboard() {
           }, q.id)),
         ],
       }),
-      (0, jsx_runtime_1.jsxs)("section", {
+      !dailyOnly && (0, jsx_runtime_1.jsxs)("section", {
         className: "card leaguecard",
         children: [
           (0, jsx_runtime_1.jsxs)("div", {
@@ -23666,7 +23727,7 @@ function Dashboard() {
           }),
         ],
       }),
-      (0, jsx_runtime_1.jsxs)(router_1.Link, {
+      !dailyOnly && (0, jsx_runtime_1.jsxs)(router_1.Link, {
         className: "card cardheading", to: "/profile",
         children: [
           (0, jsx_runtime_1.jsx)(Art_1.Art, { name: "cup", size: 35 }),
@@ -23931,6 +23992,7 @@ function UnitHeader({crimson,section,counts,openGuide,openChapters,chaptersOpen}
 }
 
 function Learn() {
+  const desktop = react_1.useContext(require("src/components/Frame").DesktopLayout);
   const appearance=require('src/avatar').useTheme(game_1.useGame(s=>s.settings.theme))
   const CB=require('src/crimson'),crimson=appearance===CB.id,heavenly=appearance==='angel'
   const {Sky,Regalia}=require('src/angel')
@@ -24120,7 +24182,7 @@ function Learn() {
 
   return (0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, {
     children: [
-      phone ? null : !demo && next && next.section===sec.id ? H("section",{className:"resume"},
+      (phone || desktop) ? null : !demo && next && next.section===sec.id ? H("section",{className:"resume"},
         crimson?H("div",{className:"routebadge"},H(lucide_1.Map,{size:25,"aria-hidden":true})):H(char_1.Character,{id:"dino",size:82,reduced:true,decorative:true}),
         H("div",null,crimson&&H("h1",null,mn_1.t.path),H("small",null,crimson&&next.title+" · ",p.sessions?.[next.id]?"ҮРГЭЛЖЛҮҮЛЭХ":"ДАРААГИЙН ХИЧЭЭЛ"," · ",p.sessions?.[next.id]?.queue?.length??next.questionIds.length," асуулт"),
         !crimson&&H("h1",null,next.title),sec.units[0].lessonIds[0]!==next.id&&H("button",{className:"locate",onClick:()=>{
@@ -24383,6 +24445,7 @@ function Quests() {
  h("div",{role:"status"},win&&h("div",{key:win.id,className:"qtoast"},art("gem",30),"+"+win.n+" эрдэнэ авлаа!")));
 }
 function Shop(){
+ const desktop=react_1.useContext(Frame_1.DesktopLayout);
  const h=react_1.createElement,G=game_1,p=G.useGame(G.current),spend=G.useGame(s=>s.spend),[bought,setBought]=react_1.useState(false);
  const verified=game_1.useGame(s=>s.live.wallet?.gems)
  const demo=game_1.useGame(s=>s.demo)
@@ -24404,9 +24467,9 @@ function Shop(){
  setBought(G.current(G.useGame.getState()).hearts===max);
  }
  return h("div",{className:"nshop"},
- h("header",null,h("div",{className:"ncopy"},h("small",null,"НАНДИАГИЙН"),h("h1",null,"Дэлгүүр"),
+ !desktop&&h("header",null,h("div",{className:"ncopy"},h("small",null,"НАНДИАГИЙН"),h("h1",null,"Дэлгүүр"),
  h("div",{className:"wallet"},art("gem",28),h("strong",null,balance)," алмааз")),
- h("img",{className:"nart",src:"./assets/8ad87c0046eb0bf9599f.webp",alt:"Нандиа дэлгүүрт"})),
+ h("img",{className:"nart",src:Frame_1.shopArtwork,alt:"Нандиа дэлгүүрт"})),
  h("section",{className:"refill"},
  h("div",{className:"nrow"},h("h2",null,"Зүрх нөхөх"),h("b",null,art("gem",22),price)),
  h("div",{className:"nlife"+(full&&bought?" gained":""),role:"img","aria-label":p.hearts+" / "+max+" зүрх"},
