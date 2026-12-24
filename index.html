@@ -3907,9 +3907,8 @@ body:has(.frame.phone){padding-inline:0}
   transition:transform .13s,border-color .15s,background-color .15s;
 }
 .phone .bottomnav a.active{border-color:#1cb0f6;background:#1cb0f610;box-shadow:none}
-.phone .bottomnav svg{width:clamp(37px,11.15vw,47px);height:auto;filter:saturate(1.22) brightness(1.06)}
-.phone .bottomnav [href="#/practice"] svg{scale:1.07}
-.phone .bottomnav [href="#/league"] path:last-child{fill:white}
+.nav-art{display:block;object-fit:contain;flex-shrink:0}
+.phone .bottomnav .nav-art{width:clamp(37px,11.15vw,47px);height:auto;aspect-ratio:1}
 .phone :is(.bottomnav a,.phone-profile):active{transform:scale(.94)}
 .phone .bottomnav a:focus-visible,.phone-profile:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 
@@ -4012,7 +4011,7 @@ body:has(.frame.phone){padding-inline:0}
   .phone .statsbar .stat-icon{width:27px}
   .phone .statsbar button[data-stat]{font-size:20px}
   .phone .bottomnav a{height:46px;width:54px}
-  .phone .bottomnav svg{width:36px}
+  .phone .bottomnav .nav-art{width:36px}
   .phone-learn .map-dock .unitbanner{min-height:60px;padding-block:5px}
   .phone-learn .map-dock :is(.chapter-trigger,.guidebtn){height:48px}
   .phone-learn .unit-title>*{font-size:18px}
@@ -23131,6 +23130,80 @@ const char_1 = require("src/characters/Character");
 
 const routes = ["/", "/practice", "/league", "/quests", "/shop", "/profile", "/settings"];
 const navIcons = ["learn", "practice", "league", "quests", "shop", "profile", "settings"];
+// The personal tier is independent of the public group being viewed.
+const tierIcons = ["bronze", "silver", "gold", "sapphire", "diamond"];
+function subscribeTier(update) {
+  window.addEventListener("league-status", update);
+  return () => window.removeEventListener("league-status", update);
+}
+function currentBadge() {
+  const tier = account.isGoogle ? contest.mine?.tier : null;
+  return (Number.isInteger(tier) && tierIcons[tier - 1]) || tierIcons[0];
+}
+function RankIcon({size}) {
+  const badge = react_1.useSyncExternalStore(subscribeTier, currentBadge);
+  const h = react_1.createElement;
+  const props = {className:"nav-art", width:size, height:size, "data-rank":badge, "aria-hidden":true};
+  // The navigation reference adds a two-tone face to the plain Bronze badge.
+  if (badge === "bronze") {
+    const edge = "M142 7Q164 -5 186 7L305 76Q326 88 326 112V252Q326 276 305 288L186 357Q164 370 142 357L23 288Q2 276 2 252V112Q2 88 23 76Z";
+    return h("svg", {...props, viewBox:"0 0 328 382", focusable:false},
+      h("path", {fill:"#b34112", transform:"translate(0 16)", d:edge}),
+      h("path", {fill:"#ff9a62", d:edge}),
+      h("path", {fill:"#e56930", d:"M148 42Q164 32 180 42L279 99Q295 108 295 126V239Q295 257 279 266L180 324Q164 334 148 324L49 266Q33 257 33 239V126Q33 108 49 99Z"}),
+      h("path", {fill:"#c24b19", d:"M41 259L291 110Q295 116 295 126V239Q295 257 279 266L180 324Q164 334 148 324L49 266Q44 263 41 259"}));
+  }
+  return h("img", {...props, src:"./assets/ranks/" + badge + ".svg", alt:"", draggable:false});
+}
+
+// Square optical bounds keep the silhouettes centered in both navigation bars.
+function NavArt({name, size}) {
+  const h = react_1.createElement;
+  if (name === "league") return h(RankIcon, {size});
+  const rect = (x,y,width,height,rx,fill) => h("rect",{x,y,width,height,rx,fill});
+  const path = (fill,d) => h("path",{fill,d});
+  const cream = "#fff3d4";
+  const svg = (...children) => h("svg", {
+    className:"nav-art", width:size, height:size, viewBox:"0 0 100 100",
+    "aria-hidden":true, focusable:false
+  }, ...children);
+  switch (name) {
+    case "learn":
+      return svg(
+        rect(66,8,15,29,4,"#007759"),
+        path("#8cdd00","M14 49 50 18 86 49V82Q86 92 75 92H25Q14 92 14 82Z"),
+        path("#086b13","M38 92V69a12 11 0 0 1 24 0v23Z"),
+        rect(43,36,14,14,2.5,cream),
+        h("path",{d:"M13 47 50 15 87 47",fill:"none",stroke:"#009273",strokeWidth:16,strokeLinejoin:"round",strokeLinecap:"round"})
+      );
+    case "practice": {
+      const weight = h("g",null,
+        rect(1,33,16,34,7,"#1bddf8"),
+        rect(10,23,21,54,9,"#0066e3"),
+        rect(13,23,18,54,9,"#0089ff"));
+      return svg(h("g",{transform:"rotate(-37 50 50)"},
+        rect(24,42,52,16,4,"#00c9ee"),rect(24,42,52,13,4,"#20dcf7"),
+        weight,h("g",{transform:"translate(100 0) scale(-1 1)"},weight)));
+    }
+    case "quests":
+      return svg(
+        rect(13,18,74,77,13,"#ffa500"),rect(22,26,56,60,7,"#ffefc9"),
+        path("#ce7300","M36 16a14 13 0 0 1 28 0v2H36Zm8 0h12a6 5 0 0 0-12 0"),
+        rect(31,15,38,17,7,"#d07400"),
+        h("path",{d:"M31 49l5 5 11-11M31 69l5 5 11-11",fill:"none",stroke:"#37c600",strokeWidth:7,strokeLinecap:"round",strokeLinejoin:"round"}),
+        rect(52,46,21,6,3,"#d7ad60"),rect(52,66,21,6,3,"#d7ad60"));
+    case "shop":
+      return svg(
+        rect(11,36,78,55,10,"#ffb82d"),rect(20,55,30,26,5,cream),
+        rect(24.5,59.5,21,17,1.5,"#00c9c5"),
+        path("#c56917","M57 91V62Q57 58 61 58H72Q76 58 76 62V91Z"),
+        path("#ffa512","M11 41H89V55Q82 55 79 50Q70 61 60 50Q50 61 40 50Q30 61 21 50Q17 55 11 55Z"),
+        path("#ff484b","M2 42 13 18Q16 12 23 12H77Q84 12 87 18L98 42C101 51 87 60 78 49H22C13 60-1 51 2 42"),
+        path(cream,"M31 12H69L78 42V45a9.5 9.5 0 0 1-19 0H41a9.5 9.5 0 0 1-19 0V42Z"),
+        path("#ff484b","M43 12H57L59.5 43a9.5 10.5 0 0 1-19 0Z"));
+  }
+}
+
 // Keep portrait and short landscape phones on the same navigation tree.
 const phoneQuery = matchMedia("(max-width:767px), (orientation:landscape) and (max-width:960px) and (max-height:500px)");
 function subscribePhone(update) {
@@ -23233,7 +23306,7 @@ function Frame() {
           "aria-label": mn_1.t.navLabel,
           children: routes.slice(0, 6).map((url, i) => (0, jsx_runtime_1.jsxs)(router_1.NavLink, {
             to: url, end: true, title: mn_1.t.nav[i],
-            children: [i===5?react_1.createElement(require("src/avatar").Mine,{size:32,fallback:(0, jsx_runtime_1.jsx)(Art_1.Art, { name: navIcons[i], size: 32 })}):(0, jsx_runtime_1.jsx)(Art_1.Art, { name: navIcons[i], size: 32 }), (0, jsx_runtime_1.jsx)("span", { children: mn_1.t.nav[i] })],
+            children: [i===5?react_1.createElement(require("src/avatar").Mine,{size:32,fallback:(0, jsx_runtime_1.jsx)(Art_1.Art, { name: navIcons[i], size: 32 })}):(0, jsx_runtime_1.jsx)(NavArt, { name: navIcons[i], size: 32 }), (0, jsx_runtime_1.jsx)("span", { children: mn_1.t.nav[i] })],
           }, url)),
         }),
         (0, jsx_runtime_1.jsxs)("div", {
@@ -23287,7 +23360,7 @@ function Frame() {
         className: "bottomnav", "aria-label": mn_1.t.bottomNavLabel,
         children: (phone ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5]).map((i) => (0, jsx_runtime_1.jsxs)(router_1.NavLink, {
           end: true, to: routes[i], "aria-label":mn_1.t.nav[i],
-          children: [i===5?react_1.createElement(require("src/avatar").Mine,{size:25,fallback:(0, jsx_runtime_1.jsx)(Art_1.Art, { name: navIcons[i], size: 25 })}):(0, jsx_runtime_1.jsx)(Art_1.Art, { name: navIcons[i], size: phone ? 44 : 25 }), !phone && (0, jsx_runtime_1.jsx)("span", { children: mn_1.t.nav[i] })],
+          children: [i===5?react_1.createElement(require("src/avatar").Mine,{size:25,fallback:(0, jsx_runtime_1.jsx)(Art_1.Art, { name: navIcons[i], size: 25 })}):(0, jsx_runtime_1.jsx)(NavArt, { name: navIcons[i], size: phone ? 44 : 25 }), !phone && (0, jsx_runtime_1.jsx)("span", { children: mn_1.t.nav[i] })],
         }, i)),
       }),
     ],
