@@ -3622,92 +3622,279 @@ dialog.giftDialog{animation:none;margin:auto;padding:28px 22px 34px;box-sizing:b
 .siteControl [aria-checked=true] i:before{transform:translateX(18px)}
 .siteControl form input{flex:1;min-width:120px;width:100%;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:10px;font-size:16px}
 .siteControl .siteRow span{overflow-wrap:anywhere;min-width:0;flex:1}
-#maintenance:not([hidden]){position:fixed;inset:0;z-index:2147483646;overflow:auto;overscroll-behavior:contain;color:white;background:#193746;text-align:center}
-#maintenance .shop-room{height:100%;display:grid;grid-template-rows:1.45fr 1fr;background:radial-gradient(ellipse at top,#35576a,#193746 85%)}
-#maintenance .workshop{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 75%,#208480,#0d5356 72%,#093f47);box-shadow:inset 0 -9px #0a4045,inset 0 -16px #196c69;overflow:hidden;min-height:255px}
-#maintenance .roof{position:absolute;inset:0 0 auto;height:clamp(26px,5vh,60px);background:repeating-linear-gradient(66deg,transparent 0 8vw,#b87031 8vw 11vw,#884820 11vw 12vw),linear-gradient(#59341f 66%,#935529 66%);box-shadow:0 7px #062f3930}
-#maintenance .lamp{position:absolute;top:0;left:21%;width:clamp(33px,5vw,78px);height:31%;transform-origin:50% 0;animation:shopSwing 6s ease-in-out infinite alternate}
-#maintenance .lamp.right{left:auto;right:21%;animation-delay:-4s}
-#maintenance .lamp:before{content:"";position:absolute;left:48%;width:7%;height:86%;background:#21343a}
-#maintenance .lamp:after{content:"";position:absolute;left:0;bottom:0;width:100%;aspect-ratio:1;border:4px solid #45332a;border-radius:50%;box-shadow:0 -1.05em 0 -.6em #393133,0 0 32px 9px #ffce5670,0 0 84px 30px #ffc53c26;background:linear-gradient(transparent 45%,#634225 46% 52%,transparent 53%),radial-gradient(ellipse 35% 90%,transparent 66%,#80522d 68% 78%,transparent 80%),radial-gradient(#fff8b2,#ffcf43)}
-@keyframes shopSwing{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
-#maintenance .props{position:absolute;bottom:0;left:4%;width:21%;height:78%}
-#maintenance .props.right{left:auto;right:4%}
-#maintenance .worker{position:absolute;width:min(55vw,59vh,650px);max-height:85%;aspect-ratio:1.2;bottom:4%;left:50%;transform:translateX(-50%);height:auto;display:grid;place-items:end center}
-#maintenance .worker:before{content:"";position:absolute;bottom:0;left:18%;right:18%;height:8%;background:#052f3f66;border-radius:50%}
-#maintenance .worker img{position:relative;max-width:100%;width:auto;height:100%;min-height:0;object-fit:contain;object-position:bottom}
-#maintenance .tool{position:absolute;overflow:visible;width:45%;bottom:5%;left:-13%;transform-origin:77% 34%;animation:tighten 3.2s ease-in-out infinite}
-@keyframes tighten{0%,55%,100%{transform:rotate(0)}22%,39%{transform:rotate(-9deg)}}
-#maintenance .tool .spark{animation:flashTool 3.2s infinite}
-@keyframes flashTool{0%,17%,45%,100%{opacity:0}22%,38%{opacity:1}}
-#maintenance .message{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(18px,3vh,38px) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom));gap:clamp(12px,2vh,24px)}
-#maintenance .brand{width:min(66vw,45vh,420px);filter:brightness(1.58) saturate(1.18)}
-#maintenance h1{margin:0;font-size:clamp(24px,3vw,44px);line-height:1.17;font-weight:900;letter-spacing:-.035em;text-wrap:balance;color:white}
-#maintenance p{margin:0;line-height:1.5;color:#c5dde6;font-size:clamp(15px,1.55vw,19px);max-width:38ch;text-wrap:balance}
-#maintenance nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:6px auto}
-#maintenance button{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#294e60;border:2px solid #648898;box-shadow:0 4px #102b39;color:#fff;font-weight:800;border-radius:16px;padding:12px 24px;min-height:48px;cursor:pointer}
-#maintenance button[hidden],#maintenance p:empty{display:none}
-#maintenance button:hover{background:#376477}
-#maintenance button:active{transform:translateY(3px);box-shadow:0 1px #102b39}
-#maintenance button:focus-visible{outline:3px solid #b3ef00;outline-offset:4px}
-#maintenance #gateStatus{color:#ffe094}
-@media(max-aspect-ratio:9/10){
- #maintenance .shop-room{grid-template-rows:1.2fr 1fr}
- #maintenance .worker{width:min(77vw,49vh);bottom:5%}
- #maintenance .props{left:-9%;width:30%;height:68%}
- #maintenance .props.right{right:-9%}
- #maintenance .lamp{left:10%;height:29%}
- #maintenance .lamp.right{right:10%}
- #maintenance h1{max-width:16ch;font-size:clamp(24px,6.7vw,42px)}
- #maintenance .message{gap:clamp(14px,2.5vh,28px)}
+/* The app requests Nunito but does not bundle it. Keep this Cyrillic subset local to the gate. */
+@font-face{
+  font-family:"DL Maintenance";
+  src:url("./assets/nunito-mn.woff2") format("woff2");
+  font-weight:200 1000;
+  font-display:swap;
 }
-@media(orientation:landscape) and (max-height:540px){
- #maintenance .shop-room{grid-template-columns:47% 53%;grid-template-rows:auto}
- #maintenance .worker{width:36vw;bottom:8%}
- #maintenance .props{display:none}
- #maintenance .lamp{left:7%;height:24%;width:29px}
- #maintenance .lamp.right{right:7%}
- #maintenance .message{padding:16px max(18px,env(safe-area-inset-right));gap:10px}
- #maintenance h1{font-size:clamp(20px,3.6vw,30px)}
- #maintenance .brand{width:55%}
- #maintenance button{padding:8px 12px;min-height:44px;font-size:14px}
+#maintenance:not([hidden]){
+  position:fixed;
+  inset:0;
+  z-index:2147483646;
+  overflow:hidden auto;
+  overscroll-behavior:contain;
+  background:#0b1c2a;
+  color:white;
+  font-family:"DL Maintenance","Nunito Variable",Nunito,system-ui,sans-serif;
 }
-@media(max-height:670px) and (orientation:portrait){#maintenance .message{padding:12px 15px 16px;gap:9px}#maintenance .brand{width:51vw}#maintenance .workshop{min-height:200px}#maintenance .message p{font-size:14px}}
-@media(prefers-reduced-motion:reduce){#maintenance *{animation:none!important}}
+#maintenance .dl-maintenance-layout{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  min-height:100vh;
+  min-height:100dvh;
+}
+#maintenance .dl-maintenance-content{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  gap:clamp(14px,1.25vw,26px);
+  padding:max(24px,env(safe-area-inset-top)) 5% max(24px,env(safe-area-inset-bottom)) max(12%,env(safe-area-inset-left));
+  overflow-wrap:anywhere;
+}
+#maintenance .dl-maintenance-content > *{max-width:100%}
+#maintenance .dl-maintenance-brand{width:clamp(200px,21.5vw,380px);filter:brightness(1.17) saturate(1.2)}
+#maintenance h1{
+  font-size:clamp(2.25rem,4.25vw,4.875rem);
+  font-weight:1000;
+  line-height:1.13;
+  letter-spacing:-.035em;
+}
+#maintenance h1 span{display:block;font-size:1.15em;line-height:1.04}
+#maintenance p{color:#f1f5f9;font-size:clamp(1.125rem,2.21vw,2.45rem);font-weight:770;line-height:1.29}
+#maintenance #gateStatus{color:#ffe094;font-size:clamp(1rem,1.5vw,1.5rem)}
+#maintenance #gateStatus:empty,#maintenance button[hidden]{display:none}
+#maintenance .dl-maintenance-actions{
+  display:grid;
+  justify-items:center;
+  gap:calc(16px + var(--depth));
+  margin-top:clamp(10px,1.35vw,28px);
+  padding-bottom:var(--depth);
+  width:clamp(260px,27vw,460px);
+  --depth:clamp(7px,.7vw,12px);
+}
+#maintenance button{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.55em;
+  width:100%;
+  padding:.23em .4em;
+  min-height:clamp(68px,7vw,116px);
+  border:0;
+  border-radius:999px;
+  background:#58cc02;
+  --edge:#308800;
+  box-shadow:0 var(--depth) var(--edge);
+  color:white;
+  font-weight:1000;
+  font-size:clamp(2rem,3.65vw,3.875rem);
+  line-height:1.12;
+  letter-spacing:-.02em;
+  transition:transform .12s,box-shadow .12s,filter .12s;
+}
+#maintenance #gateExit svg{width:1.2em;height:1em}
+#maintenance #gateRetry{
+  --depth:4px;
+  min-height:48px;
+  padding:.65em;
+  font-size:clamp(1rem,1.35vw,1.5rem);
+  background:#25465d;
+  --edge:#102f45;
+}
+#maintenance button:enabled:hover{filter:brightness(1.06)}
+#maintenance button:enabled:active{transform:translateY(calc(var(--depth) - 2px));box-shadow:0 2px var(--edge)}
+#maintenance button:focus-visible{outline:3px solid white;outline-offset:5px}
+
+#maintenance .dl-blueprint{
+  position:relative;
+  --grid:clamp(30px,2.35vw,48px);
+  --line:clamp(1px,.115vw,2px);
+  background-color:#0065ed;
+  background-image:linear-gradient(#27beff80 var(--line),transparent var(--line)),
+                   linear-gradient(90deg,#27beff80 var(--line),transparent var(--line));
+  background-position:center;
+  background-size:var(--grid) var(--grid);
+}
+#maintenance .dl-blueprint > svg{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0;
+}
+@media (orientation:landscape) and (max-height:540px), (orientation:landscape) and (max-width:900px){
+  #maintenance .dl-maintenance-content{
+    gap:clamp(8px,2.7vh,16px);
+    padding-block:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-bottom));
+    padding-left:max(8%,env(safe-area-inset-left));
+  }
+  #maintenance .dl-maintenance-brand{width:min(23vw,43vh)}
+  #maintenance h1{font-size:clamp(1.25rem,min(4.3vw,9vh),2.5rem)}
+  #maintenance p{font-size:clamp(.9375rem,min(2.3vw,5vh),1.375rem)}
+  #maintenance .dl-maintenance-actions{margin-top:1vh;width:29vw;--depth:6px}
+  #maintenance button{min-height:clamp(46px,15vh,68px);font-size:clamp(1.25rem,3.5vw,2rem)}
+  #maintenance .dl-blueprint{--grid:clamp(16px,2.3vw,25px)}
+}
+@media (orientation:portrait){
+  #maintenance .dl-maintenance-layout{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:47vh 1fr;
+    grid-template-rows:47dvh 1fr;
+  }
+  #maintenance .dl-blueprint{
+    grid-row:1;
+    --grid:clamp(16px,4.4vw,32px);
+    --line:clamp(1px,.26vw,1.6px);
+  }
+  #maintenance .dl-blueprint > svg{
+    padding:max(2vh,env(safe-area-inset-top)) max(3vw,env(safe-area-inset-right)) 2vh max(3vw,env(safe-area-inset-left));
+  }
+  #maintenance .dl-maintenance-content{
+    align-items:center;
+    text-align:center;
+    gap:clamp(10px,1.65vh,22px);
+    padding:20px max(4%,env(safe-area-inset-right)) max(7vh,env(safe-area-inset-bottom)) max(4%,env(safe-area-inset-left));
+  }
+  #maintenance .dl-maintenance-brand{width:clamp(150px,47vw,min(25vh,260px))}
+  #maintenance h1{font-size:clamp(1.75rem,9.3vw,min(5.3vh,3.375rem))}
+  #maintenance p{font-size:clamp(1rem,5vw,min(2.7vh,1.6875rem));line-height:1.33}
+  #maintenance .dl-maintenance-actions{width:min(70vw,37vh,368px);margin-top:2vh;--depth:clamp(6px,2vw,9px)}
+  #maintenance button{min-height:clamp(60px,18vw,min(9.2vh,92px));font-size:clamp(1.875rem,9.4vw,min(4.75vh,3rem))}
+}
+@media (orientation:portrait) and (max-height:750px){
+  #maintenance .dl-maintenance-layout{grid-template-rows:43vh 1fr;grid-template-rows:43dvh 1fr}
+  #maintenance .dl-maintenance-content{gap:1.5vh;padding-block:16px max(20px,env(safe-area-inset-bottom))}
+  #maintenance .dl-maintenance-brand{width:min(46vw,25vh)}
+  #maintenance h1{font-size:clamp(1.75rem,9.2vw,5.3vh)}
+  #maintenance p{font-size:clamp(1rem,5vw,2.9vh)}
+  #maintenance .dl-maintenance-actions{width:min(72vw,44vh);margin-top:1.5vh}
+  #maintenance button{min-height:clamp(60px,10.5vh,76px);font-size:clamp(1.875rem,5.3vh,2.25rem)}
+}
+
+/* Swing a radius of 38 around the node, counter-rotating the pencil at its tip. */
+@keyframes dl-bp-orbit{0%,12%,100%{transform:rotate(0deg)}55%,73%{transform:rotate(-60deg)}}
+@keyframes dl-bp-grip{0%,12%,100%{transform:rotate(0deg)}55%,73%{transform:rotate(61deg)}}
+@keyframes dl-bp-ink{
+  0%,12%,100%{stroke-dashoffset:100;opacity:0}
+  14%{opacity:1}
+  55%,73%{stroke-dashoffset:0;opacity:1}
+  95%{opacity:0}
+}
+@keyframes dl-bp-spin{to{transform:rotate(360deg)}}
+@keyframes dl-bp-pulse{0%,60%,82%,100%{transform:scale(1)}71%{transform:scale(1.06)}}
+@keyframes dl-bp-rays{0%,57%,85%,100%{opacity:.7}68%,74%{opacity:1}}
+@keyframes dl-bp-breathe{0%,65%,100%{opacity:1}86%{opacity:.7}}
+@media (prefers-reduced-motion:no-preference){
+  #maintenance:not([hidden]) .dl-blueprint{--draw:8s ease-in-out infinite}
+  #maintenance .dl-blueprint-orbit{animation:dl-bp-orbit var(--draw)}
+  #maintenance .dl-blueprint-grip{animation:dl-bp-grip var(--draw)}
+  #maintenance .dl-blueprint-ink{animation:dl-bp-ink var(--draw)}
+  #maintenance #dl-bp-unfinished-node{animation:dl-bp-breathe var(--draw)}
+  #maintenance #dl-bp-gear{transform-origin:747px 196px;animation:dl-bp-spin 26s linear infinite}
+  #maintenance #dl-bp-star{transform-origin:433px 292px;animation:dl-bp-pulse 8s ease-in-out infinite}
+  #maintenance #dl-bp-star-rays{animation:dl-bp-rays 8s ease-in-out infinite}
+  #maintenance #dl-bp-heart{transform-origin:797px 390px;animation:dl-bp-pulse 11s -4s ease-in-out infinite}
+}
+@media (prefers-reduced-motion:reduce){
+  #maintenance *{transition-property:none}
+}
 </style>
 <main id="maintenance" hidden aria-labelledby="repairTitle">
-<div class="shop-room">
-<div class="workshop" aria-hidden="true">
-<div class="roof"></div><i class="lamp"></i><i class="lamp right"></i>
-<svg class="props" viewBox="0 0 240 340" preserveAspectRatio="xMinYMax meet">
-<g stroke="#99b5b9" stroke-width="8"><path d="M26 62L166 164M166 62L26 164M26 179L166 281M166 179L26 281"/></g>
-<g fill="#ffbd45"><rect x="5" y="47" width="183" height="19" rx="5"/><rect x="5" y="162" width="183" height="19" rx="5"/><rect x="5" y="277" width="183" height="19" rx="5"/></g>
-<path d="M27 20V330M165 31V330" stroke="#c7d7d9" stroke-width="13" stroke-linecap="round"/>
-<path d="M16 330H38M154 330H176" stroke="#233842" stroke-width="14" stroke-linecap="round"/>
-<rect x="93" y="117" width="48" height="45" rx="6" fill="#f7ebd3"/><path d="M93 118h48v21q-7-12-14 1t-12-3-22 0" fill="#29b8a3"/><ellipse cx="117" cy="117" rx="24" ry="4" fill="#a3d7cc"/>
-<path d="M50 270h85M63 259h70" stroke="#e2952c" stroke-width="10" stroke-linecap="round"/>
-</svg>
-<svg class="props right" viewBox="0 0 240 340" preserveAspectRatio="xMaxYMax meet">
-<path d="M66 312l28-191M41 308L66 166" stroke="#eea330" stroke-width="25"/>
-<path d="M63 312l28-191M38 308L63 166" stroke="#ffce62" stroke-width="19"/>
-<path d="M173 125l55 201M120 125l55 201" stroke="#a75326" stroke-width="17"/>
-<path d="M120 125h53M111 168h52M99 210h53M89 252h53M77 295h53" stroke="#d5e0e3" stroke-width="12"/>
-<path d="M68 326l52-201h53l-51 201" stroke="#ff9024" stroke-width="18" fill="none" stroke-linejoin="round"/>
-<path d="M57 322h21m34 0h21m84 0h21" stroke="#24323a" stroke-width="16"/>
-<rect x="4" y="273" width="59" height="53" rx="6" fill="#ffc453"/><path d="M4 274h59v16q-9-7-14 3t-13 0-14-3-18-4" fill="#23b09d"/><rect x="0" y="270" width="67" height="6" fill="#e3e5c9" rx="3"/>
-</svg>
-<div class="worker"><img src="./assets/e40a10548f82eb37c5f0.webp" alt="">
-<svg class="tool" viewBox="0 0 200 124">
-<g transform="rotate(-33 100 68)"><path fill="#859aa7" d="M49 63h112a13 13 0 0 1 0 26H49z"/><path fill="#dae5ec" d="M48 59h114a11 11 0 1 1 0 22H48a30 30 0 0 1-49 3h27l10-14-10-14H0a30 30 0 0 1 48 3"/><circle cx="161" cy="70" r="5" fill="#385765"/></g>
-<path class="spark" d="M24 43l-13-7M41 33L32 17M60 30l1-17" stroke="#ffda26" stroke-width="8" stroke-linecap="round"/></svg>
-</div></div>
-<section class="message">
-<img class="brand" src="./assets/625e75feb2ead58de160.png" alt="Dinolingo">
-<h1 id="repairTitle">Вэбсайтыг сайжруулж байна :)</h1>
-<p>Хичээлүүд түр хаалттай байна. Дараа дахин зочлоорой!</p>
-<p role="status" id="gateStatus"></p>
-<nav><button id="gateRetry" hidden>Дахин шалгах</button><button id="gateExit">Буцах</button></nav>
-</section></div>
+  <div class="dl-maintenance-layout">
+    <section class="dl-maintenance-content">
+      <img class="dl-maintenance-brand" src="./assets/625e75feb2ead58de160.png" width="640" height="151" alt="Dinolingo">
+      <h1 id="repairTitle">Сайтыг сайжруулж <span>байна</span></h1>
+      <p>Хичээлүүд түр хаалттай байна. <br>Удахгүй эргээд уулзъя!</p>
+      <p role="status" id="gateStatus"></p>
+      <div class="dl-maintenance-actions">
+        <button id="gateExit"><svg viewBox="0 0 60 50" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M54 25H6M24 7 6 25l18 18"/></svg>Буцах</button>
+        <button id="gateRetry" hidden>Дахин шалгах</button>
+      </div>
+    </section>
+    <div class="dl-blueprint" aria-hidden="true">
+      <svg viewBox="0 0 888 888" preserveAspectRatio="xMidYMid meet" aria-hidden="true" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+        <g id="dl-bp-guides" stroke-width="6">
+          <g stroke-width="8">
+            <g id="dl-bp-cross">
+              <circle cx="111" cy="102" r="24"/>
+              <path d="M111 64v76M73 102h76"/>
+            </g>
+            <use href="#dl-bp-cross" x="655" y="689"/>
+            <path d="M57 330 173 205M104 280q24 19 21 50M56 684v141M40 810h143M56 698a112 112 0 0 1 112 112M90 704l-7 21m37-6-13 18m36 2-18 14m35 15-21 8"/>
+          </g>
+          <path d="M57 331h118M177 140h54M176 773h53" stroke-dasharray="24 10"/>
+          <path d="M271 60v71m322-71v65M251 781v64m348-74v74" stroke-dasharray="16 11"/>
+          <path d="M282 82h301M196 152v608M263 821h324" stroke-width="9"/>
+          <path d="M281 82l13-8v16zM583 82l-13-8v16zM196 151l9 14h-18zM196 761l9-14h-18zM262 821l13-9v18zM587 821l-13-9v18z" fill="white" stroke-width="8"/>
+          <g stroke-width="5.5">
+            <path d="M650 114H837M650 275H837M662 105V287M827 105V287" stroke-dasharray="15 13"/>
+            <path d="M21 432H186M21 569H186M30 423V578M177 423V578" stroke-dasharray="14 11"/>
+            <path d="M673 581H836M673 724H836M683 572V734M824 572V734" stroke-dasharray="15 12"/>
+          </g>
+        </g>
+        <g stroke-width="10">
+          <g id="dl-bp-gear">
+            <path d="M738 133q-4 0-5 6l-2 11-12 5-10-7q-5-4-10 1l-9 9q-5 5-1 10l7 10-5 12-11 2q-6 1-6 7v12q0 6 6 7l11 2 5 12-7 10q-4 5 1 10l9 9q5 5 10 1l10-7 12 5 2 11q1 6 7 6h14q6 0 7-6l2-11 12-5 10 7q5 4 10-1l9-9q5-5 1-10l-7-10 5-12 11-2q6-1 6-7v-12q0-6-6-7l-11-2-5-12 7-10q4-5-1-10l-9-9q-5-5-10-1l-10 7-12-5-2-11q-1-6-7-6z" transform="translate(74.7 11.5) scale(.9)"/>
+            <circle cx="747" cy="196" r="25"/>
+          </g>
+          <g id="dl-bp-book">
+            <path d="M46 464q30-18 58 4 26-22 57-4v78q-31-14-57 6-28-20-58-6zM104 468v80"/>
+            <path d="M61 479q14-5 29 3m-29 15q14-5 29 3m-29 15q14-5 29 3m28-36q13-8 28-3m-28 21q13-8 28-3m-28 21q13-8 28-3" stroke-width="7"/>
+          </g>
+          <path id="dl-bp-heart" d="M798 376c-13-32-51-18-40 12 5 13 21 31 31 40q3 2 7 0c20-12 43-30 45-45 4-22-27-35-43-7Z"/>
+          <path d="M814 333l3-14m12 21 12-12m5 29 16-7" stroke-width="11"/>
+          <path id="dl-bp-xp" d="M750 602h34q6 0 2 6l-25 32 29 2q6 1 2 6l-59 58q-7 5-5-4l19-43-27-2q-6-1-2-7l27-45q2-3 5-3Z"/>
+        </g>
+
+        <g id="dl-bp-phone" stroke-width="22">
+          <defs>
+            <path id="dl-bp-case" d="M309 144 527 125C570 121 603 153 600 197 580 395 561 523 585 698 592 738 560 762 524 764L314 776C273 778 247 752 240 712 204 536 226 359 244 211 249 174 275 148 309 144Z"/>
+          </defs>
+          <use id="dl-bp-phone-shadow" href="#dl-bp-case" x="26" y="26" fill="#003db4" stroke="#003db4"/>
+          <use href="#dl-bp-case" fill="#0056df"/>
+          <path d="M251 218 592 187M248 712 573 693" stroke-width="13"/>
+          <path d="M377 174 462 166M375 738 458 733"/>
+        </g>
+        <g id="dl-bp-learning-path">
+          <path stroke-width="18" d="M431 334C419 386 368 373 331 376S335 430 400 429Q462 428 468 461C475 518 311 458 309 543Q313 603 400 625"/>
+          <g id="dl-bp-lesson-nodes" stroke-width="14" fill="#0056df">
+            <rect x="271" y="353" width="77" height="50" rx="25"/>
+            <rect x="434" y="436" width="85" height="53" rx="26.5"/>
+            <rect x="257" y="520" width="84" height="54" rx="27"/>
+          </g>
+          <g transform="translate(443 644)" stroke-width="12">
+            <circle id="dl-bp-unfinished-node" r="38" stroke-dasharray="11 18.845" stroke-dashoffset="5.5"/>
+            <path class="dl-blueprint-ink" d="M38 0A38 38 0 0 0 19-32.909" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" opacity="0"/>
+          </g>
+          <path id="dl-bp-star" stroke-width="15" fill="#0056df" d="M423 246Q432 231 443 246L454 268 478 272Q495 276 483 290L465 306 469 330Q471 348 454 340L433 329 411 340Q393 347 396 330L401 306 382 288Q372 275 388 272L412 268Z"/>
+          <path id="dl-bp-star-rays" stroke-width="17" d="M331 248l17 15m-38 28 27 2m170-43 15-18m0 46 26-4m-33 39 21 12"/>
+        </g>
+
+        <g transform="translate(443 644)" stroke="none">
+          <g class="dl-blueprint-orbit">
+            <g transform="translate(38 0)">
+              <g class="dl-blueprint-grip">
+                <g transform="rotate(38)">
+                  <path id="dl-bp-pencil-shadow" fill="#003db4" transform="translate(33 14)" d="M-49-125V-327a49 49 0 0 1 98 0v202Z"/>
+                  <g id="dl-bp-pencil">
+                    <path fill="#ff8074" d="M-49-307v-20a49 49 0 0 1 98 0v23Z"/>
+                    <path fill="#ffe9bb" d="M-49-101h98v11q0 7-4 14L12-18H-12L-45-76q-4-7-4-14Z"/>
+                    <path fill="#263447" d="M-18-26Q0-31 18-26L6-3Q0 3-6-3Z"/>
+                    <path fill="#ffda00" d="M-49-300H49V-90Q49-79 39-82 31-87 21-81T3-81Q-5-87-15-81T-33-81Q-38-85-44-82T-49-91Z"/>
+                    <path fill="#ff9900" d="M20-300H49V-90Q49-79 39-82 31-87 20-81Z"/>
+                    <rect fill="#f9f8f5" x="-51" y="-320" width="102" height="36" rx="9"/>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
 </main>
 <div id="root"></div>
 <script>window.__DL={"section":1,"title":"Бүлэг 1","language":"mn-MN","question_count":9,"glossary":[],"units":[{"unit":1,"title":"Хэсэг 1","lessons":[{"lesson":1,"id":"test-u1-l1","title":"Туршилт","questions":[{"id":"test-1","number":1,"unit":1,"lesson":1,"type":"single_choice","type_mn":"Нэг зөв хариулт","question":"Асуулт 1","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"options":[{"id":"t1o0","text":"A"},{"id":"t1o1","text":"B"},{"id":"t1o2","text":"Зөв хариулт"},{"id":"t1o3","text":"D"}],"correct_option_ids":["t1o2"]},{"id":"test-2","number":2,"unit":1,"lesson":1,"type":"scenario_choice","type_mn":"Нөхцөл байдал шинжлэх","question":"Асуулт 2","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"context":"Нөхцөл байдлын жишээ.","options":[{"id":"t2o0","text":"A"},{"id":"t2o1","text":"Зөв хариулт"},{"id":"t2o2","text":"C"},{"id":"t2o3","text":"D"}],"correct_option_ids":["t2o1"]},{"id":"test-3","number":3,"unit":1,"lesson":1,"type":"short_answer","type_mn":"Богино хариулт","question":"Асуулт 3. Зөв хариулт гэж бичнэ үү.","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"input_mode":"text","accepted_answers":["Зөв хариулт"]},{"id":"test-4","number":4,"unit":1,"lesson":1,"type":"true_false","type_mn":"Үнэн / Худал","question":"Асуулт 4. Үнэн гэж сонгоно уу.","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"options":[{"id":"t4o0","text":"Үнэн"},{"id":"t4o1","text":"Худал"}],"correct_option_ids":["t4o0"]},{"id":"test-5","number":5,"unit":1,"lesson":1,"type":"matching","type_mn":"Холбох","question":"Асуулт 5. Ижил хосуудыг холбоно уу.","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"left_items":[{"id":"t5l0","text":"A"},{"id":"t5l1","text":"B"},{"id":"t5l2","text":"C"},{"id":"t5l3","text":"D"}],"right_items":[{"id":"t5r0","text":"A"},{"id":"t5r1","text":"B"},{"id":"t5r2","text":"C"},{"id":"t5r3","text":"D"}],"correct_pairs":[{"left_id":"t5l0","right_id":"t5r0"},{"left_id":"t5l1","right_id":"t5r1"},{"left_id":"t5l2","right_id":"t5r2"},{"left_id":"t5l3","right_id":"t5r3"}]},{"id":"test-6","number":6,"unit":1,"lesson":1,"type":"multiple_choice","type_mn":"Олон зөв хариулт","question":"Асуулт 6. Зөв хариултуудыг сонгоно уу.","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"options":[{"id":"t6o0","text":"Зөв хариулт 1"},{"id":"t6o1","text":"B"},{"id":"t6o2","text":"Зөв хариулт 2"},{"id":"t6o3","text":"D"}],"correct_option_ids":["t6o0","t6o2"]},{"id":"test-7","number":7,"unit":1,"lesson":1,"type":"ordering","type_mn":"Дараалал тогтоох","question":"Асуулт 7. Зөв дараалалд оруулна уу.","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"items":[{"id":"t7i0","text":"1"},{"id":"t7i1","text":"2"},{"id":"t7i2","text":"3"},{"id":"t7i3","text":"4"}],"correct_order":["t7i0","t7i1","t7i2","t7i3"]},{"id":"test-8","number":8,"unit":1,"lesson":1,"type":"classification","type_mn":"Ангилан ялгах","question":"Асуулт 8. Ангилан ялгана уу.","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"items":[{"id":"t8i0","text":"A1"},{"id":"t8i1","text":"A2"},{"id":"t8i2","text":"B1"},{"id":"t8i3","text":"B2"}],"categories":[{"id":"t8c0","text":"A"},{"id":"t8c1","text":"B"}],"correct_categories":[{"item_id":"t8i0","category_id":"t8c0"},{"item_id":"t8i1","category_id":"t8c0"},{"item_id":"t8i2","category_id":"t8c1"},{"item_id":"t8i3","category_id":"t8c1"}]},{"id":"test-9","number":9,"unit":1,"lesson":1,"type":"fill_blank","type_mn":"Хоосон зай нөхөх","question":"Асуулт 9. ___","explanation":"Энэ бол хариултын тайлбар.","glossary_ids":[],"options":[{"id":"t9o0","text":"A"},{"id":"t9o1","text":"B"},{"id":"t9o2","text":"Зөв хариулт"},{"id":"t9o3","text":"D"}],"correct_option_ids":["t9o2"]}]}]}]};</script>
