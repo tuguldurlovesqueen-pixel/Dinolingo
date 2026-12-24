@@ -71,33 +71,25 @@
  .cbSignal b{display:none}
 }
 @media(max-width:900px){.myprofile .cbSignal{width:30%;bottom:10px;opacity:.19}}
-html[data-theme=crimson-butterfly] .frame .mapscene{border-radius:16px;border-color:#633775;background:#211c30;display:block;flex:none}
+html[data-theme=crimson-butterfly] .frame .mapscene{border-radius:16px;border-color:#633775;background:#0b061c;display:block;flex:none}
 html[data-theme=crimson-butterfly] .frame .mapscene .unit{height:auto;flex:none}
 [data-theme=crimson-butterfly] .frame .mapscene .unit .unit-divider{width:max-content;max-width:80%;padding:0 10px;top:8px;transform:none;margin:auto;font-size:13px;text-shadow:none;border-radius:10px;background:#211c30;color:#f7ecff;border:1px solid #a87ac270;z-index:1}
 [data-theme=crimson-butterfly] .frame .mapscene .unit-divider button{min-height:24px;max-width:100%}
 [data-theme=crimson-butterfly] .unit-divider:before,[data-theme=crimson-butterfly] .unit-divider:after{display:none}
-.cbPanel{position:relative;aspect-ratio:3/2;overflow:hidden;isolation:isolate;contain:paint}
-.cbTile,.cbPanel canvas,.cbGleam{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-.cbTile{background-size:200% 200%;background-repeat:no-repeat}
-.cbPanel[data-near] .cbTile{background-image:url('./assets/crimson-butterfly/night.webp')}
-.cbTile.extra{display:none}
-.t0{background-position:0 0}.t1{background-position:100% 0}.t2{background-position:0 100%}.t3{background-position:100% 100%}
-.cbPanel:not(:first-child):before,.unit+.unit .cbPanel:first-child:before{content:"";position:absolute;inset:0 0 auto;height:12px;z-index:1;background:linear-gradient(#190d2a99,transparent)}
+.cbPanel{position:relative;aspect-ratio:1.72;min-height:415px;overflow:hidden;isolation:isolate;contain:paint;
+ background:radial-gradient(ellipse at 22% 43%,#70082c77,transparent 45%),radial-gradient(ellipse at 80% 43%,#6622a880,transparent 44%),#0b061c}
+.cbPortraits,.cbPanel canvas,.cbGleam{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.cbPanel[data-near] .cbPortraits{background:url('./assets/crimson-butterfly/silhouettes.webp') center 60% / 100% 113% no-repeat;mask-image:linear-gradient(transparent,black 9% 87%,transparent)}
+.cbPanel.t1 .cbPortraits,.cbPanel.t3 .cbPortraits{opacity:.44}
+.cbPanel.t2 .cbPortraits{opacity:.78}
 .cbGleam{mask-image:linear-gradient(90deg,transparent 22%,black 36% 64%,transparent 78%);background:linear-gradient(transparent 43%,#ffeaff35 50%,transparent 57%);mix-blend-mode:screen;opacity:0}
-.cbLight,.cbLantern,.cbReflection,.cbBloom{position:absolute;mix-blend-mode:screen}
-.cbLight{inset:18% 68% 55% 5%;background:radial-gradient(#ff593050,transparent 70%)}
-.cbLantern{width:2%;height:4%;top:33%;left:6%;background:#ffc276;border-block:2px solid #f31947;box-shadow:0 0 8px #ff534a;transform-origin:top}
-.cbReflection{inset:72% 1% 9% 81%;background:repeating-linear-gradient(transparent 0 7px,#a37aff66 7px 9px);mask-image:radial-gradient(black,transparent 66%)}
-.cbBloom{top:0;right:1%;width:17%;height:22%;background:repeating-linear-gradient(90deg,#c667ff60 0 3px,transparent 3px 12px);mask-image:linear-gradient(black,transparent)}
-.cbPanel .cbFly{width:3.4%;color:var(--cb-cyan);filter:drop-shadow(0 0 4px #398fff)}
+.cbPanel .cbFly{width:3.4%;color:#ffaaff;filter:drop-shadow(0 0 4px #bc44ff)}
 .cbPetal{position:absolute;width:5px;height:4px;background:#ffaaca;box-shadow:2px -2px #ff5696}
 .cbPetal:nth-last-child(-n+2){background:#efcaff;box-shadow:2px -2px #a855f7}
-@container(max-width:620px){
- .cbPanel{aspect-ratio:2/3}
- .cbTile{height:50%;width:112.5%;left:-6.25%;top:50%}
- .cbTile.extra{display:block;top:0;height:52%}
- .cbTile:not(.extra){mask-image:linear-gradient(transparent,black 4%)}
- .cbPanel .cbFly{width:5%}
+@container(max-width:640px){
+ .cbPanel{aspect-ratio:2/3;min-height:0}
+ .cbPanel[data-near] .cbPortraits{background-size:100% auto;background-position:center 39%;mask-image:linear-gradient(transparent 26%,black 34% 54%,transparent 62%)}
+ .cbPanel .cbFly{width:5%;margin-top:-14%}
 }
 html[data-theme=crimson-butterfly] .frame .mapscene .unit .nodepos .node:not(.chestnode){
  --size:clamp(54px,13cqw,82px);width:var(--size);height:var(--size);background:none;border:0;box-shadow:none;overflow:visible;animation:none;transition:translate .13s
@@ -113,10 +105,6 @@ html[data-theme=crimson-butterfly] .frame .mapscene .unit .nodepos .node:not(.ch
   & .unit[data-live] .cbPanel[data-near]{
    & .cbPetal{animation:cbFall 9s linear infinite}
    & .cbPetal:nth-last-child(-n+2){animation-direction:reverse}
-   & .cbLight{animation:cbLamp 3s ease infinite alternate}
-   & .cbLantern{animation:cbSwing 4s steps(8) infinite alternate}
-   & .cbReflection{animation:cbShimmer 3s steps(5) infinite alternate}
-   & .cbBloom{animation:cbSwing 7s ease-in-out infinite alternate}
    & .cbSpark{animation:cbGlimmer 8s steps(5) infinite}
    & .cbSpark.other{animation-delay:-4s}
    & canvas{animation:cbEdge 5s ease infinite alternate}
@@ -129,9 +117,6 @@ html[data-theme=crimson-butterfly] .frame .mapscene .unit .nodepos .node:not(.ch
 @keyframes cbFloat{to{translate:39% -55%;rotate:12deg}}
 @keyframes cbWings{to{scale:.58 1}}
 @keyframes cbFall{0%,100%{opacity:0}23%,68%{opacity:1}to{translate:24px 94px;rotate:140deg}}
-@keyframes cbLamp{from{opacity:.12}to{opacity:.94}}
-@keyframes cbSwing{from{rotate:-5deg}to{rotate:6deg}}
-@keyframes cbShimmer{to{translate:6% 6%;opacity:.38}}
 @keyframes cbFlash{0%,75%{translate:0 -55%;opacity:0}87%{opacity:.6}100%{translate:0 55%;opacity:0}}
 @keyframes cbPulse{to{scale:1.035}}
 [data-theme=crimson-butterfly] .resume{background:transparent;border:0;box-shadow:none;padding:0;gap:12px}
@@ -144,8 +129,8 @@ html[data-theme=crimson-butterfly] .frame .mapscene .unit .nodepos .node:not(.ch
 [data-theme=crimson-butterfly] .map-dock .unit-title>*{color:white}
 [data-theme=crimson-butterfly] .cbPanel .cbPetal{filter:drop-shadow(0 0 2px #ff73bf)}
 
-.cbSpark{position:absolute;top:50%;translate:-50% -50%;width:14px;height:14px;opacity:0;background:#fff;clip-path:polygon(40% 0,60% 0,60% 35%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,40% 40%)}
-.cbSpark.other{top:16.6667%}
+.cbSpark{left:var(--spark-right);position:absolute;top:50%;translate:-50% -50%;width:14px;height:14px;opacity:0;background:#fff;clip-path:polygon(40% 0,60% 0,60% 35%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,40% 40%)}
+.cbSpark.other{left:var(--spark-left);top:16.6667%}
 @keyframes cbGlimmer{0%,74%,90%,100%{opacity:0;scale:.45}82%{opacity:1;scale:1.3}}
 @keyframes cbEdge{to{opacity:.955}}
 [data-theme=crimson-butterfly] .resume .locate{margin-inline-start:8px}
@@ -156,3 +141,4 @@ html[data-theme=crimson-butterfly] .frame .mapscene .unit .nodepos .node:not(.ch
 @media(prefers-reduced-motion:no-preference){
  :root[data-theme=crimson-butterfly][data-motion=on]:not([data-cb-paused]) .completed[data-live] .node:not(.chestnode):after{display:block;animation:cbGlimmer 6s steps(6) infinite}
 }
+

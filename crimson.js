@@ -1,52 +1,55 @@
-// Each road panel starts and ends at 50%. Alternate the bend so the tangent
-// at a seam matches the next panel, even across unit boundaries.
+// Each segment shares the same center and tangent at its endpoints.
+// The road grows wider across the entire chapter, including unit joins.
 ;(function(){
 const id='crimson-butterfly'
-const center=(t,panel)=>.5+(panel%2?-1:1)*.062*Math.sin(3*Math.PI*t)
+const center=t=>.5+.06*Math.sin(4*Math.PI*t)
+const radius=(position,compact)=>compact ? .103+.077*position:.056+.121*position
 function plan(paths,chapter){
+ const total=paths.reduce((n,p)=>n+Math.max(1,Math.ceil(p.slot.length/4)),0)
  let start=0
  return paths.map(({slot})=>{
   const count=Math.max(1,Math.ceil(slot.length/4)),first=start
   start+=count
-  const panels=Array.from({length:count},(_,i)=>({panel:first+i,scene:(first+i+chapter-1)%4}))
+  const panels=Array.from({length:count},(_,i)=>({panel:first+i,total,scene:(first+i+chapter-1)%4}))
   const anchors=slot.map((_,i)=>{
    // Leave room for the unit label above and crossing below the first/last stop.
    const y=slot.length===1 ? .5 : .18+i*(count-.36)/(slot.length-1)
    const part=Math.floor(y)
-   return {left:center(y-part,first+part)*100+'%',top:y/count*100+'%'}
+   return {left:center(y-part)*100+'%',top:y/count*100+'%'}
   })
   return {panels,anchors}
  })
 }
-if(typeof module==='object'){module.exports={plan,center};return}
+if(typeof module==='object'){module.exports={plan,center,radius};return}
 
-// Paint a small, fixed-resolution texture once per visible panel. The road
-// is never redrawn during an animation or while resizing the browser.
-function paint(canvas,panel,crossing,entrance){
+// Paint on first approach and only repaint when switching between narrow and wide layouts.
+function paint(canvas,panel,total,crossing,entrance,compact){
+ canvas.width=compact?288:552
+ canvas.height=compact?432:320
  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height
  const line=(x,y,n,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),y,n,1)}
  const lights=[['#ed073d','#ff355a','#fff4dc'],['#8921d3','#d575ff','#fff0ff']]
- const surface=['#211c30','#261e35','#231e32','#292139','#251e33']
+ const surface=['#211a33','#261d39','#211932','#2a203f','#241b36']
  let seed=48271+panel
  const random=()=>((seed=(seed*16807)%2147483647)/2147483647)
  let distance=0,prev=w/2
  for(let y=0;y<h;y++){
-  const x=Math.round(w*center(y/h,panel)),half=58
+  const x=Math.round(w*center(y/h)),half=Math.round(w*radius((panel+y/h)/total,compact))
   distance+=Math.hypot(1,x-prev);prev=x
   line(x-half,y,2*half,surface[0])
   for(let i=-half;i<half;i+=2)line(x+i,y,2,surface[Math.floor(random()*surface.length)])
   for(const [i,dir] of [-1,1].entries()){
    const [base,bright,white]=lights[i],edge=x+dir*half
    const band=(offset,size,color)=>line(edge+dir*offset-(dir===1?0:size),y,size,color)
-   band(1,6,y%9===0?'#151020':'#51405c')
-   band(1,3,'#24172e')
+
    for(let d=15;d>0;d-=3)band(-d,d*2,base+'23')
-   band(-4,8,base);band(-2,5,bright);band(0,2,white)
-   if(y%19<3)band(5,2,bright)
+   band(-3,6,base);band(-2,4,bright);band(-1,2,white)
+
   }
-  if(crossing&&y>=h-20&&y<h-8){
-   for(let i=-46;i<=46;i+=12)line(x+i,y,7,'#efdaeb')
-  }else if((!entrance||y>24)&&distance%19<11&&(!crossing||y<h-24))line(x-1,y,3,'#f4deec')
+  if(crossing&&y>=h-26&&y<h-8){
+   const stripe=1.39*half/8,mid=w*center(1-17/h) + (y-h+17)*.18
+   for(let i=-4;i<=4;i++)line(mid+(i-.28)*stripe,y,Math.round(stripe*.56),'#efdaeb')
+  }else if((!entrance||y>24)&&distance%19<11&&(!crossing||y<h-30))line(x-1,y,3,'#f4deec')
  }
 }
 window.DinoCrimson=R=>{
@@ -86,32 +89,40 @@ window.DinoCrimson=R=>{
     [-1,1].map(n=>h('g',{key:n,transform:n===1?'translate(32 0) scale(-1 1)':undefined},
      path('M-4 9H1v15h-6v-2h-2V12h3z','#140c20'),path('M-4 12h3v9h-3v-2h-2v-5h2z','#ff244a'),path('M-2 11h2v11h-2z','#755274')))))
  }
- const Panel=R.memo(function Panel({panel,scene,last,entrance}){
+ const Panel=R.memo(function Panel({panel,total,scene,last,entrance}){
   const ref=R.useRef(null)
   R.useLayoutEffect(()=>{
    const el=ref.current,canvas=el.querySelector('canvas')
-   let drawn=false
-   const sync=visible=>{
-    if(visible&&!drawn){paint(canvas,panel,last,entrance);drawn=true}
-    el.toggleAttribute('data-near',visible)
+   let drawn=null,near=false
+   function resize(){
+    const compact=el.clientWidth<=640
+    if(!near||drawn===compact)return
+    drawn=compact
+    paint(canvas,panel,total,last,entrance,compact)
+    el.style.setProperty('--spark-right',100*(center(.5)+radius((panel+.5)/total,compact))+'%')
+    el.style.setProperty('--spark-left',100*(center(1/6)-radius((panel+1/6)/total,compact))+'%')
    }
-   if(!window.IntersectionObserver){sync(true);return}
-   const observer=new IntersectionObserver(([entry])=>sync(entry.isIntersecting),{rootMargin:'200px'})
-   observer.observe(el)
-   return ()=>observer.disconnect()
-  },[panel,last,entrance])
-  return h('div',{ref,className:'cbPanel','aria-hidden':true},
-   h('div',{className:'cbTile extra t'+(scene%3+1)}),
-   h('div',{className:'cbTile t'+scene},
-    h('i',{className:'cbLight'}),h('i',{className:'cbLantern'}),h('i',{className:'cbReflection'}),h('i',{className:'cbBloom'})),
+   function sync(visible){
+    near=visible
+    el.toggleAttribute('data-near',visible)
+    resize()
+   }
+   const size=new ResizeObserver(resize)
+   size.observe(el)
+   const observer=window.IntersectionObserver&&new IntersectionObserver(([entry])=>sync(entry.isIntersecting),{rootMargin:'200px'})
+   if(observer)observer.observe(el)
+   else sync(true)
+   return ()=>{observer?.disconnect();size.disconnect()}
+  },[panel,total,last,entrance])
+  return h('div',{ref,className:'cbPanel t'+scene,'aria-hidden':true},
+   h('div',{className:'cbPortraits'}),
    h('canvas',{width:480,height:320}),h('div',{className:'cbGleam'}),
-   h('i',{className:'cbSpark',style:{left:100*(center(.5,panel)+58/480)+'%'}}),
-   h('i',{className:'cbSpark other',style:{left:100*(center(1/6,panel)-58/480)+'%'}}),
-   h(Butterfly,{style:{right:'12%',top:'40%'}}),h(Butterfly,{style:{right:'25%',top:'22%',animationDelay:'-4s'}}),
+   h('i',{className:'cbSpark'}),h('i',{className:'cbSpark other'}),
+   h(Butterfly,{style:{left:'65%',top:'32%',animationDelay:'-4s'}}),
    [0,1,2,3,4].map(i=>h('i',{key:i,className:'cbPetal',style:{left:[7,21,31,71,93][i]+'%',top:[12,39,57,67,81][i]+'%',animationDelay:-i*1.7+'s'}})))
  })
  function Street({panels,last}){
-  return h('div',{className:'cbStreet','aria-hidden':true},panels.map(({panel,scene},i)=>h(Panel,{key:panel,panel,scene,entrance:i===0,last:last&&i===panels.length-1})))
+  return h('div',{className:'cbStreet','aria-hidden':true},panels.map(({panel,total,scene},i)=>h(Panel,{key:panel,panel,total,scene,entrance:i===0,last:last&&i===panels.length-1})))
  }
  return {id,plan,Street,Signal,Token,Preview}
 }
