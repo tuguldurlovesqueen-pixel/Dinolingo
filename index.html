@@ -3126,6 +3126,40 @@ body:has(.frame[data-desktop=standard]){overflow-x:clip}
 .frame[data-desktop=shop] .cosShelf button{padding:16px 4px;min-width:0;font-size:clamp(14px,2cqw,18px)}
 .frame[data-desktop=shop] .cosShelf .coinValue{width:90%;min-height:40px}
 .frame[data-desktop=shop] .cosStore>.cosEdit{min-height:50px;font-size:20px}
+/* Compact desktop keeps the same route tree and resource controls. */
+@media (width < 1200px) {
+  .frame[data-desktop] .bottomnav {display:none}
+  .frame[data-desktop] .side {display:flex;padding-block:16px}
+  .frame[data-desktop].collapsed {--sidebar:76px}
+  .frame[data-desktop] .mainwrap {margin-left:76px}
+  .frame[data-desktop] .brandRow {margin-bottom:16px}
+  .frame[data-desktop]:not(.collapsed) .side {box-shadow:8px 0 24px #0003}
+  .frame[data-desktop] .dashboard {grid-template-columns:minmax(0,1fr);margin:0}
+  .frame[data-desktop] .mainwrap .bodygrid {display:grid;padding:20px 16px 48px;gap:16px;grid-template-columns:minmax(0,1fr) 268px}
+  .frame[data-desktop=shop] .mainwrap .bodygrid {grid-template-columns:minmax(0,1fr) 34%}
+  .frame[data-desktop=learn] main {padding-top:0}
+  .frame[data-desktop] .statsbar {flex-wrap:wrap}
+  .frame[data-desktop] .statsbar button {gap:4px}
+}
+@media (width < 860px) {
+  .frame[data-desktop] .mainwrap .bodygrid {grid-template-columns:minmax(0,1fr);padding:12px 14px 40px}
+  .frame[data-desktop] .resourceRail {display:contents}
+  .frame[data-desktop] .statsbar {grid-row:1;justify-content:space-evenly;max-width:440px;justify-self:center}
+  .frame[data-desktop] .shopPortrait {max-width:390px;justify-self:center}
+  .frame[data-desktop] .dashboard {grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+}
+@media (width < 600px) {
+  .frame[data-desktop] .mainwrap {margin-left:0}
+  .frame[data-desktop] .side {position:relative;width:100%;border:0;border-bottom:1px solid var(--line);padding:6px 14px;max-height:85dvh}
+  .frame[data-desktop] .brandRow {margin:0;justify-content:space-between}
+  .frame[data-desktop] .brandRow .logo {display:block;width:126px}
+  .frame[data-desktop].collapsed .side :is(nav,.sidebottom) {display:none}
+  .frame[data-desktop] .statsbar button {font-size:16px}
+  .frame[data-desktop] .stat-icon {width:25px;height:25px}
+  .frame[data-desktop=shop] .nlife span {width:17%}
+  .frame[data-desktop=shop] .cosShelf {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
 </style>
 </head>
 <body><dialog id="installDino" aria-labelledby="installHeading">
@@ -23500,12 +23534,17 @@ function NavArt({name, size}) {
 }
 
 // Keep portrait and short landscape phones on the same navigation tree.
-const phoneQuery = matchMedia("(max-width:767px), (orientation:landscape) and (max-width:960px) and (max-height:500px)");
-function subscribePhone(update) {
-  phoneQuery.addEventListener("change", update);
-  return () => phoneQuery.removeEventListener("change", update);
+// Input capabilities select the shell. Window width only adjusts its layout.
+const desktopQuery = matchMedia("(hover:hover) and (pointer:fine)");
+const narrowQuery = matchMedia("(width < 1200px)");
+const isDesktop = () => desktopQuery.matches && !navigator.maxTouchPoints;
+function subscribeLayout(update) {
+  const queries = [desktopQuery, narrowQuery, phoneQuery];
+  queries.forEach(q => q.addEventListener("change",update));
+  return () => queries.forEach(q => q.removeEventListener("change",update));
 }
-const usePhone = () => react_1.useSyncExternalStore(subscribePhone, () => phoneQuery.matches);
+const phoneQuery = matchMedia("(max-width:767px), (orientation:landscape) and (max-width:960px) and (max-height:500px)");
+const usePhone = () => react_1.useSyncExternalStore(subscribeLayout, () => !isDesktop() && phoneQuery.matches);
 exports.usePhone = usePhone;
 
 function usePhoneChrome(phone) {
@@ -23578,11 +23617,6 @@ function StatsBar({phone=false,desktop=false}) {
     )
   );
 }
-const desktopQuery = matchMedia("(min-width:1200px) and (hover:hover) and (pointer:fine)");
-function subscribeDesktop(update) {
-  desktopQuery.addEventListener("change",update);
-  return () => desktopQuery.removeEventListener("change",update);
-}
 const DesktopLayout = exports.DesktopLayout = react_1.createContext(false);
 const shopArtwork = exports.shopArtwork = "./assets/8ad87c0046eb0bf9599f.webp";
 function ShopPortrait(){
@@ -23596,12 +23630,26 @@ function Frame() {
   const path = (0, router_1.useLocation)().pathname;
   const index = routes.indexOf(path);
   const demo = (0, game_1.useGame)((s) => s.demo);
-  const wide = react_1.useSyncExternalStore(subscribeDesktop, () => desktopQuery.matches);
-  const desktop = wide && !phone && !navigator.maxTouchPoints;
+  const desktop = react_1.useSyncExternalStore(subscribeLayout, isDesktop);
+  const narrow = react_1.useSyncExternalStore(subscribeLayout, () => narrowQuery.matches);
+  const [drawerOpen,setDrawerOpen] = react_1.useState(false);
+  const drawer = desktop && narrow;
+  const switchRef = react_1.useRef(null);
+  react_1.useEffect(()=>setDrawerOpen(false),[path,drawer]);
+  react_1.useEffect(()=>{
+    if (!drawer || !drawerOpen) return;
+    const close = e => {
+      if (e.key !== "Escape") return;
+      setDrawerOpen(false);
+      switchRef.current?.focus();
+    };
+    document.addEventListener("keydown",close);
+    return ()=>document.removeEventListener("keydown",close);
+  },[drawer,drawerOpen]);
   const variant = path === "/" ? "learn" : path === "/shop" ? "shop" : "standard";
   const [desktopCollapsed, setDesktopCollapsed] = react_1.useState(false);
   const [compactCollapsed, setCompactCollapsed] = react_1.useState(false);
-  const collapsed = desktop ? desktopCollapsed : compactCollapsed;
+  const collapsed = desktop ? (drawer ? !drawerOpen : desktopCollapsed) : compactCollapsed;
   const switchLabel = collapsed ? "Цэсийг дэлгэх" : "Цэсийг хураах";
   const logo = react_1.createElement(router_1.Link, {to:"/",className:"logo",title:"Dinolingo"},
     react_1.createElement("img",{alt:"Dinolingo",src:"./assets/625e75feb2ead58de160.png"}));
@@ -23611,10 +23659,12 @@ function Frame() {
     children: [
       (0, jsx_runtime_1.jsxs)("aside", {
         className: "side",
+        onClick:drawer ? e=>{if(e.target.closest("a"))setDrawerOpen(false)} : undefined,
+        onBlur:drawer ? e=>{if(e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))setDrawerOpen(false)} : undefined,
         children: [
         desktop ? react_1.createElement("div",{className:"brandRow"},logo,
           react_1.createElement("button", {type:"button",className:"iconbtn navSwitch",
-            onClick:()=>setDesktopCollapsed(v=>!v),title:switchLabel,"aria-label":switchLabel,"aria-expanded":!collapsed},
+            ref:switchRef,onClick:()=>drawer ? setDrawerOpen(v=>!v) : setDesktopCollapsed(v=>!v),title:switchLabel,"aria-label":switchLabel,"aria-expanded":!collapsed},
             react_1.createElement(lucide_1.PanelLeft,{size:21}))) : logo,
         (0, jsx_runtime_1.jsx)("nav", {
           "aria-label": mn_1.t.navLabel,
@@ -23643,6 +23693,7 @@ function Frame() {
       ]}),
       (0, jsx_runtime_1.jsxs)("div", {
         className: "mainwrap",
+          onPointerDown:drawer && drawerOpen ? ()=>setDrawerOpen(false) : undefined,
         children: [
           !desktop && (0, jsx_runtime_1.jsxs)("header", {
             className: "topbar",
