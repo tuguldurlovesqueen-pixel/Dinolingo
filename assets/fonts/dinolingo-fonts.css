@@ -1,0 +1,18 @@
+@font-face {
+  font-family: "Dinolingo Display";
+  src: url("./Dinolingo-Display-Bold.woff2?v=1") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Dinolingo UI";
+  src: url("./Dinolingo-UI-Variable.woff2?v=1") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --font-dino-heading: "Dinolingo Display", "Dinolingo UI", system-ui, "Noto Sans Math", "Cambria Math", "DejaVu Sans", "Segoe UI Symbol", sans-serif;
+  --font-dino-body: "Dinolingo UI", system-ui, "Noto Sans Math", "Cambria Math", "DejaVu Sans", "Segoe UI Symbol", sans-serif;
+}
