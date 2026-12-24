@@ -198,6 +198,13 @@ option {
   border-color: #9fddf8;
   color: #197aa5;
 }
+.sidebarBadge{display:flex;justify-content:center;align-items:center;margin:8px 0 6px;flex:none}
+.sidebarBadge:empty{display:none}
+.side .sidebarBadge .ownerBadge{font-size:13px;padding:5px 14px;color:#346807;background:#e4ffd0}
+[data-theme=dark] .side .sidebarBadge .ownerBadge{background:#203c32;color:#bcff90}
+.side:has(.sidebarBadge:not(:empty)){overflow-y:auto;scrollbar-width:thin}
+@media(min-width:1280px){.collapsed .sidebarBadge{display:none}}
+@media(min-width:768px) and (max-width:1279px){.frame:not(.collapsed) .sidebarBadge{display:none}}
 .sidebottom {
   margin-top: auto;
 }
@@ -23421,6 +23428,7 @@ function Frame() {
             children: [i===5?react_1.createElement(require("src/avatar").Mine,{size:32,fallback:(0, jsx_runtime_1.jsx)(Art_1.Art, { name: navIcons[i], size: 32 })}):(0, jsx_runtime_1.jsx)(NavArt, { name: navIcons[i], size: 32 }), (0, jsx_runtime_1.jsx)("span", { children: mn_1.t.nav[i] })],
           }, url)),
         }),
+        react_1.createElement("div",{className:"sidebarBadge"},react_1.createElement(require("src/real").Badge)),
         (0, jsx_runtime_1.jsxs)("div", {
           className: "sidebottom",
           children: [
@@ -23432,7 +23440,7 @@ function Frame() {
               className: "person", to: "/profile", title: mn_1.t.account,
               children: [
                 (0, jsx_runtime_1.jsx)("span", { className: "avatar", children: react_1.createElement(require("src/avatar").Mine,{size:42,fallback:react_1.createElement(UI_1.DinoMascot,{size:31})}) }),
-                (0, jsx_runtime_1.jsxs)("span", { children: [mn_1.t.account, (0, jsx_runtime_1.jsx)("small", { children: "Dinolingo" }),react_1.createElement(require("src/real").Badge,{compact:true})] }),
+                (0, jsx_runtime_1.jsxs)("span", { children: [mn_1.t.account, (0, jsx_runtime_1.jsx)("small", { children: "Dinolingo" })] }),
                 (0, jsx_runtime_1.jsx)(lucide_1.ChevronRight, { size: 16, "aria-hidden": "true" }),
               ],
             }),
