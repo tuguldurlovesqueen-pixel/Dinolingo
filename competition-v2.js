@@ -26,11 +26,11 @@ const contest=(()=>{
     const delay=failures?Math.min(period,5000*2**(failures-1)):period
     timer=setTimeout(flush,Math.min(delay,Math.max(0,remaining-25000)+(failures?4000:0)))
   }
-  function queue(id,answers,ticket){
+  function queue(id,answers,ticket,firstAnswers){
     if(!account.isGoogle)return
     const key=crypto.randomUUID()
     try{
-      account.change('xp-'+key,JSON.stringify({id,answers,ticket,key}))
+      account.change('xp-'+key,JSON.stringify({id,answers,ticket,key,firstAnswers}))
       if(!timer||failures){failures=0;plan()}
     }catch{account.warn('XP-г илгээхэд хадгалах зай хүрэлцэхгүй байна.')}
   }
@@ -92,5 +92,5 @@ const contest=(()=>{
     const initial=setTimeout(resume,0)
     return ()=>{clearTimeout(initial);clearTimeout(timer);removeEventListener('online',resume);removeEventListener('storage',changed);document.removeEventListener('visibilitychange',visible)}
   }
-  return {now,personal,remember,join,board,queue,start,get mine(){return mine}}
+  return {now,personal,remember,join,board,queue,flush,start,get mine(){return mine}}
 })()

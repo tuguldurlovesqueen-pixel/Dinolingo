@@ -10,7 +10,7 @@
       !Object.hasOwn(a,'v')||!Object.hasOwn(a,'p'))return false
     if(a.v===1)return typeof a.p==='string' && a.p.length===legacy.length &&
       legacy.every((n,i)=>a.p.charCodeAt(i)>=48 && a.p.charCodeAt(i)<48+n)
-    return a.v===2 && Array.isArray(a.p) && a.p.length===sizes.length &&
+    return a.v===2 && Array.isArray(a.p) && a.p.length===sizes.length && Object.keys(a.p).length===sizes.length &&
       sizes.every((n,i)=>Number.isInteger(a.p[i]) && a.p[i]>=0 && a.p[i]<n)
   }
   // Map existing portraits without writing to the account until its owner saves.
@@ -25,7 +25,30 @@
       [0,1,4,0,0][x],0,[0,1,5,6,8,4,3,10,11,12][d],[0,1,2,3][r],
       cap[v],[0,1,5,6,2][t],fabric[u],[7,9,13,15,16,21,4,6][y],c+1,[0,0,0,1,2][x]]
   }
-  const schema=Object.freeze({limits,valid,read})
+  // IDs encode the immutable v2 wire slot and value, never the tile order.
+  const version='cosmetics-1'
+  const prices=Object.freeze({hair:50,beard:30,frames:50,ear:30,nose:30,hat:70,shirt:60,headphones:80,scarf:80,bg:30})
+  const free=new Set(['hair:0','hair:1','hair:2','hair:3','hair:25','hair:33',
+    'frames:0','frames:1','beard:0','ear:0','nose:0','hat:0','extra:0',
+    'shirt:0','shirt:1','bg:0','bg:3','bg:6','bg:9','bg:13','bg:20'])
+  const catalog=new Map()
+  for(const [slot,key] of Object.keys(limits).entries()){
+    if(key!=='extra'&&!Object.hasOwn(prices,key))continue
+    for(let value=0;value<limits[key];value++){
+      const id=key+':'+value
+      const category=key==='extra'?[null,'headphones','scarf'][value]:key
+      const price=free.has(id)?0:prices[category]
+      if(!Number.isSafeInteger(price))throw Error('Unknown price')
+      catalog.set(id,Object.freeze({id,slot,key,value,category,price}))
+    }
+  }
+  const item=id=>catalog.get(id)
+  function unpaid(p,owned){
+    return Object.keys(limits).map((key,i)=>item(key+':'+p[i]))
+      .filter(x=>x?.price&&!owned.has(x.id))
+  }
+  const schema=Object.freeze({limits,valid,read,version,prices,item,unpaid})
+
   if(typeof module==='object'&&module.exports)module.exports=schema
   else window.DinoAvatar=schema
 })()

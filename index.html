@@ -3484,6 +3484,14 @@ const account = (() => {
       const store=__req('src/game').useGame.getState();
       if(store.settings.theme!==chosen)store.setPref('theme',chosen);
     }
+    // Bind a guest handoff to the first authenticated session, never to later accounts.
+    if(mode==='google'){
+      const transfer=sessionStorage.getItem('guest-cosmetic-transfer')
+      if(transfer){
+        change('cosmetic-draft-v1',transfer)
+        sessionStorage.removeItem('guest-cosmetic-transfer')
+      }
+    }
     __req('src/avatar')
     __req('src/main');mounted=true;
     $('login').hidden=true;
@@ -3539,7 +3547,7 @@ const account = (() => {
     const headers={'Content-Type':'application/json'}
     if(user){
       check()
-      if(!['view','status','wallet','join','sync','avatar','saveAvatar','customize'].includes(body.action))throw Error()
+      if(!['view','status','wallet','join','sync','avatar','saveAvatar','customize','purchase'].includes(body.action))throw Error()
       headers.Authorization='Bearer '+await user.getIdToken()
     }else if(body.action!=='view')throw Error()
     const r=await fetch('/api/weekly',{method:'POST',cache:'no-store',redirect:'error',headers,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)})
@@ -3602,6 +3610,9 @@ get isGoogle(){return !!user;},
       let mode;
       try{mode=localStorage.getItem('dl-test-mode')||sessionStorage.getItem('dl-test-mode')}
       catch{screen('recoverableError','Хөтчийн хадгалах тохиргоог шалгаарай.');return}
+      if(sessionStorage.getItem('cos-login')){
+        sessionStorage.removeItem('cos-login');location.hash='/shop';sign(false);return
+      }
       if(mode==='guest'&&!sessionStorage.getItem('dl-test-google-redirect'))beginGuest();
       else if(mode==="google"||sessionStorage.getItem("dl-test-google-redirect"))sign();else screen("signedOut");
     }});
@@ -4384,10 +4395,103 @@ h1,h2,h3 { letter-spacing:normal; overflow-wrap:anywhere }
 </style>
 <link rel="stylesheet" href="./angel.css?v=1">
 <link rel="stylesheet" href="./crimson.css?v=2">
+<style>
+.nshop{gap:16px;--cos-link:#0077aa}
+[data-theme=dark] .nshop{--cos-link:#50d7ff}
+.nshop .ncopy{padding-block:22px}
+.nshop .ncopy h1{margin-bottom:9px}
+.nshop .refill,.cosStore{padding:13px 18px}
+.nshop .nlife{padding:0 0 6px}
+.nshop .refill p{margin:3px auto 10px}
+.nshop .refill .primary{min-height:42px;padding-block:7px}
+.cosStore{border:2px solid var(--line);border-radius:22px;background:var(--surface)}
+.cosStore>.nrow h2,.cosStore>p{margin:0}
+.cosStore>p{color:var(--muted)}
+.cosStore>.nrow button,.cosStore>.cosEdit,.cosShelf button,.cosConfirm button{font:var(--button);cursor:pointer;border:none;background:none;box-shadow:none;padding:0}
+.cosStore>.nrow .cosAll,.cosStore>.cosEdit,.cosShelf .coinValue{color:var(--cos-link)}
+.cosShelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:13px 0}
+.cosShelf button{display:grid;justify-items:center;gap:8px;background:var(--soft);border:2px solid var(--line);border-radius:18px;padding:10px 4px}
+.cosShelf button>svg{width:90%;height:clamp(75px,7vw,103px)}
+.cosShelf button:hover,.cosStore>.cosEdit:hover{border-color:var(--cos-link);background:var(--selected)}
+.cosShelf button:active,.cosStore>.cosEdit:active{transform:translateY(2px)}
+.coinValue,.cosStore>.cosEdit,.cosLine,.cosActions,.cosBar button,.cosTile small{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:750}
+.cosShelf .coinValue,.cosStore>.cosEdit{border:2px solid;border-radius:12px;width:80%;min-height:34px}
+.cosStore>.cosEdit{width:100%;min-height:43px;gap:10px}
+.avStudio .coinValue,.cosConfirm .coinValue{color:var(--av-mark)}
+.avBar .coinValue{font-size:22px;max-width:28%;overflow:auto}
+.avOptions .cosTile{display:grid;grid-template-rows:minmax(0,1fr) 26px;aspect-ratio:1.17;padding:2px 3px 4px}
+.avOptions .cosTile>svg{position:static;width:100%;height:100%}
+.cosTile small{font-size:15px;color:var(--av-icon)}
+.cosTile .cosOwned,.cosSuccess{color:var(--brandtext)}
+.cosOwned svg{width:19px;height:19px;background:var(--green);color:#193e17;border-radius:100%}
+.cosSwatch{display:grid;place-items:center;margin:6px;border-radius:9px}
+.cosSwatch svg{color:white;filter:drop-shadow(0 1px 2px #16324a80);width:28px}
+.avOptions .cosTile[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--av-mark)}
+.cosBar,.cosConfirm,.cosSuccess{background:var(--av-base);color:var(--av-ink);border:2px solid var(--av-line);border-radius:20px}
+.cosBar{padding:12px 14px max(4px,env(safe-area-inset-bottom));margin:0;flex:none}
+.cosLine,.cosActions{justify-content:space-between;gap:8px}
+.cosBar .cosStatus{border-radius:24px;background:var(--av-pick);min-height:42px;padding:0 12px}
+.cosStatus svg{width:22px;height:22px}
+.cosLine .cosBuy,.cosActions .cosBuy{background:#70d815;color:#123d20;border-radius:14px;padding:10px 16px;box-shadow:0 4px #4cab0d;font-weight:800;min-height:44px}
+.cosBuy .coinValue{color:inherit}
+.cosBuy:enabled:active{transform:translateY(3px);box-shadow:none}
+.cosInfo{margin-top:7px;font-size:13px;color:var(--av-icon)}
+.cosInfo button,.cosConfirm .cosAll{color:var(--av-mark);min-height:32px;font-weight:700}
+.cosSuccess{position:absolute;bottom:10%;left:50%;transform:translateX(-50%);padding:12px 18px;text-align:center;color:var(--brandtext);pointer-events:none}
+dialog.cosConfirm{animation:none;font:inherit;font-weight:650;padding:22px;text-align:center;width:min(390px,94vw);max-height:92dvh;overflow:auto;margin:auto}
+.cosConfirm::backdrop{background:#06161eb0}
+.cosConfirm h2,.cosConfirm h3{margin:4px 0}
+.cosConfirm .nrow{padding:7px 0;border-bottom:1px solid var(--av-line)}
+.cosConfirm button{min-height:44px;padding:6px 12px}
+.cosActions{margin-top:15px}
+.cosSample{width:112px;margin:auto}
+.cosSample>div{height:85px;border-radius:14px}
+.cosStore>.cosConfirm{--av-line:var(--line);--av-base:var(--surface);--av-ink:var(--ink)}
+@media(max-width:1160px){.cosShelf button{font-size:14px}}
+@media(max-width:700px){
+ .cosShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cosStore{padding:12px}
+ .cosStore>.nrow h2{font-size:17px}
+ .cosStore>.nrow .cosAll{font-size:13px;min-height:42px}
+ .avBar .coinValue{font-size:16px;gap:2px}
+ .avBar .coinValue img{max-width:21px}
+ .avBar strong{font-size:15px}
+}
+@media(max-width:600px),(max-height:500px),(min-width:761px) and (max-width:920px){
+ .cosBar{padding:8px 8px max(2px,env(safe-area-inset-bottom))}
+ .cosBar .cosBuy,.cosBar .cosStatus{padding:6px 8px;min-height:40px;font-size:14px;gap:4px}
+ .cosInfo{font-size:12px;margin-top:5px}
+ .cosTile small{font-size:13px}
+ .avOptions .cosTile{aspect-ratio:.97}
+ .avPane .avOptions{gap:8px}
+ .avBar .avSave{font-size:14px}
+}
+@media(max-width:410px){
+ .avBar strong{max-width:66px;line-height:1.1}
+ .avBar .avTool{width:30px}
+ .avBar .avSave{padding-inline:6px;font-size:13px}
+ .avBar .coinValue{max-width:22%;font-size:14px}
+ .cosBar .cosStatus,.cosBar .cosBuy{font-size:12px;padding:5px}
+ .cosStatus svg{width:16px}
+ .cosConfirm.cosConfirm{padding:14px}
+ .cosConfirm button{font-size:14px}
+ .nshop .refill{padding-inline:10px}
+}
+@media(max-height:600px) and (min-height:501px) and (max-width:760px){
+ .avLayout{grid-template-rows:30dvh minmax(0,1fr)}
+ .avBar{height:50px}
+}
+@media(max-height:500px){
+ .avBar .coinValue{font-size:15px}
+ .cosBar .cosBuy,.cosBar .cosStatus{font-size:12px;padding:4px}
+ .cosInfo{font-size:11px}
+ .avOcclusion{font-size:11px;padding:2px}
+}
+</style>
 <script src="./crimson.js?v=2"></script>
 <script src="./angel.js?v=1"></script>
-<script src="./avatar-v1.js?v=2"></script>
-<script src="./competition-v2.js"></script>
+<script src="./avatar-v1.js?v=3"></script>
+<script src="./competition-v2.js?v=2"></script>
 <script>
 var process={env:{NODE_ENV:"production"}};
 var __defs={"react":function(module,exports,require){/**
@@ -22338,12 +22442,14 @@ function stats(p) {
     streak,
   };
 }
-const questKey = (q) => q.id + "-" + (0, fixtures_1.localDate)().slice(0, q.period === "daily" ? 10 : 7);
+const taskDay=(d=Date.now())=>account.isGoogle&&!account.dev.on
+  ?new Date(+d+8*3600000).toISOString().slice(0,10):fixtures_1.localDate(new Date(d))
+const questKey = (q) => q.id + "-" + taskDay().slice(0, q.period === "daily" ? 10 : 7);
 const questValue = (p, q) =>
   (q.id === "lessons" || q.id === "precision")
     ? (p.lessons || []).filter(l => {
-      const date=l.finishedAt.length===10 ? l.finishedAt : fixtures_1.localDate(new Date(l.finishedAt));
-      return date===fixtures_1.localDate() && (q.id==="lessons" || l.accuracy>=80);
+      const date=l.finishedAt.length===10 ? l.finishedAt : taskDay(new Date(l.finishedAt));
+      return date===taskDay() && (q.id==="lessons" || l.accuracy>=80);
     }).length
     : q.period === "daily"
       ? stats(p).today
@@ -24252,6 +24358,11 @@ function Quests() {
  h("div",{className:"qbox"},art(taken?"chest-open":"chest",62),win?.id===q.id&&h("span",{className:"qburst","aria-hidden":true},art("gem",32))),
  active?h("button",{type:"button",className:"primary","aria-label":title+" · "+q.reward.gems+" эрдэнэ авах",onClick:()=>{
  if(game_1.current(game_1.useGame.getState()).collected.includes(game_1.questKey(q)))return;
+ if(account.isGoogle&&!account.dev.on&&!game_1.useGame.getState().demo){
+   require('src/real').claimTask(game_1.questKey(q)).then(()=>setWin({id:q.id,n:q.reward.gems}))
+    .catch(()=>account.warn('Шагналыг баталгаажуулж чадсангүй. Холболтоо шалгаад хичээлээ дахин хийгээрэй.'))
+   return
+ }
  claim(q);if(game_1.current(game_1.useGame.getState()).collected.includes(game_1.questKey(q)))setWin({id:q.id,n:q.reward.gems})
  }},"Авах",art("gem",18),q.reward.gems):
  h("span",{className:"qamount"},taken?"✓ Авсан":"+",!taken&&q.reward.gems,!taken&&art("gem",19))));
@@ -24273,6 +24384,9 @@ function Quests() {
 }
 function Shop(){
  const h=react_1.createElement,G=game_1,p=G.useGame(G.current),spend=G.useGame(s=>s.spend),[bought,setBought]=react_1.useState(false);
+ const verified=game_1.useGame(s=>s.live.wallet?.gems)
+ const demo=game_1.useGame(s=>s.demo)
+ const balance=account.isGoogle&&!account.dev.on&&!demo?verified??0:p.gems
  const max=G.rules.maxHearts,price=G.rules.prices[0],full=p.hearts>=max,short=account.dev.flag("gems")?0:price-p.gems;
  const art=(name,size)=>h(Art_1.Art,{name,size});
  const [buying,hold]=react_1.useState(false),[issue,problem]=react_1.useState('');
@@ -24291,7 +24405,7 @@ function Shop(){
  }
  return h("div",{className:"nshop"},
  h("header",null,h("div",{className:"ncopy"},h("small",null,"НАНДИАГИЙН"),h("h1",null,"Дэлгүүр"),
- h("div",{className:"wallet"},art("gem",28),h("strong",null,p.gems)," алмааз")),
+ h("div",{className:"wallet"},art("gem",28),h("strong",null,balance)," алмааз")),
  h("img",{className:"nart",src:"./assets/8ad87c0046eb0bf9599f.webp",alt:"Нандиа дэлгүүрт"})),
  h("section",{className:"refill"},
  h("div",{className:"nrow"},h("h2",null,"Зүрх нөхөх"),h("b",null,art("gem",22),price)),
@@ -24299,7 +24413,9 @@ function Shop(){
  ...Array.from({length:max},(_,i)=>h("span",{key:i,className:i>=p.hearts?"missing":"",style:{animationDelay:i*80+"ms"}},art("heart",48)))),
  h("h3",{role:"status"},full?(bought?"Зүрхээ нөхлөө!":"Бүх зүрх дүүрсэн байна!"):p.hearts+" / "+max+" зүрх"),
  h("p",null,full?(bought?price+" алмааз зарцууллаа.":"Хичээлээ үргэлжлүүлэхэд бэлэн!"):short>0?"Бүх зүрхээ нөхөхөд "+short+" алмааз дутуу байна.":"Бүх зүрхээ нэг дор нөхөөрэй."),
+ balance<p.gems&&h("p",null,"Зөвхөн зүрх нөхөхөд ашиглах төхөөрөмжийн үлдэгдэл: "+(p.gems-balance)+" алмааз."),
  issue&&h("p",{role:"alert"},issue),full?h(router_1.Link,{className:"primary",to:"/"},"Хичээл рүү очих"):short>0?h(router_1.Link,{className:"primary",to:"/quests"},"Алмааз цуглуулах"):h("button",{className:"primary",onClick:buy,disabled:buying},"Зүрх нөхөх · "+price+" алмааз")),
+ h(require('src/avatar/editor').Store),
  h("nav",{"aria-label":"Бусад боломж"},
  ...[[ "book","Дасгал хийж 1 зүрх нөхөх","/lesson/heart-practice"],["chest","Даалгавар биелүүлж алмааз авах","/quests"]].filter((_,i)=>i===0?!full:full||short<=0).map(([icon,label,to])=>h(router_1.Link,{key:to,to},art(icon,40),h("strong",null,label),h(lucide_1.ChevronRight,{size:22})))));
 }
@@ -26075,9 +26191,11 @@ const wasWrongBefore=(i in s.first)&&s.first[i]===false;
 const isComeback=ok&&wasWrongBefore&&!skip;
 const nextCombo=skip?combo:(ok?{current:combo.current+1,best:Math.max(combo.best,combo.current+1),lastWasWrong:false}:{current:0,best:combo.best,lastWasWrong:true});
 const comboMilestone=!skip&&ok&&Fun.MILESTONES.includes(nextCombo.current)?nextCombo.current:0;
+const firstAnswers={...s.firstAnswers};
+if(!practice&&!dev&&!(i in s.first))firstAnswers[i]=a;
 const answers={...s.answers};
 if(ok&&!practice&&!dev)answers[i]=a;
-const n={queue,first,answers,elapsed:s.elapsed+Math.min(Date.now()-at.current,300000)};setS(n);
+const n={queue,first,answers,firstAnswers,elapsed:s.elapsed+Math.min(Date.now()-at.current,300000)};setS(n);
 if(!skip){
   setCombo(nextCombo);
   present({ok,isComeback,comboMilestone,final:!queue.length});
@@ -26094,9 +26212,9 @@ if(!queue.length){const all=Object.values(first),correct=all.filter(Boolean).len
 const live=G.current(G.useGame.getState()),before=G.stats(live).total;
 const replay=!practice&&live.lessons.some(l=>l.lessonId===id);
 if(!practice&&lesson.questionIds.every(x=>x in first)){G.useGame.getState().finish(lesson,r);
-if(!dev&&!demo&&!replay&&account.isGoogle){
+if(!dev&&!demo&&account.isGoogle){
  const proof=lesson.questionIds.map(x=>answers[x]);
- if(proof.every(v=>v!=null))contest.queue(id,proof,account.read('league-ticket'));
+ if(proof.every(v=>v!=null))contest.queue(id,proof,account.read('league-ticket'),lesson.questionIds.map(x=>firstAnswers[x]));
  else account.warn('Өмнөх хувилбарт эхэлсэн хичээлийн XP зөвхөн төхөөрөмж дээр хадгалагдлаа.');
 }
 mutate(v=>{const ses={...v.sessions};delete ses[id];return{...v,sessions:ses}})}
@@ -26267,7 +26385,7 @@ function GiftControl(){
   h('small',{role:'status'},msg));
 }
 // Serialize immediate debits, notification acknowledgments and wallet refreshes.
-// XP submission has a separate queue and cannot fund a purchase.
+// XP sync records eligibility. Only a validated claim can add task diamonds.
 let walletWork=Promise.resolve();
 function walletTask(fn){
  const run=walletWork.then(fn,fn);
@@ -26277,7 +26395,9 @@ function walletTask(fn){
 function reconcile(result,debit){
  const live=G.useGame.getState().live;
  const debits=(live.debits||[]).filter(d=>d.id!==debit?.id);
- const next={...live,debits,wallet:{...live.wallet}};
+ const next={...live,debits,wallet:{...live.wallet},
+   collected:[...new Set([...live.collected,...(result.claims||[])])]};
+ if(result.ownedCosmetics)require('src/avatar').grant(result.ownedCosmetics);
  const local=live.lessons.some(l=>l.lessonId==='test-u1-l1');
  next.remoteLessonXP=local?0:result.earned;
  next.bonusXP=Math.max(0,result.xp-(local?result.earned:0));
@@ -26307,6 +26427,34 @@ async function confirmRefill(debit){
    throw e;
  }
 }
+exports.claimTask=claim=>walletTask(async()=>{
+ await contest.flush()
+ const result=await account.weekly({action:'wallet',claim})
+ reconcile(result)
+})
+exports.purchase=itemId=>walletTask(async()=>{
+ if(!navigator.onLine||Owner.on||G.useGame.getState().demo)throw Error()
+ const before=G.useGame.getState().live
+ if(before.purchase)await confirmRefill(before.purchase)
+ let result
+ try{
+   result=await account.weekly({action:'purchase',itemId,catalogVersion:DinoAvatar.version})
+ }catch(error){
+   if(error.status===412)throw error
+   // Resolve a potentially committed transaction with a read, never a replay.
+   const wallet=await account.weekly({action:'wallet'})
+   reconcile(wallet)
+   if(!wallet.ownedCosmetics?.includes(itemId))throw error
+   return true
+ }
+ const live=G.useGame.getState().live
+ const gems=Math.max(0,result.gems-(live.debits||[]).reduce((n,d)=>n+d.gems,0))
+ const delta=gems-(live.wallet?.gems||0)
+ G.useGame.setState({live:{...live,gems:Math.max(0,live.gems+delta),wallet:{...live.wallet,gems}}})
+ if(Owner.on)Owner.update(v=>({...v,gems:Math.max(0,v.gems+delta)}))
+ require('src/avatar').grant(result.ownedCosmetics)
+ return result.owned
+})
 exports.refill=()=>walletTask(async()=>{
  const p=G.useGame.getState().live,price=G.rules.prices[0];
  if(p.hearts>=G.rules.maxHearts||p.gems<price)throw Error();
@@ -26935,6 +27083,14 @@ const Portrait=R.memo(function Portrait({p,tile,size=36,banner=false,studio=fals
  empty?group(h('g',{fill:'#82d6f7',stroke:'#45b4db',strokeWidth:3,strokeDasharray:'9 6',strokeLinejoin:'round',strokeLinecap:'round'},
  h('path',{d:'M-31 112L-23 78Q-39 75-39 48Q-57 47-51 29Q-50 24-45 22C-53-12-22-30-8-22C15-43 49-15 44 22Q61 42 39 48Q39 75 23 78L31 112'})),line(white,5,'M-11 35H11M0 24V46')):render(p,tile,studio,live,clipId))
 },(a,b)=>a.tile===b.tile&&a.size===b.size&&a.banner===b.banner&&a.studio===b.studio&&a.paused===b.paused&&String(a.p)===String(b.p))
+// Static shop samples use the original renderer layers at their natural bounds.
+exports.Thumbnail=({x})=>{
+ const parts=x.key==='frames'?glasses(x.value,'#30282d'):
+  x.key==='hat'?headwear(x.value,colors.cap[0]):
+  x.key==='shirt'?[clothing(4,x.value,colors.fabric[2])]:[render([10,5,1,36,1,x.value,7,1,0,0,0,0,0,0,0,8,20,0,0],'hair',false,false,'shelf')]
+ const bounds={hair:'-68 -30 136 125',frames:'-42 -2 84 56',hat:'-52 -40 104 70',shirt:'-66 44 132 76'}
+ return h('svg',{viewBox:bounds[x.key],'aria-hidden':true},...parts)
+}
 exports.colors=colors
 exports.Portrait=Portrait
 },
@@ -26962,14 +27118,20 @@ function guest(){
  try{return JSON.parse(localStorage.getItem(guestKey))}catch{return null}
 }
 const {Badge,GiftPortrait}=require('src/angel')
-const fromServer=data=>({...data,p:read(data.look)})
+let inventory=[]
+function mergeOwned(ids=[]){
+ inventory=[...new Set([...inventory,...ids])]
+ return inventory
+}
+exports.grant=ids=>publish({...state,ownedCosmetics:mergeOwned(ids)})
+const fromServer=data=>({...data,p:read(data.look),ownedCosmetics:mergeOwned(data.ownedCosmetics)})
 async function load(){
  if(state.saving)return
  const version=++revision
  try{
   const data=account.isGoogle?await account.portrait():{look:guest()}
   if(version===revision)publish(fromServer(data))
- }catch{if(version===revision)publish({...state,loading:false,error:true})}
+ }catch{if(version===revision)publish({...state,loading:false,error:!state.p})}
 }
 async function persist(body,optimistic){
  if(state.saving)throw Error()
@@ -26981,7 +27143,7 @@ async function persist(body,optimistic){
   if(body.action==='customize'&&data[body.field]!==body.value)throw Error()
   if(body.look&&(!valid(data.look)||String(data.look.p)!==String(body.look.p)))throw Error()
   publish(fromServer(data))
- }catch(error){publish(previous);throw error}
+ }catch(error){publish({...previous,ownedCosmetics:inventory});throw error}
 }
 async function save(p,background){
  const look={v:2,p}
@@ -27065,7 +27227,7 @@ exports.Identity=function Identity({row,me}){
     data.background==='angel-exclusive'?h(GiftPortrait,null,portrait):portrait),
    h('h2',null,row.name,h(Badge,{kind:data.badge}))))
 }
-exports.parts={Portrait,colors,keys,limits,save}
+exports.parts={initial,Portrait,colors,keys,limits,save}
 },
 "src/avatar/editor":function(module,exports,require){
 const R=require('react'),h=R.createElement,{Portrait,colors,keys,limits,save}=require('src/avatar').parts
@@ -27074,13 +27236,13 @@ const groups=[
  ['Толгой',[0,8,9,10]],['Бие',[1]],['Нүүр',[2,3]],['Үс',[4,5]],
  ['Нүдний шил',[6,7]],['Сахал',[11,12]],['Малгай',[13,14]],['Хувцас',[15,17,18]],['Дэвсгэр',[16]]
 ]
-const linked={6:7,11:12,13:14}
+
 function option(p,index,i){
  const next=p.slice()
  next[index]=i
- if(linked[index]&&!next[linked[index]])next[linked[index]]=1
- if(index===4&&!next[5])next[5]=25
- if(index===4||index===5)next[14]=0
+
+
+ if(index===5)next[14]=0
  return next
 }
 // The category marks share a 40-unit grid. Labels are available to keyboard and screen reader users.
@@ -27096,6 +27258,7 @@ const glyphs=[
  'M8 7H32M8 33H32M6 10V30M34 10V30M10 12H30V28H10ZM12 27L27 12M20 28L30 18'
 ]
 const actions={
+ eye:'M2 12Q12 -4 22 12Q12 28 2 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12',
  back:'M20 12H4M11 5L4 12L11 19',
  undo:'M9 5L4 10L9 15M4 10H14C22 10 22 19 15 19H12',
  redo:'M15 5L20 10L15 15M20 10H10C2 10 2 19 9 19H12',
@@ -27124,10 +27287,104 @@ function ornaments(){
 }
 const same=(a,b)=>a.every((value,i)=>value===b[i])
 const none=new Set([5,7,8,9,10,12,14,18])
-exports.Editor=function Editor({start,close,existing,background,canGift}){
- const [history,update]=R.useState({list:[{p:start,bg:background||null}],at:0}),{list,at}=history,{p,bg}=list[at]
+const {item,unpaid}=window.DinoAvatar
+const gem=(value,size=20)=>h('span',{className:'coinValue'},h(require('src/Art').Art,{name:'gem',size}),value)
+const useBalance=()=>require('src/game').useGame(s=>account.isGoogle?s.live.wallet?.gems??0:s.live.gems)
+const labelOf=x=>({headphones:'Чихэвч',scarf:'Ороолт'}[x.category]||names[x.slot])
+const draftKey='cosmetic-draft-v1'
+const guestDraft='guest-cosmetic-transfer'
+function draft(){
+ try{
+  const data=JSON.parse(account.read(draftKey)||(!account.isGoogle&&sessionStorage.getItem(guestDraft))||'null')
+  if(DinoAvatar.valid(data))return data.p
+ }catch{}
+}
+function clearDraft(){
+ account.change(draftKey,null)
+ sessionStorage.removeItem(guestDraft)
+}
+function Dialog({children,cancel,title}){
+ const ref=R.useRef(null)
+ R.useLayoutEffect(()=>{const el=ref.current;el.showModal();return ()=>el.close()},[])
+ return h('dialog',{className:'cosConfirm',ref,'aria-label':title,onCancel:e=>{e.preventDefault();cancel()},
+  onKeyDown:e=>e.stopPropagation()},h('h2',null,title),children)
+}
+exports.Store=function Store(){
+ const {p,loading,error,saving,background,backgrounds}=require('src/avatar').useLook()
+ const [tab,open]=R.useState(null)
+ const [transfer,offer]=R.useState(()=>draft())
+ const {Thumbnail}=require('src/avatar/art')
+ const go=i=>()=>error?require('src/avatar').retry():open(i)
+ const entry=(className,text)=>h('button',{className,disabled:loading||saving,onClick:go(0)},text)
+ return h('section',{className:'cosStore'},
+  h('div',{className:'nrow'},h('h2',null,'Аватарын хэрэгслүүд'),entry('cosAll','Бүгдийг үзэх ›')),
+  h('p',null,error?'Ачаалж чадсангүй. Дахин оролдоорой.':'Өөрийн дүрийг бүтээ!'),
+  h('div',{className:'cosShelf'},['hair:28','frames:6','shirt:4','hat:4'].map(id=>{
+   const x=item(id)
+   return h('button',{key:id,disabled:loading||saving,onClick:go(groups.findIndex(g=>g[1].includes(x.slot))),
+    'aria-label':labelOf(x)+' · Нэг төлбөртэй хэрэгсэл '+x.price+' алмааз'},
+    h(Thumbnail,{x}),labelOf(x),gem(x.price))
+  })),
+  entry('cosEdit',h(R.Fragment,null,h('svg',{width:20,height:20,viewBox:'0 0 24 24',fill:'currentColor','aria-hidden':true},
+   h('path',{d:'M3 17L16 4L21 9L8 22L2 23ZM17 3L19 1Q20 0 21 1L24 4L22 8Z'})),'Аватар засах')),
+  tab!==null&&h(exports.Editor,{start:p||require('src/avatar').parts.initial,existing:!!p,background,
+   canGift:backgrounds?.includes('angel-exclusive'),initialTab:tab,imported:transfer,close:()=>{open(null);offer(null)}}),
+  transfer&&!loading&&!error&&tab===null&&h(Dialog,{title:'Нооргоо үргэлжлүүлэх үү?',cancel:()=>offer(null)},
+   h('p',null,'Хадгалах хүртэл таны одоогийн аватар өөрчлөгдөхгүй.'),
+   h('div',{className:'cosActions'},h('button',{onClick:()=>{clearDraft();offer(null)}},'Одоогийнхоо дүрийг үлдээх'),
+    h('button',{className:'cosBuy',onClick:()=>open(3)},'Ноорог үзэх'))))
+}
+function Checkout({x,p,balance,cancel,done}){
+ const [pending,setPending]=R.useState(false),[message,tell]=R.useState('')
+ const lock=R.useRef(false)
+ const simulation=require('src/game').useGame(s=>s.demo||account.dev.on)
+ const missing=x.price-balance
+ const [online,network]=R.useState(navigator.onLine)
+ R.useEffect(()=>{
+  const sync=()=>network(navigator.onLine)
+  addEventListener('online',sync);addEventListener('offline',sync)
+  return ()=>{removeEventListener('online',sync);removeEventListener('offline',sync)}
+ },[])
+ function keep(){account.change(draftKey,JSON.stringify({v:2,p}))}
+ async function buy(){
+  if(lock.current||simulation||!navigator.onLine||missing>0)return
+  lock.current=true;setPending(true);tell('')
+  try{
+   if(await require('src/real').purchase(x.id)){done();return}
+  }catch(e){
+   if(e.status===412){
+    keep()
+    location.assign(location.pathname+'?catalog='+Date.now()+'#/shop')
+    return
+   }
+   tell('Худалдан авалт баталгаажаагүй байна. Дахин шалгана уу.')
+  }
+  lock.current=false;setPending(false)
+ }
+ const row=(text,n)=>h('div',{className:'nrow'},text,gem(n))
+ return h(Dialog,{title:'Худалдаж авах уу?',cancel:()=>{if(!lock.current)cancel()}},
+  h('div',{className:'cosSample'},x.key==='bg'?h('div',{style:{background:colors.bg[x.value]}}):h(Portrait,{p,tile:x.key,size:112})),
+  h('h3',null,labelOf(x)),row('Таны алмааз',balance),row('Үнэ',x.price),row('Үлдэх алмааз',Math.max(0,-missing)),
+  !account.isGoogle?h('p',null,'Худалдаж авахын тулд Google бүртгэлээрээ нэвтэрнэ үү.'):
+  h(R.Fragment,null,
+   simulation&&h('p',null,'Худалдаж авахын тулд туршилтын горимыг унтраана уу.'),
+   !simulation&&!pending&&missing>0&&h('p',{role:'status'},'Алмааз хүрэлцэхгүй. Танд дахиад '+missing+' алмааз хэрэгтэй. ',
+    h('button',{className:'cosAll',onClick:()=>{keep();location.hash='/quests'}},'Даалгавар үзэх')),
+   (!online||message)&&h('p',{role:'status'},!online?'Интернэт холболтоо шалгана уу.':message)),
+  h('div',{className:'cosActions'},
+   h('button',{onClick:cancel,disabled:pending},'Болих'),
+   account.isGoogle?h('button',{className:'cosBuy',disabled:pending||simulation||missing>0||!online,onClick:buy},
+    pending?'Шалгаж байна…':message?'Дахин оролдох':'Худалдаж авах'):
+    h('button',{className:'cosBuy',onClick:()=>{
+     sessionStorage.setItem(guestDraft,JSON.stringify({v:2,p}))
+     sessionStorage.setItem('cos-login','1')
+     account.leave()
+    }},'Google-ээр нэвтрэх')))
+}
+exports.Editor=function Editor({start,close,existing,background,canGift,initialTab=0,imported}){
+ const [history,update]=R.useState({list:[{p:start,bg:background||null},...(imported?[{p:imported,bg:null}]:[])],at:imported?1:0}),{list,at}=history,{p,bg}=list[at]
  const {Preview,GiftPortrait}=require('src/angel')
- const [tab,select]=R.useState(0),[busy,wait]=R.useState(false),[error,fail]=R.useState(false)
+ const [tab,select]=R.useState(initialTab),[busy,wait]=R.useState(false),[error,fail]=R.useState(false)
  const ref=R.useRef(null),panel=R.useRef(null),tabs=R.useRef(null)
  const id=R.useId()
  R.useEffect(()=>{
@@ -27135,14 +27392,57 @@ exports.Editor=function Editor({start,close,existing,background,canGift}){
   dlg.showModal()
   return ()=>dlg.close()
  },[])
+ const balance=useBalance()
+ const {ownedCosmetics}=require('src/avatar').useLook()
+ const owned=R.useMemo(()=>new Set(ownedCosmetics),[ownedCosmetics])
+ const due=unpaid(p,owned)
+ const [focus,highlight]=R.useState(null),[checkout,confirm]=R.useState(null),[success,notify]=R.useState(false)
+ const selected=due.find(x=>x.id===focus)||due.find(x=>groups[tab][1].includes(x.slot))||due[0]
+ const blocked=busy||!!checkout||due.length>0||!DinoAvatar.valid({v:2,p})||
+  (existing&&same(p,start)&&bg===(background||null))
+ R.useEffect(()=>{
+  if(!success)return
+  const timer=setTimeout(()=>notify(false),2400)
+  return ()=>clearTimeout(timer)
+ },[success])
+ function remove(x){
+  const slot=x.slot
+  const previous=[...list.slice(0,at)].reverse().find(v=>{
+   const old=item(x.key+':'+v.p[slot])
+   return !old.price||owned.has(old.id)
+  })
+  const next=p.slice()
+  const original=item(x.key+':'+start[slot])
+  next[slot]=previous?.p[slot]??(!original.price||owned.has(original.id)?start[slot]:0)
+  change(next,slot===16?previous?.bg||null:bg)
+ }
+ function bar(){
+  if(!selected)return null
+  const total=due.reduce((n,x)=>n+x.price,0)
+  const multi=due.length>1
+  return h('div',{className:'cosBar'},
+   h('div',{className:'cosLine'},
+    h('button',{className:'cosStatus','aria-label':multi?'Дараагийн хэрэгслийг үзэх · '+due.length+' хэрэгсэл · '+total+' алмааз':'Туршиж байна',title:'Худалдаж аваагүй хэрэгсэл байна.',onClick:()=>{
+      const next=due[(due.indexOf(selected)+1)%due.length]
+      choose(groups.findIndex(g=>g[1].includes(next.slot)))
+      highlight(next.id)
+      requestAnimationFrame(()=>panel.current?.querySelector('[data-item="'+next.id+'"]')?.scrollIntoView({block:'center'}))
+     }},
+     icon('eye'),multi?due.length+' хэрэгсэл · '+total+' ›':'Туршиж байна'),
+    h('button',{className:'cosBuy',onClick:()=>confirm(selected)},'Худалдаж авах',gem(selected.price))),
+   h('div',{className:'cosLine cosInfo'},
+    h('span',null,labelOf(selected)+' · Худалдаж аваагүй хэрэгсэл байна.'),
+    h('button',{onClick:()=>remove(selected)},'Хасах')))
+ }
  async function commit(){
+  if(blocked)return
   wait(true);fail(false)
-  try{await save(p,bg);close()}catch{fail(true);wait(false)}
+  try{await save(p,bg);clearDraft();close()}catch{fail(true);wait(false)}
  }
  const btn=(label,fn,props={},content=label)=>h('button',{type:'button',onClick:fn,disabled:busy,'aria-label':label,...props},content)
  const tool=(name,label,fn,off=false)=>btn(label,fn,{disabled:busy||off,title:label,className:'avTool av-'+name},icon(name))
  function choose(i){
-  select(i)
+  select(i);highlight(null)
   panel.current.scrollTop=0
  }
  function navigate(e){
@@ -27151,6 +27451,7 @@ exports.Editor=function Editor({start,close,existing,background,canGift}){
  }
  function change(next,choice=bg){
   if(same(next,p)&&choice===bg)return
+  notify(false)
   const stack=[...list.slice(Math.max(0,at-48),at+1),{p:next,bg:choice}]
   update({list:stack,at:stack.length-1})
   fail(false)
@@ -27159,7 +27460,13 @@ exports.Editor=function Editor({start,close,existing,background,canGift}){
   if(list[at+delta]){update({list,at:at+delta});fail(false)}
  }
  function randomize(){
-  const next=keys.map(k=>Math.floor(Math.random()*limits[k]))
+  const next=keys.map(k=>{
+   const choices=Array.from({length:limits[k]},(_,i)=>i).filter(i=>{
+    const x=item(k+':'+i)
+    return !x?.price||owned.has(x.id)
+   })
+   return choices[Math.floor(Math.random()*choices.length)]
+  })
   for(const i of [7,8,9,10,12,14,18])if(Math.random()<.65)next[i]=0
   change(next)
  }
@@ -27167,16 +27474,23 @@ exports.Editor=function Editor({start,close,existing,background,canGift}){
   const key=keys[index],palette=colors[key]
   return h('div',{key,className:'avSection'},
    h('h3',null,names[index]),
-   h('div',{className:'avOptions'+(palette?' avPalette':''),role:'group','aria-label':names[index]},
-   index===16&&canGift&&btn('Angel',()=>change(p,'angel-exclusive'),{className:'giftTile','aria-pressed':!!bg},h(Preview)),
+   h('div',{className:'avOptions'+(palette&&index!==16?' avPalette':''),role:'group','aria-label':names[index]},
+   index===16&&canGift&&btn('Angel',()=>change(unpaid(p,owned).some(x=>x.key==='bg')?option(p,16,0):p,'angel-exclusive'),{className:'giftTile','aria-pressed':!!bg},h(Preview)),
    Array.from({length:limits[key]},(_,i)=>{
     const preview=option(p,index,i),selected=p[index]===i&&(index!==16||!bg)
     const label=names[index]+' '+(!i&&none.has(index)?'байхгүй':i+1)
-    return btn(label,()=>change(preview,index===16?null:bg),{key:i,'aria-pressed':selected},
-     palette?h('span',{style:{background:palette[i]}},selected&&icon('check')):h(Portrait,{p:preview,size:'100%',tile:key}))
+    const x=item(key+':'+i)
+    const art=palette?h('span',{className:index===16?'cosSwatch':'',style:{background:palette[i]}},selected&&icon('check')):h(Portrait,{p:preview,size:'100%',tile:key})
+    if(!x)return btn(label,()=>change(preview),{key:i,'aria-pressed':selected},art)
+    const bought=owned.has(x.id)
+    const status=!x.price?'Үнэгүй':bought?'Авсан':x.price+' алмааз'
+    return btn(label+' · '+status,()=>{highlight(x.id);change(preview,index===16?null:bg)},
+     {key:i,className:'cosTile','aria-pressed':selected,'data-item':x.id},
+     h(R.Fragment,null,art,h('small',{className:bought?'cosOwned':''},
+      !x.price?status:bought?h(R.Fragment,null,icon('check'),status):gem(x.price))))
    })))
  }
- const title=existing?'Аватар засах':'Аватар үүсгэх'
+ const title='Аватар засах'
  return h('dialog',{ref,className:'avStudio','aria-label':title,onCancel:e=>{e.preventDefault();if(!busy)close()},
  onKeyDown:e=>{if(!busy&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();step(e.shiftKey?1:-1)}}},
  h('div',{className:'avDesk'},
@@ -27184,7 +27498,8 @@ exports.Editor=function Editor({start,close,existing,background,canGift}){
   tool('back','Буцах',close),h('strong',null,title),
   h('div',{className:'avHistory'},tool('undo','Буцаах',()=>step(-1),!at),tool('redo','Давтах',()=>step(1),at===list.length-1)),
   tool('shuffle','Санамсаргүй сонгох',randomize),
-  btn('Хадгалах',commit,{className:'avSave'},h(R.Fragment,null,icon('check'),busy?'…':'Хадгалах'))),
+  gem(balance,27),
+  btn('Хадгалах',commit,{className:'avSave',disabled:blocked,title:due.length?'Худалдаж аваагүй хэрэгсэл байна.':'Хадгалах'},h(R.Fragment,null,icon('check'),busy?'…':'Хадгалах'))),
  h('div',{className:'avLayout'},
   h('div',{className:'avStage',role:'img','aria-label':'Аватар',style:{backgroundColor:colors.bg[p[16]]}},
    bg?h(GiftPortrait,{studio:true},h(Portrait,{p,size:'100%',banner:true,studio:true})):
@@ -27196,7 +27511,9 @@ exports.Editor=function Editor({start,close,existing,background,canGift}){
     (!p[14]&&[21,22,23,25,26,28,32,33,35,36,38,39,70].includes(p[5])))&&
     h('div',{className:'avOcclusion'},'Ээмэг сонгогдсон. Үс, малгай эсвэл чихэвчэнд халхлагдаж болно.')),
    h('div',{className:'avPane',role:'tabpanel',id:id+'options','aria-labelledby':id+tab,ref:panel,tabIndex:0},
-    groups[tab][1].map(section)))),
+    groups[tab][1].map(section)),bar())),
+ success&&h('div',{role:'status',className:'cosSuccess'},'Амжилттай худалдаж авлаа!'),
+ checkout&&h(Checkout,{x:checkout,p,balance,cancel:()=>confirm(null),done:()=>{confirm(null);notify(true)}}),
  error&&h('div',{role:'alert'},'Хадгалж чадсангүй. Дахин оролдоорой.')))
 }
 },

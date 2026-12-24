@@ -21,7 +21,8 @@ module.exports=async(req,res)=>{
     }
     if(!cron&&!board&&(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')))
       return res.status(405).end()
-    if(!cron&&!board&&!['view','status','join','wallet','sync','avatar','saveAvatar','customize'].includes(req.body?.action))return res.status(403).json({error:"read_only"})
+    if(!cron&&!board&&!['view','status','join','wallet','sync','avatar','saveAvatar','customize','purchase'].includes(req.body?.action))return res.status(403).json({error:"read_only"})
+    if(!cron&&!board&&!header&&req.body.action!=='view')return res.status(401).end()
     if(!app){
       const key=JSON.parse(process.env.DINOLINGO_ADMIN_JSON)
       if(key.project_id!=='dinolingo-e1d84')throw Error('Project mismatch')
@@ -39,8 +40,9 @@ module.exports=async(req,res)=>{
     const body=board?{action:'view',tier:Number(req.query.tier),group:Number(req.query.group)}:req.body
     if(!body||JSON.stringify(body).length>65536)return res.status(400).end()
     if(!user&&body.action!=='view')return res.status(401).end()
-    const write=['join','sync','wallet','saveAvatar','customize'].includes(body.action)
+    const write=['avatar','purchase','join','sync','wallet','saveAvatar','customize'].includes(body.action)
     if(!await require('../lib/maintenance').allowed(user,write))return res.status(403).end()
+    if(body.action==='purchase')return res.json(await require('../lib/cosmetics').purchase(getFirestore(app),user.uid,body))
     if(['wallet','view','status','join'].includes(body.action))await league.advance()
     if(body.action==='wallet'||body.action==='sync'){
       const rewards=require('../lib/rewards').rewards(getFirestore(app))
