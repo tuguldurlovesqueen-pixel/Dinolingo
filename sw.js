@@ -1,4 +1,4 @@
-const CACHE='dinolingo-weekly-v28';
+const CACHE='dinolingo-weekly-v29';
 // Keep these revision keys in sync with the preload and font stylesheet.
 const fontCSS='assets/fonts/dinolingo-fonts.css?v=1';
 const uiFont='assets/fonts/Dinolingo-UI-Variable.woff2?v=1';

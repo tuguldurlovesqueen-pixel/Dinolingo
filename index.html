@@ -198,13 +198,21 @@ option {
   border-color: #9fddf8;
   color: #197aa5;
 }
-.sidebarBadge{display:flex;justify-content:center;align-items:center;margin:8px 0 6px;flex:none}
-.sidebarBadge:empty{display:none}
-.side .sidebarBadge .ownerBadge{font-size:13px;padding:5px 14px;color:#346807;background:#e4ffd0}
-[data-theme=dark] .side .sidebarBadge .ownerBadge{background:#203c32;color:#bcff90}
-.side:has(.sidebarBadge:not(:empty)){overflow-y:auto;scrollbar-width:thin}
-@media(min-width:1280px){.collapsed .sidebarBadge{display:none}}
-@media(min-width:768px) and (max-width:1279px){.frame:not(.collapsed) .sidebarBadge{display:none}}
+/* Center the rose face (y=40.5 in a 70-unit viewBox), excluding the halo. */
+:is(.navIdentity,.pidentity h2,.rankIdentity,.rankProfile h2) > .angelBadge{translate:0 -7.86%}
+.side nav a:has(.navIdentity>:is(.angelBadge,.ownerBadge)){padding-right:5px}
+.side nav .navIdentity{align-items:center;gap:8px;white-space:nowrap}
+.side nav .navIdentity .angelBadge{width:78px}
+.side nav .navIdentity .ownerBadge{display:inline-flex;align-items:center;justify-content:center;width:72px;height:23px;padding:0;border-width:1.5px;border-radius:9px;font:700 11px var(--font-ui);color:#346807;background:#e4ffd0}
+[data-theme=dark] .side nav .navIdentity .ownerBadge{background:#203c32;color:#bcff90}
+@media(min-width:1280px){.frame:not(.collapsed) .side nav .navIdentity{display:inline-flex}}
+@media(min-width:1280px) and (max-width:1420px),(min-width:768px) and (max-width:1279px){
+ .side nav a:has(.navIdentity>:is(.angelBadge,.ownerBadge)){gap:8px;padding-inline:6px}
+ .side nav .navIdentity{gap:5px}
+ .side nav .navIdentity .angelBadge{width:65px}
+ .side nav .navIdentity .ownerBadge{width:63px;font-size:10px}
+}
+@media(min-width:768px) and (max-width:1279px){.frame.collapsed .side nav .navIdentity{display:inline-flex}}
 .sidebottom {
   margin-top: auto;
 }
@@ -23425,10 +23433,9 @@ function Frame() {
           "aria-label": mn_1.t.navLabel,
           children: routes.slice(0, 6).map((url, i) => (0, jsx_runtime_1.jsxs)(router_1.NavLink, {
             to: url, end: true, title: mn_1.t.nav[i],
-            children: [i===5?react_1.createElement(require("src/avatar").Mine,{size:32,fallback:(0, jsx_runtime_1.jsx)(Art_1.Art, { name: navIcons[i], size: 32 })}):(0, jsx_runtime_1.jsx)(NavArt, { name: navIcons[i], size: 32 }), (0, jsx_runtime_1.jsx)("span", { children: mn_1.t.nav[i] })],
+            children: [i===5?react_1.createElement(require("src/avatar").Mine,{size:32,fallback:(0, jsx_runtime_1.jsx)(Art_1.Art, { name: navIcons[i], size: 32 })}):(0, jsx_runtime_1.jsx)(NavArt, { name: navIcons[i], size: 32 }), i===5?react_1.createElement("span",{className:"navIdentity"},react_1.createElement("span",null,mn_1.t.nav[i]),react_1.createElement(require("src/real").Badge)):(0, jsx_runtime_1.jsx)("span", { children: mn_1.t.nav[i] })],
           }, url)),
         }),
-        react_1.createElement("div",{className:"sidebarBadge"},react_1.createElement(require("src/real").Badge)),
         (0, jsx_runtime_1.jsxs)("div", {
           className: "sidebottom",
           children: [
