@@ -21,7 +21,7 @@ module.exports=async(req,res)=>{
     }
     if(!cron&&!board&&(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')))
       return res.status(405).end()
-    if(!cron&&!board&&!['view','status','join','wallet','sync','avatar','saveAvatar'].includes(req.body?.action))return res.status(403).json({error:"read_only"})
+    if(!cron&&!board&&!['view','status','join','wallet','sync','avatar','saveAvatar','customize'].includes(req.body?.action))return res.status(403).json({error:"read_only"})
     if(!app){
       const key=JSON.parse(process.env.DINOLINGO_ADMIN_JSON)
       if(key.project_id!=='dinolingo-e1d84')throw Error('Project mismatch')
@@ -39,7 +39,7 @@ module.exports=async(req,res)=>{
     const body=board?{action:'view',tier:Number(req.query.tier),group:Number(req.query.group)}:req.body
     if(!body||JSON.stringify(body).length>65536)return res.status(400).end()
     if(!user&&body.action!=='view')return res.status(401).end()
-    const write=['join','sync','wallet','saveAvatar'].includes(body.action)
+    const write=['join','sync','wallet','saveAvatar','customize'].includes(body.action)
     if(!await require('../lib/maintenance').allowed(user,write))return res.status(403).end()
     if(['wallet','view','status','join'].includes(body.action))await league.advance()
     if(body.action==='wallet'||body.action==='sync'){
@@ -47,6 +47,8 @@ module.exports=async(req,res)=>{
       const status=body.action==='wallet'&&body.status?await league.request(user,{action:'status'}):null
       return res.json({...await rewards.update(user,body),status})
     }
+    if(['avatar','saveAvatar','customize','join'].includes(body.action))
+      user.appearanceGrant=await require('../lib/appearance').rights(user,getAuth(app))
     const result=await league.request(user,body)
     if(board&&!result.stale){
       const ttl=Math.floor((Math.min(result.at+180000,result.end)-Date.now())/1000)

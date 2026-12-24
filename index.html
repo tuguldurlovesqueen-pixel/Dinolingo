@@ -3288,7 +3288,7 @@ const account = (() => {
     if(!$('maintenance').contains(document.activeElement))$('gateExit').focus({preventScroll:true});
   }
   const game = 'dinolingo-v1', section = 'dinolingo-section';
-  let user, sdk, auth, setup;
+  let user, sdk, auth, setup, firstPortrait;
   let mounted = false;
   const key = name => 'dl-test-v1:' + (user ? name + ':google:' + user.uid : name);
   const read = name => localStorage.getItem(key(name));
@@ -3469,6 +3469,7 @@ const account = (() => {
       const store=__req('src/game').useGame.getState();
       if(store.settings.theme!==chosen)store.setPref('theme',chosen);
     }
+    __req('src/avatar')
     __req('src/main');mounted=true;
     $('login').hidden=true;
     if(mode==='google'){
@@ -3505,7 +3506,12 @@ const account = (() => {
       screen('loadingProgress');
       user=person;check();
       localStorage.setItem('dl-test-mode','google');
+      // Start the existing portrait request alongside owner verification.
+      firstPortrait=weekly({action:'avatar'})
+      const portrait=firstPortrait.catch(()=>null)
       await authorize();
+      await limit(portrait,1200).catch(()=>{})
+      check()
       accessMode='google';
       await refreshAccess();
     }catch(e){
@@ -3514,17 +3520,23 @@ const account = (() => {
     }finally{busy=false}
   }
   async function weekly(body){
+    const person=user
     const headers={'Content-Type':'application/json'}
     if(user){
       check()
-      if(!['view','status','wallet','join','sync','avatar','saveAvatar'].includes(body.action))throw Error()
+      if(!['view','status','wallet','join','sync','avatar','saveAvatar','customize'].includes(body.action))throw Error()
       headers.Authorization='Bearer '+await user.getIdToken()
     }else if(body.action!=='view')throw Error()
     const r=await fetch('/api/weekly',{method:'POST',cache:'no-store',redirect:'error',headers,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)})
     if(!r.ok)throw Object.assign(Error(),{status:r.status})
-    const result=await r.json();if(user){check();if(leaving)throw Error()}return result
+    const result=await r.json();if(person!==user)throw Error();if(user){check();if(leaving)throw Error()}return result
   }
   return Object.freeze({dev,read,change,weekly,warn:notice,
+    portrait(){
+      const request=firstPortrait
+      firstPortrait=null
+      return request||weekly({action:'avatar'})
+    },
     get ticketKey(){return key('league-ticket')},
     get queueKey(){return key('xp-batch')},
     pending(){
@@ -4355,6 +4367,8 @@ h1,h2,h3 { letter-spacing:normal; overflow-wrap:anywhere }
   .victory .award strong { font-size:1.125rem; flex-wrap:wrap }
 }
 </style>
+<link rel="stylesheet" href="./angel.css?v=1">
+<script src="./angel.js?v=1"></script>
 <script src="./avatar-v1.js?v=2"></script>
 <script src="./competition-v2.js"></script>
 <script>
@@ -23319,7 +23333,7 @@ function usePhoneChrome(phone) {
     const original = meta.content;
     const update = () => {
       meta.content = root.hidden ? original :
-        document.documentElement.dataset.theme === "dark" ? "#122b2e" : "#ffffff";
+        document.documentElement.dataset.theme === "dark" ? "#122b2e" : document.documentElement.dataset.theme==="angel"?"#fff6fa":"#ffffff";
     };
     // Maintenance can temporarily hide an already mounted app.
     const observer = new MutationObserver(update);
@@ -23418,7 +23432,7 @@ function Frame() {
               className: "person", to: "/profile", title: mn_1.t.account,
               children: [
                 (0, jsx_runtime_1.jsx)("span", { className: "avatar", children: react_1.createElement(require("src/avatar").Mine,{size:42,fallback:react_1.createElement(UI_1.DinoMascot,{size:31})}) }),
-                (0, jsx_runtime_1.jsxs)("span", { children: [mn_1.t.account, (0, jsx_runtime_1.jsx)("small", { children: "Dinolingo" })] }),
+                (0, jsx_runtime_1.jsxs)("span", { children: [mn_1.t.account, (0, jsx_runtime_1.jsx)("small", { children: "Dinolingo" }),react_1.createElement(require("src/real").Badge,{compact:true})] }),
                 (0, jsx_runtime_1.jsx)(lucide_1.ChevronRight, { size: 16, "aria-hidden": "true" }),
               ],
             }),
@@ -23793,6 +23807,8 @@ function UnitHeader({section,counts,openGuide,openChapters,chaptersOpen}){
 }
 
 function Learn() {
+  const heavenly=require('src/avatar').useTheme(game_1.useGame(s=>s.settings.theme))==='angel'
+  const {Sky,Regalia}=require('src/angel')
   const phone = require("src/components/Frame").usePhone();
   const [receipt,setReceipt]=react_1.useState(null);
   react_1.useEffect(()=>{
@@ -24000,8 +24016,8 @@ function Learn() {
         sec.units.map((su,u)=>H("section",{
           key:sec.id+"-"+u,ref:el=>{refs.current[u]=el},className:phone && paths[u].slot.length===1 ? "unit single-lesson" : "unit",style:{height:paths[u].unitRoadHeight},"aria-labelledby":"unit-"+su.lessonIds[0]
         },
-          !(phone && biome==="meadow") && H("div",{className:biome==="meadow"?"path-meadow":"path-biome-art","aria-hidden":true}),
-          H(MemoHabitat,{biome,phone}),
+          heavenly?H(Sky,{map:true}):!(phone && biome==="meadow") && H("div",{className:biome==="meadow"?"path-meadow":"path-biome-art","aria-hidden":true}),
+          !heavenly&&H(MemoHabitat,{biome,phone}),
           H(UnitRoad,paths[u]),
           H("h3",{className:"unit-divider",id:"unit-"+su.lessonIds[0]},
             H("button",{type:"button","aria-haspopup":"dialog",onClick:()=>setGuide(u)},phone ? mn_1.t.unit+" "+(u+1) : su.title)),
@@ -24012,6 +24028,7 @@ function Learn() {
                       (!chest&&status==="completed"&&lessonAt(u,i).id===justFinished?" recent-win":""),
                     style: { "--path-offset": offset, "--path-position": paths[u].pathPositions[i] + "%" },
                     children: [
+                      heavenly&&!chest&&status==="completed"&&H(Regalia),
                       status === "current" && (0, jsx_runtime_1.jsx)("span", { className: "startflag"+(offset>0?" west":" east"), children: phone && p.sessions?.[lessonAt(u,i).id] ? "Үргэлжлэх" : mn_1.t.start.toUpperCase() }),
                       (0, jsx_runtime_1.jsx)("button", {
                         type: "button",
@@ -24154,7 +24171,7 @@ function League(){
     h('div',{className:'weeklyRow'+(me?' self':'')},
      h('b',{className:'place'+(selected.valid&&r.xp>0?' medal'+r.place:'')},r.place),
      h(require('src/avatar').Row,{row:r}),
-     h('div',null,h('strong',null,r.name),me&&h('small',null,' · Та')),
+     h(require('src/avatar').Identity,{row:r,me}),
      h('b',null,r.xp+' XP',!!(r.gems||r.hearts)&&h('small',{className:'prizeEstimate',title:'Шагналын тооцоо'},'≈ ',reward(r)))))
  }
  return h('div',{className:'studyHub leagueV2'},
@@ -24293,7 +24310,7 @@ function NameEditor() {
     });
   }
   return jxs("div", { children: [
-    jxs("h2", { style: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }, children: [account.label, jx(require("src/real").Badge,{}), jx("button", { type: "button", className: "secondary", "aria-label": "Нэр солих", title: "Нэр солих", onClick: () => { setVal(account.label); setEditing(true); }, style: { fontSize: 14, minHeight: 36, padding: "6px 12px", cursor: "pointer" }, children: "Нэр солих" })] }),
+    jxs("h2", { style: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }, children: [jx("span",{children:account.label}), jx(require("src/real").Badge,{}), jx("button", { type: "button", className: "secondary", "aria-label": "Нэр солих", title: "Нэр солих", onClick: () => { setVal(account.label); setEditing(true); }, style: { fontSize: 14, minHeight: 36, padding: "6px 12px", cursor: "pointer" }, children: "Нэр солих" })] }),
   ] });
 }
 function Profile(){
@@ -24340,10 +24357,13 @@ function Settings() {
   const [confirm, setConfirm] = (0, react_1.useState)(false);
   const h=react_1.createElement,t=mn_1.t,xp=game_1.stats(p).today;
   const art=(name,size)=>h(Art_1.Art,{name,size});
+  const avatar=require("src/avatar"),style=avatar.useLook(),theme=avatar.useTheme(settings.theme)
+  const {Preview,Badge}=require("src/angel")
+  const selectTheme=v=>style.themes?.length?avatar.customize('theme',v):setPref('theme',v)
   const choices=(key,values)=>h("div",{className:"prefgrid "+key,role:"group","aria-label":t[key]},values.map((v,i)=>
-   h("button",{key:v,type:"button","aria-pressed":settings[key]===v,onClick:()=>setPref(key,v)},
-   key==="theme"?h("span",{className:"swatch "+v,"aria-hidden":true},h("i"),h("i"),h("i")):null,
-   key==="theme"?t.themes[i]:v+" XP")));
+   h("button",{key:v,type:"button",disabled:key==='theme'&&(style.loading||style.saving),"aria-pressed":(key==='theme'?theme:settings[key])===v,onClick:()=>key==='theme'?selectTheme(v):setPref(key,v)},
+   v==="angel"?h(Preview,{ui:true}):key==="theme"?h("span",{className:"swatch "+v,"aria-hidden":true},h("i"),h("i"),h("i")):null,
+   v==="angel"?"Angel":key==="theme"?t.themes[i]:v+" XP")));
   function option(key,hint,icon){
 
    return h("label",{className:"prefrow",key},icon,h("div",null,h("strong",null,t[key]),h("small",null,hint)),
@@ -24352,7 +24372,12 @@ function Settings() {
   return h("div",{className:"prefsV2"},
    h("header",null,art("settings",53),h("h1",null,t.settings)),
    h(require("src/real").MaintenanceSettings,{phone}),
-   h("section",null,h("h2",null,t.theme),choices("theme",["light","dark","system"])),
+   h("section",null,h("h2",null,t.theme),choices("theme",["light","dark","system",...(style.themes||[])]),
+    style.error&&h("button",{className:"secondary",onClick:avatar.retry},"Дахин ачаалах")),
+   account.dev.allowed&&style.badges?.length>1&&h("section",null,h("h2",null,"Таних тэмдэг"),
+    h("div",{className:"prefgrid badgeChoices"},style.badges.map(kind=>h("button",{type:"button",key:kind,disabled:style.saving,
+     "aria-pressed":style.badge===kind,onClick:()=>avatar.customize("badge",kind)},
+     h(Badge,{kind}),h("b",null,kind==="angel"?"Angel":"Developer"))))),
    h("section",null,h("div",{className:"prefhead"},art("bolt",28),h("h2",null,t.goal),h("b",null,xp+" / "+settings.goal+" XP")),
    h(UI_1.Meter,{value:xp,max:settings.goal,label:t.goal}),choices("goal",[10,20,30,50,100])),
    h("section",{className:"prefgroup"},
@@ -26143,7 +26168,10 @@ function Toggle({plain=false}){
  return B((plain?'DEV ':'</> DEV ')+(mode===2?'ON':'OFF'),()=>Owner.toggle(),{className:'ownerToggle','aria-pressed':mode===2,title:'Хөгжүүлэгчийн горим'});
 }
 exports.Toggle=Toggle;
-exports.Badge=function(){return useDev()?h('small',{className:'ownerBadge'},'Developer'):null};
+exports.Badge=function({compact}){
+ const mode=useDev(),look=require('src/avatar').useLook()
+ return h(require('src/angel').Badge,{kind:look.badge||(mode?'developer':null),compact})
+};
 function markTrialLesson(p,l,action){
  const id=l.id,total=l.questionIds.length,sessions={...p.sessions},attempts={...p.attempts};
  delete sessions[id];
@@ -26885,6 +26913,9 @@ const Portrait=R.memo(function Portrait({p,tile,size=36,banner=false,studio=fals
 exports.colors=colors
 exports.Portrait=Portrait
 },
+"src/angel":function(module,exports,require){
+ Object.assign(exports,window.DinoAngel(require("react")))
+},
 "src/avatar":function(module,exports,require){
 const R=require('react'),h=R.createElement,{valid,limits,read}=window.DinoAvatar
 const {Portrait,colors}=require('src/avatar/art')
@@ -26902,43 +26933,70 @@ function publish(next){
 function guest(){
  try{return JSON.parse(localStorage.getItem(guestKey))}catch{return null}
 }
+const {Badge,GiftPortrait}=require('src/angel')
+const fromServer=data=>({...data,p:read(data.look)})
 async function load(){
+ if(state.saving)return
  const version=++revision
  try{
-  const look=account.isGoogle?(await account.weekly({action:'avatar'})).look:guest()
-  if(version===revision)publish({p:read(look)})
+  const data=account.isGoogle?await account.portrait():{look:guest()}
+  if(version===revision)publish(fromServer(data))
  }catch{if(version===revision)publish({...state,loading:false,error:true})}
 }
-async function save(p){
+async function persist(body,optimistic){
+ if(state.saving)throw Error()
+ const previous=state
+ revision++
+ publish({...state,...optimistic,saving:true})
+ try{
+  const data=await account.weekly(body)
+  if(body.action==='customize'&&data[body.field]!==body.value)throw Error()
+  if(body.look&&(!valid(data.look)||String(data.look.p)!==String(body.look.p)))throw Error()
+  publish(fromServer(data))
+ }catch(error){publish(previous);throw error}
+}
+async function save(p,background){
  const look={v:2,p}
  if(!valid(look))throw Error()
  if(account.isGoogle){
-  const result=await account.weekly({action:'saveAvatar',look})
-  if(!valid(result.look)||String(result.look.p)!==String(p))throw Error()
- }else localStorage.setItem(guestKey,JSON.stringify(look))
- revision++
- publish({p})
+  const body={action:'saveAvatar',look}
+  if(state.backgrounds?.length&&background!==state.background)body.background=background
+  await persist(body)
+ }else{
+  localStorage.setItem(guestKey,JSON.stringify(look))
+  revision++
+  publish({p})
+ }
  dispatchEvent(new Event('dl-score'))
 }
+exports.customize=(field,value)=>persist({action:'customize',field,value},{[field]:value})
+ .catch(()=>account.warn('Хадгалж чадсангүй. Дахин оролдоорой.'))
 load()
+exports.retry=load
 window.addEventListener('storage',event=>{if(!account.isGoogle&&event.key===guestKey)load()})
 let lastPortraitCheck=Date.now()
 document.addEventListener('visibilitychange',()=>{if(account.isGoogle&&!document.hidden&&Date.now()-lastPortraitCheck>300000){lastPortraitCheck=Date.now();load()}})
 const snapshot=()=>state
 const useLook=()=>R.useSyncExternalStore(subscribe,snapshot)
+exports.useLook=useLook
+exports.useTheme=function(local){
+ const a=useLook()
+ return a.themes?.length&&a.theme?a.theme:['light','dark','system'].includes(local)?local:'system'
+}
 function Mine({size,fallback}){
  const {p}=useLook()
  return p?h(Portrait,{size,p}):fallback
 }
 function Banner(){
- const {p,loading,error}=useLook(),[editing,edit]=R.useState(false)
+ const {p,loading,error,background,backgrounds,saving}=useLook(),[editing,edit]=R.useState(false)
  const label=loading?'Уншиж байна…':error?'Дахин ачаалах':p?'Аватар засах':'Аватар үүсгэх'
  return h(R.Fragment,null,
  h('div',{className:'avCover',style:{backgroundColor:p?colors.bg[p[16]]:'#ccf2ff'}},
+ background==='angel-exclusive'?h(GiftPortrait,null,h(Portrait,{p,banner:true,size:'100%',paused:editing})):
  h(Portrait,{p,banner:true,size:'100%',paused:editing}),
- h('button',{className:'avEdit',disabled:loading,onClick:error?load:()=>edit(true)},
+ h('button',{className:'avEdit',disabled:loading||saving,onClick:error?load:()=>edit(true)},
  p&&!error?h('svg',{width:17,height:17,viewBox:'0 0 24 24','aria-hidden':true},path('currentColor','M3 17L16 4L21 9L8 22L2 23ZM17 3L19 1Q20 0 21 1L24 4L22 8Z')):null,label)),
- editing&&h(require('src/avatar/editor').Editor,{existing:!!p,start:p||initial,close:()=>edit(false)}))
+ editing&&h(require('src/avatar/editor').Editor,{existing:!!p,start:p||initial,background,canGift:backgrounds?.includes("angel-exclusive"),close:()=>edit(false)}))
 }
 exports.Banner=Banner
 exports.Mine=Mine
@@ -26960,6 +27018,20 @@ function RankedPortrait({p}){
 }
 exports.Row=({row})=>{
  return valid(row.look)?h(RankedPortrait,{p:read(row.look)}):h('b',{className:'initial'},row.name[0])
+}
+exports.Identity=function Identity({row,me}){
+ const [open,setOpen]=R.useState(false),dialog=R.useRef(null),own=useLook(),data=me&&!own.loading&&!own.error?own:row
+ R.useLayoutEffect(()=>{if(open)dialog.current.showModal()},[open])
+ const p=open?read(data.look):null
+ const portrait=open&&h(Portrait,{p,banner:true,size:'100%'})
+ return h(R.Fragment,null,
+  h('button',{type:'button',className:'rankIdentity','aria-haspopup':'dialog',onClick:()=>setOpen(true)},
+   h('strong',null,row.name),h(Badge,{kind:data.badge,compact:true}),me&&h('small',null,'Та')),
+  open&&h('dialog',{ref:dialog,className:'rankProfile','aria-label':row.name,onClose:()=>setOpen(false)},
+   h('form',{method:'dialog'},h('button',{'aria-label':'Хаах'},'×')),
+   h('div',{className:'avCover',style:{backgroundColor:p?colors.bg[p[16]]:'#ccf2ff'}},
+    data.background==='angel-exclusive'?h(GiftPortrait,null,portrait):portrait),
+   h('h2',null,row.name,h(Badge,{kind:data.badge}))))
 }
 exports.parts={Portrait,colors,keys,limits,save}
 },
@@ -27020,8 +27092,9 @@ function ornaments(){
 }
 const same=(a,b)=>a.every((value,i)=>value===b[i])
 const none=new Set([5,7,8,9,10,12,14,18])
-exports.Editor=function Editor({start,close,existing}){
- const [history,update]=R.useState({list:[start],at:0}),{list,at}=history,p=list[at]
+exports.Editor=function Editor({start,close,existing,background,canGift}){
+ const [history,update]=R.useState({list:[{p:start,bg:background||null}],at:0}),{list,at}=history,{p,bg}=list[at]
+ const {Preview,GiftPortrait}=require('src/angel')
  const [tab,select]=R.useState(0),[busy,wait]=R.useState(false),[error,fail]=R.useState(false)
  const ref=R.useRef(null),panel=R.useRef(null),tabs=R.useRef(null)
  const id=R.useId()
@@ -27032,7 +27105,7 @@ exports.Editor=function Editor({start,close,existing}){
  },[])
  async function commit(){
   wait(true);fail(false)
-  try{await save(p);close()}catch{fail(true);wait(false)}
+  try{await save(p,bg);close()}catch{fail(true);wait(false)}
  }
  const btn=(label,fn,props={},content=label)=>h('button',{type:'button',onClick:fn,disabled:busy,'aria-label':label,...props},content)
  const tool=(name,label,fn,off=false)=>btn(label,fn,{disabled:busy||off,title:label,className:'avTool av-'+name},icon(name))
@@ -27044,9 +27117,9 @@ exports.Editor=function Editor({start,close,existing}){
   const next={ArrowLeft:(tab+8)%9,ArrowRight:(tab+1)%9,Home:0,End:8}[e.key]
   if(typeof next==='number'){e.preventDefault();choose(next);tabs.current.children[next].focus()}
  }
- function change(next){
-  if(same(next,p))return
-  const stack=[...list.slice(Math.max(0,at-48),at+1),next]
+ function change(next,choice=bg){
+  if(same(next,p)&&choice===bg)return
+  const stack=[...list.slice(Math.max(0,at-48),at+1),{p:next,bg:choice}]
   update({list:stack,at:stack.length-1})
   fail(false)
  }
@@ -27063,10 +27136,11 @@ exports.Editor=function Editor({start,close,existing}){
   return h('div',{key,className:'avSection'},
    h('h3',null,names[index]),
    h('div',{className:'avOptions'+(palette?' avPalette':''),role:'group','aria-label':names[index]},
+   index===16&&canGift&&btn('Angel',()=>change(p,'angel-exclusive'),{className:'giftTile','aria-pressed':!!bg},h(Preview)),
    Array.from({length:limits[key]},(_,i)=>{
-    const preview=option(p,index,i),selected=p[index]===i
+    const preview=option(p,index,i),selected=p[index]===i&&(index!==16||!bg)
     const label=names[index]+' '+(!i&&none.has(index)?'байхгүй':i+1)
-    return btn(label,()=>change(preview),{key:i,'aria-pressed':selected},
+    return btn(label,()=>change(preview,index===16?null:bg),{key:i,'aria-pressed':selected},
      palette?h('span',{style:{background:palette[i]}},selected&&icon('check')):h(Portrait,{p:preview,size:'100%',tile:key}))
    })))
  }
@@ -27081,7 +27155,8 @@ exports.Editor=function Editor({start,close,existing}){
   btn('Хадгалах',commit,{className:'avSave'},h(R.Fragment,null,icon('check'),busy?'…':'Хадгалах'))),
  h('div',{className:'avLayout'},
   h('div',{className:'avStage',role:'img','aria-label':'Аватар',style:{backgroundColor:colors.bg[p[16]]}},
-   ornaments(),h(Portrait,{p,size:'100%',banner:true,studio:true})),
+   bg?h(GiftPortrait,{studio:true},h(Portrait,{p,size:'100%',banner:true,studio:true})):
+   h(R.Fragment,null,ornaments(),h(Portrait,{p,size:'100%',banner:true,studio:true}))),
   h('div',{className:'avControls'},
    h('div',{className:'avCategories',ref:tabs,role:'tablist','aria-label':'Ангилал',onKeyDown:navigate},
     groups.map(([label],i)=>btn(label,()=>choose(i),{key:i,id:id+i,role:'tab','aria-controls':id+'options',title:label,'aria-selected':tab===i,tabIndex:tab===i?0:-1},icon(i)))),
@@ -27120,10 +27195,11 @@ function App() {
     return () => m.removeEventListener("change", fn);
   }, []);
 
-  (0, react_1.useEffect)(() => {
-    document.documentElement.dataset.theme = s.theme === "system" ? (system ? "dark" : "light") : s.theme;
+  const theme=require("src/avatar").useTheme(s.theme)
+  react_1.useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme === "system" ? (system ? "dark" : "light") : theme;
     document.documentElement.dataset.motion = s.animation && !s.reduced ? "on" : "off";
-  }, [s, system]);
+  }, [s, system,theme]);
 
   (0, react_1.useEffect)(() => { window.scrollTo(0, 0); }, [loc.pathname]);
 

@@ -1,0 +1,150 @@
+/* Appearance artwork is independent of the viewer's theme. */
+.angelBadge{display:inline-block;flex:none;width:clamp(88px,25vw,119px);max-width:100%;vertical-align:middle;filter:drop-shadow(0 2px 1px #73032b40);line-height:0}
+.angelBadge.compact{width:74px}
+.person .angelBadge.compact{width:60px}
+.aSeal{width:100%;overflow:visible}
+.aWing,.aRing,.aStar{transform-box:fill-box;transform-origin:center}
+.aWing{transform-origin:right center;filter:drop-shadow(0 1.4px #ffb3cd)}
+.aRing{filter:drop-shadow(0 1px #fff4ba)}
+.rankIdentity,.rankProfile h2{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;overflow-wrap:anywhere}
+.rankIdentity{color:inherit;font:inherit;text-align:left;border:0;background:none;cursor:pointer;padding:0}
+.rankIdentity:hover strong{text-decoration:underline}
+.rankProfile{width:min(94vw,570px);border-radius:22px;padding:0;background:var(--surface);color:var(--ink);border:2px solid var(--line)}
+.rankProfile::backdrop{background:#230f2480}
+.rankProfile form{position:absolute;top:10px;right:10px;z-index:2}
+.rankProfile button{background:white;color:#4b1230;border:0;border-radius:50%;width:36px;height:36px;font-size:24px;cursor:pointer}
+.rankProfile .avCover{height:200px}
+.rankProfile h2{margin:14px 20px;justify-content:center}
+.badgeChoices,.prefgrid.theme:has(.miniUI){grid-template-columns:repeat(2,minmax(0,1fr))}
+.badgeChoices button{display:grid;justify-items:center;align-items:center;grid-template-rows:50px auto}
+.badgeChoices button[aria-pressed=true] b:before{content:"✓ ";color:var(--brandtext)}
+[data-theme=angel] .studyCover p{color:#fff}
+[data-theme=angel] .pidentity .ownerBadge{color:#336900;background:#edffe3}
+[data-theme=angel] :is(.card,.prefsV2) .primary:enabled{color:white}
+[data-theme=angel] .primary:disabled{opacity:1;background:var(--soft);color:var(--muted)}
+[data-theme=angel] .qhero .reader{mask-image:radial-gradient(ellipse at 50% 60%,black 51%,transparent 74%)}
+[data-theme=angel] .pidentity .secondary{color:var(--ink)}
+[data-theme=angel] .pidentity .secondary:active{transform:translateY(2px)}
+.badgeChoices .ownerBadge,.rankIdentity .ownerBadge,.person .ownerBadge{background:#e4ffd0;color:#346807;border-radius:12px;font-size:12px;padding:4px 7px}
+@media(min-width:1300px){.prefgrid.theme:has(.miniUI){grid-template-columns:repeat(4,minmax(0,1fr))}}
+.aScene,.aSky,.aFigure,.aWings,.aHalo,.aLights,.aCloud,.aFeather{position:absolute;pointer-events:none}
+.aScene,.aSky,.aFigure,.aLights{inset:0;overflow:hidden}
+.aSky{
+ --cloud-back:#ffe2ec;--cloud-front:#fff7fb;--sun:50% 63%;
+ background:repeating-conic-gradient(from 3deg at var(--sun),#fff2 0deg 12deg,transparent 12deg 24deg),
+ radial-gradient(ellipse 55% 108% at var(--sun),#fffac6 0%,#ffdbc5 32%,#ffa9ba 61%,#ff8eb6 100%)
+}
+.aLights{width:100%;height:100%}
+.aCloud{bottom:-2%;width:43%;max-height:65%;filter:drop-shadow(0 -5px 7px #ff7ca42b)}
+.aCloud.left{left:-2%}
+.aCloud.right{right:-2%;scale:-1 1}
+.aCloud.high{top:5%;width:20%;bottom:auto}
+.aCloud.high.right{top:0;scale:-1 1}
+.aMap{--sun:50% 102%;--cloud-back:#ffe9dc;--cloud-front:#fff6f0;background-color:#ff93b7}
+.aMap .aCloud{width:min(43%,430px)}
+.aMap .high{width:min(21%,220px)}
+.aFeather{width:clamp(26px,6%,55px);opacity:.92}
+.aFeather.left{left:22%;top:26%}
+.aFeather.right{right:13%;top:49%;rotate:-9deg}
+.aFeather.low{left:24%;top:72%;scale:-1 1;width:4.7%}
+.aFigure{margin:auto;width:100%;height:100%;container-type:size}
+.aFigure>svg:not(.aHalo,.aWings){position:absolute;width:100%;height:89%;bottom:0;left:0}
+.aWings,.aHalo{left:50%;translate:-50% 0;overflow:visible}
+.aFigure .aWings{width:min(165cqh,99cqw);bottom:-4%}
+.aFigure .aHalo{top:6px;width:min(147cqh,96cqw);z-index:1}
+.tall .aFigure>svg:not(.aHalo,.aWings){height:82%}
+.studio .aFigure .aWings,.studio .aFigure .aHalo{width:min(128cqh,99cqw)}
+.studio .aFigure .aWings{bottom:24%}
+.avCover>.avEdit{z-index:2}
+.myprofile .avCover{container-type:inline-size}
+@container(max-width:565px){.myprofile .aFigure{top:50px;height:calc(100% - 50px)}}
+.angelPreview{position:relative;overflow:hidden;border-radius:10px;pointer-events:none;height:100%;width:100%}
+.angelPreview.miniUI{height:68px;margin:0 7px 8px;width:auto;border:1px solid #ed9fbc}
+.angelPreview .aHalo,.angelPreview .aWings{width:100%;height:100%;top:-6%}
+.angelPreview .aWings{top:7%}
+.angelPreview:after{content:"";position:absolute;background:#de2264;width:32%;height:22%;left:34%;top:50%;border-radius:7px;border:1px solid white;box-shadow:0 2px #ab1042}
+.miniUI:before{content:"";position:absolute;inset:6px 7px auto;height:5px;border-radius:5px;background:#fff9;z-index:1}
+.avPalette .giftTile{padding:3px}
+:root[data-theme=angel]{
+ --bg:#fff6fa;--surface:#fff;--ink:#4b1230;--muted:#80566b;--line:#f7b3cc;--soft:#fff0f6;
+ --selected:#ffe3ee;--brandtext:#ab1047;--rose:#e33976;--deep:#b9124e;--track:#ffd6e6;
+ --green:#d91d62;--shadow:var(--deep);--lime:var(--track);--blue:#d91d62;--blue-shadow:var(--deep);
+ --ribbons:radial-gradient(ellipse 46% 260% at 99% 180%,#fff1 0 56%,transparent 56.3% 69%,#fff1 69.3% 84%,transparent 84.4%);
+ --panel:var(--ribbons),linear-gradient(105deg,#c41551,#d51f5f);
+}
+[data-theme=angel] .topbar{background:var(--bg)}
+[data-theme=angel] :is(.logo,.pocketlogo) img{filter:brightness(0) saturate(100%) invert(27%) sepia(87%) saturate(3726%) hue-rotate(318deg) brightness(95%)}
+[data-theme=angel] :is(.side,.phone .bottomnav) a.active,[data-theme=angel] .weeklyRow.self{color:var(--ink);border-color:var(--rose);background:var(--selected)}
+[data-theme=angel] :is(.card,.tile,.pmetrics>div,.pbox,.prefsV2 section,.rankBoard,.studyTile,.nrow){border-color:var(--line);box-shadow:0 2px var(--line);background-color:var(--surface)}
+[data-theme=angel] :is(.textlink,.pstart,.phead b,.phistory b,.statsbar button:nth-child(2),.learnheading p){color:var(--brandtext)}
+[data-theme=angel] :is(.routebadge,.pweek span,.pmonth button.active,.sglist .available b,.sglist .finished b){background:var(--rose);color:white}
+[data-theme=angel] :is(.meter,.pweek i){background:var(--track)}
+[data-theme=angel] .meter:not(.dl-lit) i{background:var(--green)}
+[data-theme=angel] :is(.myprofile header,.studyCover,.nshop header,.qhero,.sgcover){background:var(--panel);box-shadow:0 4px var(--deep)}
+[data-theme=angel] .pidentity h1,[data-theme=angel] .sgcover small{color:white}
+[data-theme=angel] .ppurse{background:#83042d69}
+[data-theme=angel] .pgear{box-shadow:0 3px var(--deep)}
+[data-theme=angel] .pgear img{filter:sepia(.5) saturate(3) hue-rotate(280deg)}
+[data-theme=angel] .myprofile .avCover>.avEdit{color:var(--ink);box-shadow:0 3px #b9124e45}
+[data-theme=angel] dialog.avStudio{--av-line:var(--line);--av-mark:var(--green);--av-pick:var(--selected);--av-icon:var(--muted);--av-ink:var(--ink);--av-bg:var(--bg)}
+[data-theme=angel] .avBar .avSave:not(:disabled){background:var(--green);box-shadow:0 4px var(--shadow);color:white}
+[data-theme=angel] .map-dock .unitbanner{background:var(--ribbons),linear-gradient(110deg,#e72f71,#d91d62);box-shadow:0 3px var(--deep)}
+[data-theme=angel] .map-dock .unitbanner:before,[data-theme=angel] .map-dock .unitbanner:after{display:none}
+[data-theme=angel] .map-dock :is(.chapter-trigger,.guidebtn){background:#b9124e44;box-shadow:0 2px #ab104755}
+html[data-theme=angel] .frame .mapscene{background:#ffa4c2;border-color:var(--line);--biome-road:#fff2dc;--biome-shadow:#f5a0b8}
+[data-theme=angel] .path-road{z-index:0;opacity:.75}
+[data-theme=angel] .unit-divider{color:var(--ink);text-shadow:none}
+[data-theme=angel] .unit-divider:before,[data-theme=angel] .unit-divider:after{background:white;opacity:.85;height:2px}
+[data-theme=angel] .mapscene .nodepos.locked{--tile:#eddae7;--edge:#fff2f9;--rim:#ba86a3;--mark:#90617b}
+[data-theme=angel] .mapscene .nodepos:is(.available,.current){--tile:var(--rose);--edge:#ffc5da;--rim:var(--deep)}
+[data-theme=angel] .mapscene .nodepos.current .node:before{border-color:white;box-shadow:0 0 0 3px #e3397680;animation:none}
+[data-theme=angel] .mapscene .nodepos .startflag{border-color:var(--line);color:var(--brandtext);box-shadow:0 3px var(--line)}
+[data-theme=angel] .nodepos .aWings,[data-theme=angel] .nodepos .aHalo{width:240%;max-width:none;top:-48%}
+[data-theme=angel] .nodepos .aWings{top:-31%}
+html[data-theme=angel] .frame .mapscene .unit .nodepos.completed .node:not(.chestnode){height:var(--diameter,68px);background:#ffc416;border-color:#ffe879;box-shadow:0 0 0 2px #ed9808,0 7px #df8d04,0 11px #a03b381a}
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-motion=off]) .angelBadge{transition:transform .2s}
+ :root:not([data-motion=off]) .angelBadge:hover{transform:scale(1.04)}
+ :root:not([data-motion=off]) :is(.angelBadge:not(.compact),.aFigure,.nodepos[data-live]) .aWing{animation:angelLift 5.4s ease-in-out infinite}
+ :root:not([data-motion=off]) :is(.angelBadge:not(.compact),.aFigure,.nodepos[data-live]) .aRing{animation:angelFloat 4s ease-in-out infinite}
+ :root:not([data-motion=off]) :is(.angelBadge:not(.compact),.aScene,.unit[data-live]) .aStar{animation:angelShine 5s ease-in-out infinite}
+ :root:not([data-motion=off]) .unit[data-live] .aCloud{animation:angelDrift 17s ease-in-out infinite alternate}
+ :root:not([data-motion=off]) .unit[data-live] .aFeather{animation:angelFall 9s ease-in-out infinite}
+ .aLights g:nth-child(even) .aStar,.aFeather.right{animation-delay:-3s!important}
+}
+@keyframes angelLift{0%,74%,100%{transform:none}84%{transform:rotate(6deg)}93%{transform:rotate(-2deg)}}
+@keyframes angelFloat{50%{transform:translateY(-3px) rotate(3deg)}}
+@keyframes angelShine{0%,65%,100%{opacity:1;transform:none}80%{opacity:.45;transform:scale(.74)}}
+@keyframes angelDrift{to{translate:3% 0}}
+@keyframes angelFall{0%,100%{opacity:.65}20%,76%{opacity:.96}0%{translate:-8px -26px}100%{translate:18px 46px;rotate:16deg}}
+[data-theme=angel] .primary:enabled:not(.feedback *),[data-theme=angel] a.primary{color:white}
+[data-theme=angel] .theme button[aria-pressed=true]:after{background:var(--deep)}
+[data-theme=angel] .prefrow:first-child svg{color:var(--deep)}
+[data-theme=angel] .studyTile span{background:var(--selected);color:var(--deep);box-shadow:0 3px var(--line)}
+[data-theme=angel] .nart{mask-image:linear-gradient(90deg,transparent,#000 55%)}
+[data-theme=angel] .unitsteps i.filled{background:white}
+[data-theme=angel] .unit-divider{z-index:1}
+.aFigure:has(.avLive:not([data-idle])) :is(.aWing,.aRing){animation-play-state:paused!important}
+@media(max-width:580px){
+ .angelPreview.miniUI{height:50px;margin-inline:4px}
+ .aMap .aCloud:not(.high){width:58%;bottom:-1%}
+ .aMap .high{width:32%}
+ .aMap .aLights{scale:1.23}
+ .aMap .aFeather.low{width:8%}
+ .aScene .aLights{scale:1.24}
+ .aScene .aCloud{width:60%}
+ .rankIdentity .angelBadge{width:62px}
+ .myprofile .pmetrics small{font-size:14px;overflow-wrap:anywhere}
+}
+[data-theme=angel] .leagueV2{--blue:var(--brandtext);--sub:var(--muted)}
+[data-theme=angel] .leagueV2 :is(.badgeStrip button[aria-pressed=true],.badgeStrip button:hover,.leagueTitle b){background:var(--selected);border-color:var(--rose);box-shadow:0 2px var(--line)}
+[data-theme=angel] .badgeStrip i{background:var(--deep)}
+[data-theme=angel] .quiz-page [data-state=selected]{--mark:var(--deep)}
+[data-theme=angel] .qdots i:not(.yes),[data-theme=angel] .wallet{background:#80032f70}
+[data-theme=angel] .mapscene .startflag:after{border-color:var(--line)}
+[data-theme=angel] .qgroup{overflow:hidden}
+[data-theme=angel] :is(.unitbanner,.card,.pbox,.pmetrics>div,.prefsV2 section){border-width:1.5px}
+[data-theme=angel] .sidebottom .person{border-top-color:var(--line)}
+[data-theme=angel] .sgmeter .meter:not(.dl-lit) i{background:white}
+@media(prefers-reduced-motion:reduce){.rankProfile{animation:none}}
+[data-motion=off] .rankProfile{animation:none}
