@@ -212,7 +212,7 @@ option {
  .side nav .navIdentity .angelBadge{width:65px}
  .side nav .navIdentity .ownerBadge{width:63px;font-size:10px}
 }
-@media(min-width:768px) and (max-width:1279px){.frame.collapsed .side nav .navIdentity{display:inline-flex}}
+@media(min-width:768px) and (max-width:1279px){.frame.collapsed:where(:not([data-desktop])) .side nav .navIdentity{display:inline-flex}}
 .sidebottom {
   margin-top: auto;
 }
@@ -1479,37 +1479,37 @@ dialog::backdrop {
   }
 }
 @media (max-width: 1279px) and (min-width: 768px) {
-  .frame {
+  .frame:where(:not([data-desktop])) {
     --sidebar: 82px;
   }
-  .frame .side {
+  .frame:where(:not([data-desktop])) .side {
     padding: 28px 10px;
   }
-  .frame .logo {
+  .frame:where(:not([data-desktop])) .logo {
     width: 62px;
     margin: 0 auto 30px;
   }
-  .side nav a,
-  .sidebottom > a {
+  :where(.frame:not([data-desktop])) .side nav a,
+  :where(.frame:not([data-desktop])) .sidebottom > a {
     justify-content: center;
     padding: 8px;
   }
-  .side nav span,
-  .sidebottom a > span:not(.avatar),
-  .person > svg {
+  :where(.frame:not([data-desktop])) .side nav span,
+  :where(.frame:not([data-desktop])) .sidebottom a > span:not(.avatar),
+  :where(.frame:not([data-desktop])) .person > svg {
     display: none;
   }
-  .frame.collapsed {
+  .frame:where(:not([data-desktop])).collapsed {
     --sidebar: 205px;
   }
-  .collapsed .side span,
-  .collapsed .logo {
+  .collapsed:where(:not([data-desktop])) .side span,
+  .collapsed:where(:not([data-desktop])) .logo {
     display: block;
   }
-  .collapsed .logo {
+  .collapsed:where(:not([data-desktop])) .logo {
     width: 145px;
   }
-  .collapsed .side a {
+  .collapsed:where(:not([data-desktop])) .side a {
     justify-content: flex-start;
   }
   .bodygrid {
@@ -3086,18 +3086,28 @@ main:has(.map-dock) .resume,main:has(.map-dock) .learnheading{margin-bottom:8px}
 <style>
 /* Frame enables these variants only on pointer-driven desktops. */
 .frame[data-desktop] .side{overflow-y:auto;overflow-x:hidden;padding-inline:14px}
-.frame[data-desktop] .side>.ownerToggle{align-self:center;margin:0 auto 12px;font-size:11px;background:none;border:0;box-shadow:none;padding:0;min-height:24px}
-.frame[data-desktop] .side>.logo{max-width:90%;margin-inline:auto}
-.frame[data-desktop] .side>.logo:has(+.ownerToggle){margin-bottom:4px}
-.frame[data-desktop] .navSwitch{justify-self:center}
+.frame[data-desktop]:not(.collapsed){--sidebar:clamp(236px,14.6vw,256px)}
+.frame[data-desktop]:not(.collapsed) .side nav .navIdentity{display:inline-flex}
+.frame[data-desktop].collapsed .side{padding-inline:9px}
+.brandRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:32px}
+.frame[data-desktop] .brandRow .logo{min-width:0;margin:0;width:155px}
+.brandRow img{display:block}
+.brandRow .navSwitch{flex:none;width:40px;height:40px}
+.brandRow .navSwitch:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.collapsed .brandRow{justify-content:center}
 .frame[data-desktop] .sidebottom{padding-top:12px}
 .frame[data-desktop] .resourceRail{display:grid;gap:16px;min-width:0}
-.frame[data-desktop] .statsbar{width:100%;margin:0;justify-content:space-around;gap:4px;flex-wrap:wrap}
-.frame[data-desktop] .statsbar button{font-size:clamp(18px,1.3vw,22px);gap:8px;padding:4px;font-weight:800;overflow-wrap:anywhere}
+.frame[data-desktop] .statsbar{width:100%;margin:0;justify-content:space-around;gap:4px;flex-wrap:nowrap}
+.frame[data-desktop] .statsbar button{font-size:clamp(18px,1.3vw,22px);gap:8px;padding:4px;font-weight:800;white-space:nowrap}
+.frame[data-desktop] .statsbar:has([data-long]) button{font-size:16px;gap:3px;padding-inline:1px}
+.frame[data-desktop] .statsbar:has([data-long]) .stat-icon{width:26px;height:26px}
 .frame[data-desktop] .stat-icon{width:32px;height:32px}
-.frame[data-desktop=learn] .bodygrid{padding:38px 2vw 70px 2.6vw;gap:24px;grid-template-columns:minmax(0,1fr) clamp(282px,20.5vw,350px)}
-.frame[data-desktop=learn] .resourceRail{gap:14px;position:sticky;top:18px}
-.frame[data-desktop=learn] .dashboard{position:static}
+.frame[data-desktop]:not([data-desktop=shop]) .bodygrid{padding:38px 2vw 70px 2.6vw;gap:24px;grid-template-columns:minmax(0,1fr) clamp(282px,20.5vw,350px)}
+.frame[data-desktop]:not([data-desktop=shop]) .resourceRail{gap:14px;position:sticky;top:18px}
+/* Let the viewport anchor the rail, as on the learning map. */
+body:has(.frame[data-desktop=standard]){overflow-x:clip}
+@media(max-height:640px){.frame[data-desktop]:not([data-desktop=shop]) .resourceRail{position:static}}
+.frame[data-desktop]:not([data-desktop=shop]) .dashboard{position:static}
 .frame[data-desktop=learn] main{padding-top:18px}
 .frame[data-desktop=learn] .map-dock{margin:0 2px 16px}
 .frame[data-desktop=learn] .map-dock .unitbanner{padding-block:15px}
@@ -3116,11 +3126,6 @@ main:has(.map-dock) .resume,main:has(.map-dock) .learnheading{margin-bottom:8px}
 .frame[data-desktop=shop] .cosShelf button{padding:16px 4px;min-width:0;font-size:clamp(14px,2cqw,18px)}
 .frame[data-desktop=shop] .cosShelf .coinValue{width:90%;min-height:40px}
 .frame[data-desktop=shop] .cosStore>.cosEdit{min-height:50px;font-size:20px}
-@media(min-width:1280px){
- .frame[data-desktop]:not(.collapsed){--sidebar:clamp(236px,14.6vw,256px)}
- .frame[data-desktop]:not(.collapsed) .side>.logo:has(+.ownerToggle){width:calc(100% - 60px);margin:0 0 42px}
- .frame[data-desktop]:not(.collapsed) .side>.ownerToggle{position:absolute;right:12px;top:39px}
-}
 </style>
 </head>
 <body><dialog id="installDino" aria-labelledby="installHeading">
@@ -23528,7 +23533,7 @@ function PhoneGem() {
 }
 
 const shortBalance = new Intl.NumberFormat("en", {notation:"compact",maximumSignificantDigits:2});
-function StatsBar({phone=false}) {
+function StatsBar({phone=false,desktop=false}) {
   const p = game_1.useGame(game_1.current);
   const [detail, setDetail] = react_1.useState(null);
   const stats = {
@@ -23541,9 +23546,10 @@ function StatsBar({phone=false}) {
   return h("div", {className:"statsbar"},
     order.map(icon => {
       const {label,value} = stats[icon];
-      const shown = phone && value >= 10000 ? shortBalance.format(value) : value;
+      const shown = (phone || desktop) && value >= 10000 ? shortBalance.format(value) : value;
       return h("button", {
         key:icon, type:"button", "data-stat":icon, title:label,
+        "data-long":desktop && String(shown).length >= 4 ? "" : undefined,
         "data-digits":phone ? Math.min(4, String(shown).length) : undefined,
         "aria-label":label + " " + value, onClick:() => setDetail(icon)
       }, phone && icon==="gem" ? h(PhoneGem) : h(Art_1.Art, {name:icon,size:28,className:"stat-icon"}),
@@ -23575,23 +23581,25 @@ function Frame() {
   const index = routes.indexOf(path);
   const demo = (0, game_1.useGame)((s) => s.demo);
   const wide = react_1.useSyncExternalStore(subscribeDesktop, () => desktopQuery.matches);
-  const desktop = wide && (index===0 || index===4);
-  const [collapsed, setCollapsed] = (0, react_1.useState)(false);
+  const desktop = wide && !phone && !navigator.maxTouchPoints;
+  const variant = path === "/" ? "learn" : path === "/shop" ? "shop" : "standard";
+  const [desktopCollapsed, setDesktopCollapsed] = react_1.useState(false);
+  const [compactCollapsed, setCompactCollapsed] = react_1.useState(false);
+  const collapsed = desktop ? desktopCollapsed : compactCollapsed;
+  const switchLabel = collapsed ? "Цэсийг дэлгэх" : "Цэсийг хураах";
+  const logo = react_1.createElement(router_1.Link, {to:"/",className:"logo",title:"Dinolingo"},
+    react_1.createElement("img",{alt:"Dinolingo",src:"./assets/625e75feb2ead58de160.png"}));
   return (0, jsx_runtime_1.jsxs)("div", {
-    "data-desktop": desktop ? (index===0 ? "learn" : "shop") : undefined,
+    "data-desktop": desktop ? variant : undefined,
     className: "frame " + (collapsed ? "collapsed" : "") + (phone ? (index === 0 ? " phone phone-learn" : " phone") : ""),
     children: [
       (0, jsx_runtime_1.jsxs)("aside", {
         className: "side",
         children: [
-          (0, jsx_runtime_1.jsx)(router_1.Link, {
-            to: "/", className: "logo", title: "Dinolingo",
-            children: (0, jsx_runtime_1.jsx)("img", {
-              alt: "Dinolingo",
-              src: "./assets/625e75feb2ead58de160.png"
-          }),
-        }),
-        desktop && react_1.createElement(require("src/real").Toggle,{plain:true}),
+        desktop ? react_1.createElement("div",{className:"brandRow"},logo,
+          react_1.createElement("button", {type:"button",className:"iconbtn navSwitch",
+            onClick:()=>setDesktopCollapsed(v=>!v),title:switchLabel,"aria-label":switchLabel,"aria-expanded":!collapsed},
+            react_1.createElement(lucide_1.PanelLeft,{size:21}))) : logo,
         (0, jsx_runtime_1.jsx)("nav", {
           "aria-label": mn_1.t.navLabel,
           children: routes.slice(0, 6).map((url, i) => (0, jsx_runtime_1.jsxs)(router_1.NavLink, {
@@ -23602,9 +23610,6 @@ function Frame() {
         (0, jsx_runtime_1.jsxs)("div", {
           className: "sidebottom",
           children: [
-            desktop && react_1.createElement("button", {type:"button",className:"iconbtn navSwitch",
-              onClick:()=>setCollapsed(!collapsed),title:mn_1.t.navLabel,"aria-label":mn_1.t.navLabel},
-              react_1.createElement(lucide_1.PanelLeft,{size:21})),
             (0, jsx_runtime_1.jsxs)(router_1.NavLink, {
               to: "/settings", title: mn_1.t.settings,
               children: [(0, jsx_runtime_1.jsx)(Art_1.Art, { name: "settings", size: 30 }), (0, jsx_runtime_1.jsx)("span", { children: mn_1.t.settings })],
@@ -23630,7 +23635,7 @@ function Frame() {
               (0, jsx_runtime_1.jsxs)("div", {
                 className: "crumb",
                 children: [
-                  (0, jsx_runtime_1.jsx)("button", { type: "button", className: "iconbtn", onClick: () => setCollapsed(!collapsed), "aria-label": mn_1.t.navLabel, "aria-expanded": !collapsed, children: (0, jsx_runtime_1.jsx)(lucide_1.PanelLeft, { size: 21 }) }),
+                  (0, jsx_runtime_1.jsx)("button", { type: "button", className: "iconbtn", onClick: () => setCompactCollapsed(!collapsed), "aria-label": mn_1.t.navLabel, "aria-expanded": !collapsed, children: (0, jsx_runtime_1.jsx)(lucide_1.PanelLeft, { size: 21 }) }),
                   (0, jsx_runtime_1.jsx)("span", { children: mn_1.t.workspace }),
                   (0, jsx_runtime_1.jsx)(lucide_1.ChevronRight, { size: 15, "aria-hidden": "true" }),
                   (0, jsx_runtime_1.jsx)("b", { children: mn_1.t.nav[index] || mn_1.t.nav[0] }),
@@ -23643,10 +23648,11 @@ function Frame() {
           (0, jsx_runtime_1.jsxs)("div", {
             className: "bodygrid",
             children: [
-              (0, jsx_runtime_1.jsx)("main", { "aria-label": desktop ? mn_1.t.nav[index] : undefined, children: react_1.createElement(DesktopLayout.Provider,{value:desktop},react_1.createElement(router_1.Outlet)) }, path),
+              (0, jsx_runtime_1.jsx)("main", { "aria-label": desktop ? (mn_1.t.nav[index] || mn_1.t.workspace) : undefined, children: react_1.createElement(DesktopLayout.Provider,{value:desktop},react_1.createElement(router_1.Outlet)) }, path),
               desktop ? react_1.createElement("div",{className:"resourceRail"},
-                react_1.createElement(StatsBar),
-                index===0 ? react_1.createElement(Dashboard,{dailyOnly:true}) : react_1.createElement(ShopPortrait)
+                react_1.createElement(StatsBar,{desktop:true}),
+                variant==="shop" ? react_1.createElement(ShopPortrait) :
+                  react_1.createElement(Dashboard,{dailyOnly:true,goalOnly:path==="/quests"})
               ) : !(phone && index === 0) && (0, jsx_runtime_1.jsx)(Dashboard, {}),
             ],
           }),
@@ -23662,7 +23668,7 @@ function Frame() {
     ],
   });
 }
-function Dashboard({dailyOnly=false}) {
+function Dashboard({dailyOnly=false,goalOnly=false}) {
   const p = (0, game_1.useGame)(game_1.current);
   const goal = (0, game_1.useGame)((s) => s.settings.goal);
   const xp = (0, game_1.stats)(p).today;
@@ -23678,7 +23684,7 @@ function Dashboard({dailyOnly=false}) {
           (0, jsx_runtime_1.jsx)("small", { children: mn_1.t.goalText }),
         ],
       }),
-      (0, jsx_runtime_1.jsxs)("section", {
+      !goalOnly && (0, jsx_runtime_1.jsxs)("section", {
         className: "card",
         children: [
           (0, jsx_runtime_1.jsxs)("div", {
@@ -26368,10 +26374,10 @@ exports.title=title;
 const Owner=account.dev;
 function useDev(){return G.useGame(()=>Owner.allowed?(Owner.on?2:1):0)}
 const B=(label,click,props={})=>h('button',{type:'button',onClick:click,...props},label);
-function Toggle({plain=false}){
+function Toggle({plain=false,localized=false}){
  const mode=useDev();
  if(!mode)return null;
- return B((plain?'DEV ':'</> DEV ')+(mode===2?'ON':'OFF'),()=>Owner.toggle(),{className:'ownerToggle','aria-pressed':mode===2,title:'Хөгжүүлэгчийн горим'});
+ return B(localized?(mode===2?'Асаалттай':'Унтраалттай'):(plain?'DEV ':'</> DEV ')+(mode===2?'ON':'OFF'),()=>Owner.toggle(),{className:'ownerToggle','aria-pressed':mode===2,title:localized?'Туршилтын горим':'Хөгжүүлэгчийн горим','aria-label':localized?'Туршилтын горим':undefined});
 }
 exports.Toggle=Toggle;
 exports.Badge=function({compact}){
@@ -26578,6 +26584,7 @@ exports.MaintenanceSettings=function MaintenanceSettings({phone}){
    h(GiftControl),h(SiteControl)):null
 };
 exports.Panel=function(){
+ const desktop=R.useContext(require('src/components/Frame').DesktopLayout);
  const mode=useDev(),p=G.useGame(G.current),go=Rt.useNavigate();
  const [sid,S]=R.useState('s1'),[unit,U]=R.useState(''),[id,L]=R.useState(''),[field,F]=R.useState('hearts'),[n,N]=R.useState('10'),[msg,M]=R.useState('');
  R.useEffect(()=>{M('')},[mode]);
@@ -26600,7 +26607,7 @@ exports.Panel=function(){
    stage({field,value},names[field]+' → '+value)
  }
  return h('section',{className:'pbox ownerPanel'},
-  row(h('strong',null,'Хөгжүүлэгч'),h(Toggle)),
+  row(h('strong',null,desktop?'Туршилтын горим':'Хөгжүүлэгч'),h(Toggle,{localized:desktop})),
   mode===2&&h(R.Fragment,null,
    h('small',null,'Дуусгасан хичээл, авсан XP хадгалагдана. Доорх товчоор хийсэн өөрчлөлт түр зуурынх.'),
    row('Бүх хичээл',...locks(Ls)),
