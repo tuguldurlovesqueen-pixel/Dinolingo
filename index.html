@@ -4383,6 +4383,8 @@ h1,h2,h3 { letter-spacing:normal; overflow-wrap:anywhere }
 }
 </style>
 <link rel="stylesheet" href="./angel.css?v=1">
+<link rel="stylesheet" href="./crimson.css?v=1">
+<script src="./crimson.js?v=1"></script>
 <script src="./angel.js?v=1"></script>
 <script src="./avatar-v1.js?v=2"></script>
 <script src="./competition-v2.js"></script>
@@ -23348,7 +23350,7 @@ function usePhoneChrome(phone) {
     const original = meta.content;
     const update = () => {
       meta.content = root.hidden ? original :
-        document.documentElement.dataset.theme === "dark" ? "#122b2e" : document.documentElement.dataset.theme==="angel"?"#fff6fa":"#ffffff";
+        document.documentElement.dataset.theme === "dark" ? "#122b2e" : document.documentElement.dataset.theme==="crimson-butterfly"?"#10111b":document.documentElement.dataset.theme==="angel"?"#fff6fa":"#ffffff";
     };
     // Maintenance can temporarily hide an already mounted app.
     const observer = new MutationObserver(update);
@@ -23756,7 +23758,7 @@ function mapBiomeFor(chapter) {
 }
 
 // One sticky card owns its own scroll state. Browsing never writes to the game.
-function UnitHeader({section,counts,openGuide,openChapters,chaptersOpen}){
+function UnitHeader({crimson,section,counts,openGuide,openChapters,chaptersOpen}){
   const host=react_1.useRef(null);
   const [index,setIndex]=react_1.useState(0);
   react_1.useLayoutEffect(()=>{
@@ -23815,6 +23817,7 @@ function UnitHeader({section,counts,openGuide,openChapters,chaptersOpen}){
           // Reserve the tallest wrap in this chapter so a title swap never shifts the map.
           section.units.map(u=>h("span",{key:u.lessonIds[0],"aria-hidden":true},u.title))),
         h("div",{className:"unitsteps"},unit.lessonIds.map((id,k)=>h("i",{key:id,className:k<done?"filled":""})),h("b",null,done," / ",unit.lessonIds.length))),
+      crimson&&h(require('src/crimson').Signal),
       h("button",{type:"button",className:"guidebtn","aria-haspopup":"dialog",onClick:()=>openGuide(index)},
         h("svg",{width:19,height:19,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinejoin:"round","aria-hidden":true},
           h("path",{d:"M12 6Q8 3 2 4.5V19Q8 17.5 12 20Q16 17.5 22 19V4.5Q16 3 12 6V20"})),
@@ -23822,7 +23825,8 @@ function UnitHeader({section,counts,openGuide,openChapters,chaptersOpen}){
 }
 
 function Learn() {
-  const heavenly=require('src/avatar').useTheme(game_1.useGame(s=>s.settings.theme))==='angel'
+  const appearance=require('src/avatar').useTheme(game_1.useGame(s=>s.settings.theme))
+  const CB=require('src/crimson'),crimson=appearance===CB.id,heavenly=appearance==='angel'
   const {Sky,Regalia}=require('src/angel')
   const phone = require("src/components/Frame").usePhone();
   const [receipt,setReceipt]=react_1.useState(null);
@@ -23866,6 +23870,7 @@ function Learn() {
   const last=p.lessons[p.lessons.length-1];
   const justFinished=last&&Date.now()-Date.parse(last.finishedAt)<60000?last.lessonId:null;
   const paths=sec.units.map(layout);
+  const streets=crimson&&CB.plan(paths,sec.number);
   const lessonAt = (u, i) => lessons_1.lessons.find((l) => l.id === sec.units[u].lessonIds[paths[u].slot[i]]);
   const ck = (u, i) => sec.id === "s1" ? "chest-" + u + "-" + i : sec.id + "-chest-" + u + "-" + i;
   const allDone = lessons_1.lessons.filter((l) => prog_1.isLessonCompleted(l, p)).length;
@@ -24010,9 +24015,9 @@ function Learn() {
   return (0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, {
     children: [
       phone ? null : !demo && next && next.section===sec.id ? H("section",{className:"resume"},
-        H(char_1.Character,{id:"dino",size:82,reduced:true,decorative:true}),
-        H("div",null,H("small",null,p.sessions?.[next.id]?"ҮРГЭЛЖЛҮҮЛЭХ":"ДАРААГИЙН ХИЧЭЭЛ"," · ",p.sessions?.[next.id]?.queue?.length??next.questionIds.length," асуулт"),
-        H("h1",null,next.title),sec.units[0].lessonIds[0]!==next.id&&H("button",{className:"locate",onClick:()=>{
+        crimson?H("div",{className:"routebadge"},H(lucide_1.Map,{size:25,"aria-hidden":true})):H(char_1.Character,{id:"dino",size:82,reduced:true,decorative:true}),
+        H("div",null,crimson&&H("h1",null,mn_1.t.path),H("small",null,crimson&&next.title+" · ",p.sessions?.[next.id]?"ҮРГЭЛЖЛҮҮЛЭХ":"ДАРААГИЙН ХИЧЭЭЛ"," · ",p.sessions?.[next.id]?.queue?.length??next.questionIds.length," асуулт"),
+        !crimson&&H("h1",null,next.title),sec.units[0].lessonIds[0]!==next.id&&H("button",{className:"locate",onClick:()=>{
  const target=document.querySelector(".nodepos.current .node");
  target?.focus({preventScroll:true});
  target?.scrollIntoView({block:"center",behavior:document.documentElement.dataset.motion==="off"||matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"})
@@ -24025,15 +24030,15 @@ function Learn() {
           (0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsx)("h1", { children: mn_1.t.path }), (0, jsx_runtime_1.jsx)("p", { children: mn_1.t.course })] }),
         ],
       }),
-      H(UnitHeader,{key:sec.id,section:sec,counts:completedCounts,openGuide:setGuide,chaptersOpen,openChapters:()=>setChaptersOpen(true)}),
+      H(UnitHeader,{crimson,key:sec.id,section:sec,counts:completedCounts,openGuide:setGuide,chaptersOpen,openChapters:()=>setChaptersOpen(true)}),
       selector,
       H("div",{className:"mapscene map-biome-"+biome},
         sec.units.map((su,u)=>H("section",{
-          key:sec.id+"-"+u,ref:el=>{refs.current[u]=el},className:phone && paths[u].slot.length===1 ? "unit single-lesson" : "unit",style:{height:paths[u].unitRoadHeight},"aria-labelledby":"unit-"+su.lessonIds[0]
+          key:sec.id+"-"+u,ref:el=>{refs.current[u]=el},className:phone && paths[u].slot.length===1 ? "unit single-lesson" : "unit",style:crimson?undefined:{height:paths[u].unitRoadHeight},"aria-labelledby":"unit-"+su.lessonIds[0]
         },
-          heavenly?H(Sky,{map:true}):!(phone && biome==="meadow") && H("div",{className:biome==="meadow"?"path-meadow":"path-biome-art","aria-hidden":true}),
-          !heavenly&&H(MemoHabitat,{biome,phone}),
-          H(UnitRoad,paths[u]),
+          crimson?H(CB.Street,{panels:streets[u].panels,last:u===paths.length-1}):heavenly?H(Sky,{map:true}):!(phone && biome==="meadow") && H("div",{className:biome==="meadow"?"path-meadow":"path-biome-art","aria-hidden":true}),
+          !crimson&&!heavenly&&H(MemoHabitat,{biome,phone}),
+          !crimson&&H(UnitRoad,paths[u]),
           H("h3",{className:"unit-divider",id:"unit-"+su.lessonIds[0]},
             H("button",{type:"button","aria-haspopup":"dialog",onClick:()=>setGuide(u)},phone ? mn_1.t.unit+" "+(u+1) : su.title)),
                 paths[u].pathOffsets.map((offset, i) => {
@@ -24041,10 +24046,10 @@ function Learn() {
                   return (0, jsx_runtime_1.jsxs)("div", {
                     className: "nodepos " + status + (chest&&p.collected.includes(ck(u,i))?" claimed":"") +
                       (!chest&&status==="completed"&&lessonAt(u,i).id===justFinished?" recent-win":""),
-                    style: { "--path-offset": offset, "--path-position": paths[u].pathPositions[i] + "%" },
+                    style: crimson?streets[u].anchors[i]:{ "--path-offset": offset, "--path-position": paths[u].pathPositions[i] + "%" },
                     children: [
                       heavenly&&!chest&&status==="completed"&&H(Regalia),
-                      status === "current" && (0, jsx_runtime_1.jsx)("span", { className: "startflag"+(offset>0?" west":" east"), children: phone && p.sessions?.[lessonAt(u,i).id] ? "Үргэлжлэх" : mn_1.t.start.toUpperCase() }),
+                      !crimson&&status === "current" && (0, jsx_runtime_1.jsx)("span", { className: "startflag"+(offset>0?" west":" east"), children: phone && p.sessions?.[lessonAt(u,i).id] ? "Үргэлжлэх" : mn_1.t.start.toUpperCase() }),
                       (0, jsx_runtime_1.jsx)("button", {
                         type: "button",
                         
@@ -24054,9 +24059,9 @@ function Learn() {
                         className: "node " + (chest ? "chestnode" : ""),
                         children: chest
                           ? (0, jsx_runtime_1.jsx)(Art_1.Art, { name: p.collected.includes(ck(u, i)) ? "chest-open" : "chest", size: 65 })
-                          : trailSymbol(i,status,paths[u].nodeKinds[i]==="checkpoint"),
+                          : crimson?H(CB.Token,{status,review:paths[u].nodeKinds[i]==="checkpoint"}):trailSymbol(i,status,paths[u].nodeKinds[i]==="checkpoint"),
                       }),
-                      locked&&H("span",{className:"world-lock","aria-hidden":true},H(lucide_1.Lock,{size:13,strokeWidth:3})),
+                      locked&&(!crimson||chest)&&H("span",{className:"world-lock","aria-hidden":true},H(lucide_1.Lock,{size:13,strokeWidth:3})),
                     ],
                   }, i);
                 })
@@ -24340,10 +24345,11 @@ function Profile(){
  const history=[...p.lessons].sort((a,b)=>b.finishedAt.localeCompare(a.finishedAt));
  const link=(to,text)=>h(router_1.Link,{to,className:"secondary"},text);
  const metrics=[["fire",s.streak,"Дараалсан өдөр"],["bolt",s.total,"Нийт XP"],["medal",s.longest,"Хамгийн урт дараалал"],["book",history.length,"Дуусгасан хичээл"]];
+ const CB=require("src/crimson"),crimson=require("src/avatar").useTheme(G.useGame(x=>x.settings.theme))===CB.id
  const badgeValue=a=>a.metric==="xp"?s.total:history.length;
  const arrow=n=>h("button",{className:"iconbtn",disabled:n>0&&!offset,"aria-label":n<0?"Өмнөх сар":"Дараагийн сар",onClick:()=>{move(offset+n);select(null)}},h(lucide_1.ChevronRight,{size:20,style:{transform:n<0?"rotate(180deg)":undefined}}));
  return h("div",{className:"myprofile"},
- h("header",null,h(require("src/avatar").Banner),
+ h("header",null,h(require("src/avatar").Banner),crimson&&h(CB.Signal),
  h("div",{className:"pidentity"},h("h1",null,"МИНИЙ ПРОФАЙЛ"),h(NameEditor),h("div",{className:"ppurse"},art("gem",21),p.gems,art("heart",22),p.hearts+" / "+G.rules.maxHearts)),
  h(router_1.Link,{to:"/settings",className:"pgear","aria-label":"Тохиргоо"},art("settings",29))),
  h(require("src/real").Panel),
@@ -24373,12 +24379,13 @@ function Settings() {
   const h=react_1.createElement,t=mn_1.t,xp=game_1.stats(p).today;
   const art=(name,size)=>h(Art_1.Art,{name,size});
   const avatar=require("src/avatar"),style=avatar.useLook(),theme=avatar.useTheme(settings.theme)
-  const {Preview,Badge}=require("src/angel")
+  const {Preview,Badge}=require("src/angel"),CB=require("src/crimson")
+  const owner=game_1.useGame(()=>account.dev.allowed)
   const selectTheme=v=>style.themes?.length?avatar.customize('theme',v):setPref('theme',v)
   const choices=(key,values)=>h("div",{className:"prefgrid "+key,role:"group","aria-label":t[key]},values.map((v,i)=>
    h("button",{key:v,type:"button",disabled:key==='theme'&&(style.loading||style.saving),"aria-pressed":(key==='theme'?theme:settings[key])===v,onClick:()=>key==='theme'?selectTheme(v):setPref(key,v)},
-   v==="angel"?h(Preview,{ui:true}):key==="theme"?h("span",{className:"swatch "+v,"aria-hidden":true},h("i"),h("i"),h("i")):null,
-   v==="angel"?"Angel":key==="theme"?t.themes[i]:v+" XP")));
+   v===CB.id?h(CB.Preview):v==="angel"?h(Preview,{ui:true}):key==="theme"?h("span",{className:"swatch "+v,"aria-hidden":true},h("i"),h("i"),h("i")):null,
+   v===CB.id?"Crimson Butterfly":v==="angel"?"Angel":key==="theme"?t.themes[i]:v+" XP")));
   function option(key,hint,icon){
 
    return h("label",{className:"prefrow",key},icon,h("div",null,h("strong",null,t[key]),h("small",null,hint)),
@@ -24387,7 +24394,10 @@ function Settings() {
   return h("div",{className:"prefsV2"},
    h("header",null,art("settings",53),h("h1",null,t.settings)),
    h(require("src/real").MaintenanceSettings,{phone}),
-   h("section",null,h("h2",null,t.theme),choices("theme",["light","dark","system",...(style.themes||[])]),
+   h("section",null,h("div",{className:"themeHeading"},h("h2",null,t.theme),
+     h("label",null,h("input",{type:"checkbox",checked:theme==="system",disabled:style.loading||style.saving,
+      onChange:e=>selectTheme(e.target.checked?"system":matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}),t.themes[2])),
+    choices("theme",["light","dark",...(style.themes||[]).filter(v=>v!==CB.id||owner)]),
     style.error&&h("button",{className:"secondary",onClick:avatar.retry},"Дахин ачаалах")),
    account.dev.allowed&&style.badges?.length>1&&h("section",null,h("h2",null,"Таних тэмдэг"),
     h("div",{className:"prefgrid badgeChoices"},style.badges.map(kind=>h("button",{type:"button",key:kind,disabled:style.saving,
@@ -26928,6 +26938,9 @@ const Portrait=R.memo(function Portrait({p,tile,size=36,banner=false,studio=fals
 exports.colors=colors
 exports.Portrait=Portrait
 },
+"src/crimson":function(module,exports,require){
+ Object.assign(exports,window.DinoCrimson(require("react")))
+},
 "src/angel":function(module,exports,require){
  Object.assign(exports,window.DinoAngel(require("react")))
 },
@@ -26996,7 +27009,11 @@ const useLook=()=>R.useSyncExternalStore(subscribe,snapshot)
 exports.useLook=useLook
 exports.useTheme=function(local){
  const a=useLook()
- return a.themes?.length&&a.theme?a.theme:['light','dark','system'].includes(local)?local:'system'
+ const owner=require('src/game').useGame(()=>account.dev.allowed)
+ const base=['light','dark','system']
+ if(a.themes?.length&&base.includes(a.theme))return a.theme
+ if(a.themes?.includes(a.theme)&&(a.theme!==require('src/crimson').id||owner))return a.theme
+ return base.includes(local)?local:'system'
 }
 function Mine({size,fallback}){
  const {p}=useLook()
@@ -27211,6 +27228,14 @@ function App() {
   }, []);
 
   const theme=require("src/avatar").useTheme(s.theme)
+  react_1.useEffect(()=>{
+    if(theme!==require("src/crimson").id)return
+    const root=document.documentElement
+    const sync=()=>root.toggleAttribute("data-cb-paused",document.hidden)
+    sync()
+    document.addEventListener("visibilitychange",sync)
+    return ()=>{document.removeEventListener("visibilitychange",sync);root.removeAttribute("data-cb-paused")}
+  },[theme])
   react_1.useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme === "system" ? (system ? "dark" : "light") : theme;
     document.documentElement.dataset.motion = s.animation && !s.reduced ? "on" : "off";
