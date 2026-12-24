@@ -3872,6 +3872,22 @@ dialog.giftDialog{animation:none;margin:auto;padding:28px 22px 34px;box-sizing:b
 }
 body:has(.frame.phone){padding-inline:0}
 .phone :is(.side,.crumb){display:none}
+.phone .studyPair{grid-template-columns:minmax(0,1fr)}
+.phone .heartStrip{flex-direction:row;align-items:center;gap:clamp(5px,2vw,12px);padding:10px clamp(8px,3vw,16px);min-height:58px;border-radius:18px;font-size:clamp(14px,4vw,17px)}
+.phone .heartStrip strong{white-space:nowrap}
+.phone .heartStrip b{padding:5px 8px;border-radius:12px;background:color-mix(in srgb,var(--tint) 14%,var(--surface));font-size:14px}
+.phone .heartSlots{display:flex;align-items:center;margin-left:auto;min-width:0;gap:1px}
+.phone .heartSlots div{min-width:0}
+.phone .heartSlots img{display:block;width:clamp(15px,5vw,22px);max-width:100%;height:auto}
+.phone .heartSlots .missing{filter:grayscale(1);opacity:.32}
+.phone .qhero{min-height:148px}
+.phone .qhero .qcopy{padding-block:10px}
+.phone .qhero h1{font-size:clamp(22px,6.6vw,32px);margin:4px 0 12px}
+.phone .questPeriods{display:flex;width:min(100%,214px);padding:3px;background:#352274bd;border:1px solid #ffffff66;border-radius:28px}
+.phone .questPeriods button{display:flex;align-items:center;justify-content:center;gap:4px;flex:1;min-height:44px;padding:0 3px;border:0;border-radius:24px;color:white;background:transparent;font:inherit;font-weight:800;cursor:pointer}
+.phone .questPeriods [aria-pressed=true]{background:#2cd9fa;color:#092b3b}
+.phone .questPeriods i{width:8px;height:8px;border-radius:50%;background:#ffe65c;box-shadow:0 0 0 1px #754500}
+.phone :is(.questPeriods button,.heartStrip):focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .phone .mainwrap{
   min-height:100vh;
   min-height:100dvh;
@@ -23653,7 +23669,7 @@ function Frame() {
                 react_1.createElement(StatsBar,{desktop:true}),
                 variant==="shop" ? react_1.createElement(ShopPortrait) :
                   react_1.createElement(Dashboard,{dailyOnly:true,goalOnly:path==="/quests"})
-              ) : !(phone && index === 0) && (0, jsx_runtime_1.jsx)(Dashboard, {}),
+              ) : !(phone && index === 0) && (0, jsx_runtime_1.jsx)(Dashboard, {dailyOnly:phone}),
             ],
           }),
         ],
@@ -24284,6 +24300,7 @@ const mn_1 = require("src/localization/mn");
 const fixtures_1 = require("src/preview/fixtures");
 
 function Practice() {
+ const phone=Frame_1.usePhone();
  const h=react_1.createElement,p=game_1.useGame(game_1.current),n=p.mistakes?.length||0,max=game_1.rules.maxHearts,full=p.hearts>=max;
  const art=(name,size)=>h(Art_1.Art,{name,size});
  function tile(icon,title,desc,cta,to,stat){
@@ -24297,6 +24314,12 @@ function Practice() {
  h("img",{alt:"Профессор Сэндээ",src:"./assets/08187fa87778fd09da5f.webp"})),
  h("div",{className:"studyPair"},
  tile("book","Алдаагаа давтах",n?"Алдсан "+Math.min(n,10)+" асуултаа дахин бодож, тайлбарыг нь уншаарай.":"Одоогоор давтах алдаа алга. Дараагийн хичээлдээ бэлэн үү?",n?"Давтаж эхлэх":"Хичээл рүү очих",n?"/lesson/practice":"/",n+" алдаа"),
+ phone?h(router_1.Link,{className:"studyTile heart heartStrip",to:"/lesson/heart-practice",
+   "aria-label":"Зүрх нөхөх · "+p.hearts+"/"+max+" · "+(full?"Дасгал хийх":"Дасгал хийж 1 зүрх нөхөх")},
+   art("heart",26),h("strong",null,"Зүрх нөхөх"),
+   h("div",{className:"heartSlots","aria-hidden":true},Array.from({length:max},(_,i)=>
+     h("div",{key:i,className:i>=p.hearts?"missing":""},art("heart",22)))),
+   h("b",null,p.hearts,"/",max)):
  tile("heart","Зүрх нөхөх",full?"Зүрх дүүрсэн байна. Нээлттэй хичээлүүдээсээ дасгал хийж болно.":"Нээлттэй хичээлүүдийн асуултаар дасгал хийж, 1 зүрх нөхөөрэй.",full?"Дасгал хийх":"1 зүрх нөхөх","/lesson/heart-practice",p.hearts+" / "+max)));
 }
 const rankNames=['','Хүрэл','Мөнгө','Алт','Номин','Алмааз']
@@ -24409,6 +24432,8 @@ function League(){
    rows.length?rows.map(renderRow):h('div',{className:'boardEmpty'},art('cup',56),h('p',null,'Одоогоор оролцогч алга.'))))
 }
 function Quests() {
+ const phone=Frame_1.usePhone();
+ const [period,setPeriod]=react_1.useState("daily");
  const h=react_1.createElement, p=game_1.useGame(game_1.current), claim=game_1.useGame(s=>s.claim);
  const art=(name,size)=>h(Art_1.Art,{name,size});
  const rows=game_1.quests.map((q,i)=>({q,i,value:Math.min(q.target,game_1.questValue(p,q)),taken:p.collected.includes(game_1.questKey(q))}));
@@ -24438,16 +24463,26 @@ function Quests() {
  return h("div",{className:"questsV2"},
  h("header",{className:"qhero"},
  h("div",{className:"qcopy"},h("small",null,"АЗААГИЙН СОРИЛТ"),
+ phone?h(react_1.Fragment,null,
+ h("h1",null,"Даалгавар"),
+ h("div",{className:"questPeriods",role:"group","aria-label":"Даалгаврын хугацаа"},
+   [["daily","Өдөр"],["monthly","Сар"]].map(([id,label])=>{
+     const reward=ready.some(x=>x.q.period===id);
+     return h("button",{key:id,type:"button","aria-pressed":period===id,
+       "aria-label":reward?label+" · Авах шагнал байна":label,onClick:()=>setPeriod(id)},
+       label,reward&&h("i",{"aria-hidden":true}));
+   }))):
+ h(react_1.Fragment,null,
  h("h1",null,done===daily.length?"Бүгдийг биелүүллээ!":"Даалгавар"),
  h("p",null,ready.length?"Шагналаа аваарай!":done===daily.length?"Маргааш дахин уулзъя!":done===1?"Хоёр даалгавар үлдлээ!":done?"Ганцхан даалгавар үлдлээ!":"Сорилтод бэлэн үү?"),
- h("div",{className:"qdots"},daily.map((x,i)=>h("i",{key:i,className:x.value>=x.q.target?"yes":""},x.value>=x.q.target?"✓":i+1)),h("b",null,done," / ",daily.length," биелсэн"))),
+ h("div",{className:"qdots"},daily.map((x,i)=>h("i",{key:i,className:x.value>=x.q.target?"yes":""},x.value>=x.q.target?"✓":i+1)),h("b",null,done," / ",daily.length," биелсэн")))),
  h("div",{className:"reader","aria-hidden":true},h("img",{alt:"",src:"./assets/63693883a7ab73ae598d.webp"}),h("svg",{viewBox:"0 0 1254 1254"},
  h("g",{className:"blink",fill:"#ffbf87"},h("path",{d:"M557 486 Q526 584 545 584 L625 599 Q640 598 656 510Z M733 505 L715 604 L782 616 Q821 619 818 517Z"}),
  h("path",{d:"M554 548Q591 579 628 559 M734 566Q764 589 800 575",fill:"none",stroke:"#352e40",strokeWidth:13,strokeLinecap:"round"})),
  ...[[173,647],[1007,734],[791,1058]].map(([x,y],i)=>h("g",{key:i,transform:"translate("+x+" "+y+")"},h("path",{className:"twinkle",style:{animationDelay:i*1.1+"s"},fill:"#fffbd9",d:"M0 -58Q9 -9 55 0Q9 9 0 58Q-9 9 -55 0Q-9 -9 0 -58"})))))),
 
- h("section",null,h("h2",null,mn_1.t.quests),h("div",{className:"qgroup"},daily.map(row))),
- h("section",null,h("h2",null,mn_1.t.monthly),h("div",{className:"qgroup"},rows.filter(x=>x.q.period==="monthly").map(row))),
+ (!phone||period==="daily")&&h("section",null,h("h2",null,mn_1.t.quests),h("div",{className:"qgroup"},daily.map(row))),
+ (!phone||period==="monthly")&&h("section",null,h("h2",null,mn_1.t.monthly),h("div",{className:"qgroup"},rows.filter(x=>x.q.period==="monthly").map(row))),
  h("div",{role:"status"},win&&h("div",{key:win.id,className:"qtoast"},art("gem",30),"+"+win.n+" эрдэнэ авлаа!")));
 }
 function Shop(){
