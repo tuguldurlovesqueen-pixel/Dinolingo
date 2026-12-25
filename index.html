@@ -3084,9 +3084,8 @@ main:has(.map-dock) .resume,main:has(.map-dock) .learnheading{margin-bottom:8px}
 }
 </style>
 <style>
-/* Frame enables these variants only on pointer-driven desktops. */
+/* Shared desktop and tablet frame */
 .frame[data-desktop] .side{overflow-y:auto;overflow-x:hidden;padding-inline:14px}
-.frame[data-desktop]:not(.collapsed){--sidebar:clamp(236px,14.6vw,256px)}
 .frame[data-desktop]:not(.collapsed) .side nav .navIdentity{display:inline-flex}
 .frame[data-desktop].collapsed .side{padding-inline:9px}
 .brandRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:32px}
@@ -3102,7 +3101,6 @@ main:has(.map-dock) .resume,main:has(.map-dock) .learnheading{margin-bottom:8px}
 .frame[data-desktop] .statsbar:has([data-long]) button{font-size:16px;gap:3px;padding-inline:1px}
 .frame[data-desktop] .statsbar:has([data-long]) .stat-icon{width:26px;height:26px}
 .frame[data-desktop] .stat-icon{width:32px;height:32px}
-.frame[data-desktop]:not([data-desktop=shop]) .bodygrid{padding:38px 2vw 70px 2.6vw;gap:24px;grid-template-columns:minmax(0,1fr) clamp(282px,20.5vw,350px)}
 .frame[data-desktop]:not([data-desktop=shop]) .resourceRail{gap:14px;position:sticky;top:18px}
 /* Let the viewport anchor the rail, as on the learning map. */
 body:has(.frame[data-desktop=standard]){overflow-x:clip}
@@ -3111,7 +3109,6 @@ body:has(.frame[data-desktop=standard]){overflow-x:clip}
 .frame[data-desktop=learn] main{padding-top:18px}
 .frame[data-desktop=learn] .map-dock{margin:0 2px 16px}
 .frame[data-desktop=learn] .map-dock .unitbanner{padding-block:15px}
-.frame[data-desktop=shop] .bodygrid{max-width:1440px;padding:clamp(32px,7.4vh,70px) 18px 50px;gap:18px;grid-template-columns:minmax(0,1fr) min(39%,550px)}
 .frame[data-desktop=shop] .statsbar{background:var(--surface);border:2px solid var(--line);border-radius:20px;min-height:58px}
 .frame[data-desktop=shop] .shopPortrait{width:100%;height:auto;object-fit:contain;border-radius:26px}
 .frame[data-desktop=shop] .nshop{max-width:none;container-type:inline-size}
@@ -3135,8 +3132,7 @@ body:has(.frame[data-desktop=standard]){overflow-x:clip}
   .frame[data-desktop] .brandRow {margin-bottom:16px}
   .frame[data-desktop]:not(.collapsed) .side {box-shadow:8px 0 24px #0003}
   .frame[data-desktop] .dashboard {grid-template-columns:minmax(0,1fr);margin:0}
-  .frame[data-desktop] .mainwrap .bodygrid {display:grid;padding:20px 16px 48px;gap:16px;grid-template-columns:minmax(0,1fr) 268px}
-  .frame[data-desktop=shop] .mainwrap .bodygrid {grid-template-columns:minmax(0,1fr) 34%}
+  .frame[data-desktop] .mainwrap .bodygrid {display:grid;padding:20px 16px 48px;gap:var(--v4-gap);grid-template-columns:minmax(0,1fr) var(--v4-rail)}
   .frame[data-desktop=learn] main {padding-top:0}
   .frame[data-desktop] .statsbar {flex-wrap:wrap}
   .frame[data-desktop] .statsbar button {gap:4px}
@@ -3907,9 +3903,9 @@ dialog.giftDialog{animation:none;margin:auto;padding:28px 22px 34px;box-sizing:b
   padding-bottom:0;
 }
 [data-theme=dark] .frame.phone{
-  --phone-page:#0d1e23;
-  --phone-header:#122b2e;
-  --phone-line:#354e52;
+  --phone-page:var(--bg);
+  --phone-header:var(--surface);
+  --phone-line:var(--line);
 }
 body:has(.frame.phone){padding-inline:0}
 .phone :is(.side,.crumb){display:none}
@@ -4495,7 +4491,7 @@ h1,h2,h3 { letter-spacing:normal; overflow-wrap:anywhere }
 }
 </style>
 <link rel="stylesheet" href="./angel.css?v=1">
-<link rel="stylesheet" href="./crimson.css?v=2">
+<link rel="stylesheet" href="./crimson.css?v=3">
 <style>
 .nshop{gap:16px;--cos-link:#0077aa}
 [data-theme=dark] .nshop{--cos-link:#50d7ff}
@@ -4589,7 +4585,8 @@ dialog.cosConfirm{animation:none;font:inherit;font-weight:650;padding:22px;text-
  .avOcclusion{font-size:11px;padding:2px}
 }
 </style>
-<link rel="stylesheet" href="./slayer.css?v=1">
+<link rel="stylesheet" href="./slayer.css?v=2">
+<link rel="stylesheet" href="./ui-v4.css?v=1">
 <script src="./slayer.js?v=1"></script>
 <script src="./crimson.js?v=2"></script>
 <script src="./angel.js?v=2"></script>
@@ -23543,17 +23540,14 @@ function NavArt({name, size}) {
 }
 
 // Keep portrait and short landscape phones on the same navigation tree.
-// Input capabilities select the shell. Window width only adjusts its layout.
-const desktopQuery = matchMedia("(hover:hover) and (pointer:fine)");
 const narrowQuery = matchMedia("(width < 1200px)");
-const isDesktop = () => desktopQuery.matches && !navigator.maxTouchPoints;
 function subscribeLayout(update) {
-  const queries = [desktopQuery, narrowQuery, phoneQuery];
+  const queries = [narrowQuery, phoneQuery];
   queries.forEach(q => q.addEventListener("change",update));
   return () => queries.forEach(q => q.removeEventListener("change",update));
 }
 const phoneQuery = matchMedia("(max-width:767px), (orientation:landscape) and (max-width:960px) and (max-height:500px)");
-const usePhone = () => react_1.useSyncExternalStore(subscribeLayout, () => !isDesktop() && phoneQuery.matches);
+const usePhone = () => react_1.useSyncExternalStore(subscribeLayout, () => phoneQuery.matches);
 exports.usePhone = usePhone;
 
 function usePhoneChrome(phone) {
@@ -23564,7 +23558,7 @@ function usePhoneChrome(phone) {
     const original = meta.content;
     const update = () => {
       meta.content = root.hidden ? original :
-        document.documentElement.dataset.theme === require("src/slayer").id ? "#091b23" : document.documentElement.dataset.theme === "dark" ? "#122b2e" : document.documentElement.dataset.theme==="crimson-butterfly"?"#10111b":document.documentElement.dataset.theme==="angel"?"#fff6fa":"#ffffff";
+        document.documentElement.dataset.theme === require("src/slayer").id ? "#091b23" : document.documentElement.dataset.theme === "dark" ? "#0c161d" : document.documentElement.dataset.theme==="crimson-butterfly"?"#10111b":document.documentElement.dataset.theme==="angel"?"#fff6fa":"#ffffff";
     };
     // Maintenance can temporarily hide an already mounted app.
     const observer = new MutationObserver(update);
@@ -23633,6 +23627,71 @@ function ShopPortrait(){
     src:shopArtwork, alt:"Нандиа дэлгүүрт"});
 }
 
+// A fixed popup stays anchored when the navigation scrolls. The menu lives
+// inside the same focus boundary as the compact sidebar drawer.
+function More({phone,active}){
+ const R=react_1,h=R.createElement,button=R.useRef(null),panel=R.useRef(null)
+ const [open,setOpen]=R.useState(false),last=R.useRef(false)
+ const close=()=>{setOpen(false);button.current?.focus({preventScroll:true})}
+ const show=end=>{last.current=end;setOpen(true)}
+ const menuId=phone?'more-phone':'more-side'
+ const route=router_1.useLocation()
+ R.useLayoutEffect(()=>{setOpen(false)},[route.key])
+ R.useLayoutEffect(()=>{
+  if(!open)return
+  const anchor=button.current,box=panel.current
+  const place=()=>{
+   const rect=anchor.getBoundingClientRect(),side=anchor.closest('.side')
+   const right=side?.getBoundingClientRect().right
+   const maxX=document.documentElement.clientWidth-box.offsetWidth-8
+   const beside=side&&right+8<=maxX
+   box.style.left=Math.max(8,Math.min(maxX,beside?right+8:rect.right-box.offsetWidth))+'px'
+   box.style.top=Math.max(8,Math.min(innerHeight-box.offsetHeight-8,beside?rect.top:rect.top-box.offsetHeight-10))+'px'
+  }
+  const outside=e=>{
+   if(!anchor.contains(e.target)&&!box.contains(e.target))setOpen(false)
+  }
+  const escape=e=>{
+   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
+  }
+  place()
+  box.children[last.current?1:0].focus({preventScroll:true})
+  const observer=new ResizeObserver(place)
+  observer.observe(anchor);observer.observe(box)
+  addEventListener('resize',place);addEventListener('scroll',place,true)
+  document.addEventListener('pointerdown',outside,true)
+  document.addEventListener('focusin',outside,true)
+  document.addEventListener('keydown',escape,true)
+  return ()=>{
+   observer.disconnect()
+   removeEventListener('resize',place);removeEventListener('scroll',place,true)
+   document.removeEventListener('pointerdown',outside,true)
+   document.removeEventListener('focusin',outside,true)
+   document.removeEventListener('keydown',escape,true)
+  }
+ },[open])
+ function move(e){
+  const entries=panel.current.children
+  const next={Home:0,End:1,ArrowUp:1-Number(document.activeElement===entries[1]),ArrowDown:1-Number(document.activeElement===entries[1])}[e.key]
+  if(next!==undefined){e.preventDefault();entries[next].focus()}
+  if(e.key==='Tab')close()
+  if(e.key===' '&&e.target.tagName==='A'){e.preventDefault();e.target.click()}
+ }
+ return h(R.Fragment,null,
+  h('button',{ref:button,type:'button',className:'moreTrigger'+(active?' active':''),
+    'aria-label':'Илүү',title:'Илүү','aria-expanded':open,'aria-haspopup':'menu','aria-controls':open?menuId:undefined,
+    onClick:()=>open?close():show(false),onKeyDown:e=>{
+     if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();show(e.key==='ArrowUp')}
+    }},
+   h('svg',{viewBox:'0 0 32 32',width:32,height:32,'aria-hidden':true},
+    h('circle',{cx:16,cy:16,r:15,fill:'#c077ed'}),
+    [10,16,22].map(cx=>h('circle',{key:cx,cx,cy:16,r:1.8,fill:'white'}))),
+   !phone&&h('span',null,'Илүү')),
+  open&&h('div',{className:'moreMenu',ref:panel,id:menuId,role:'menu','aria-label':'Илүү',onKeyDown:move},
+   h(router_1.Link,{role:'menuitem',tabIndex:-1,to:'/settings',onClick:close},'SETTINGS'),
+   h('button',{role:'menuitem',tabIndex:-1,type:'button',onClick:()=>{close();account.leave()}},'LOG OUT')))
+}
+
 function Frame() {
   const phone = usePhone();
   usePhoneChrome(phone);
@@ -23646,7 +23705,7 @@ function Frame() {
   const path = (0, router_1.useLocation)().pathname;
   const index = routes.indexOf(path);
   const demo = (0, game_1.useGame)((s) => s.demo);
-  const desktop = react_1.useSyncExternalStore(subscribeLayout, isDesktop);
+  const desktop = !phone;
   const narrow = react_1.useSyncExternalStore(subscribeLayout, () => narrowQuery.matches);
   const [drawerOpen,setDrawerOpen] = react_1.useState(false);
   const drawer = desktop && narrow;
@@ -23664,8 +23723,7 @@ function Frame() {
   },[drawer,drawerOpen]);
   const variant = path === "/" ? "learn" : path === "/shop" ? "shop" : "standard";
   const [desktopCollapsed, setDesktopCollapsed] = react_1.useState(false);
-  const [compactCollapsed, setCompactCollapsed] = react_1.useState(false);
-  const collapsed = desktop ? (drawer ? !drawerOpen : desktopCollapsed) : compactCollapsed;
+  const collapsed = desktop && (drawer ? !drawerOpen : desktopCollapsed);
   const switchLabel = collapsed ? "Цэсийг дэлгэх" : "Цэсийг хураах";
   const logo = react_1.createElement(router_1.Link, {to:"/",className:"logo",title:"Dinolingo"},
     react_1.createElement("img",{alt:"Dinolingo",src:"./assets/625e75feb2ead58de160.png"}));
@@ -23673,38 +23731,21 @@ function Frame() {
     "data-desktop": desktop ? variant : undefined,
     className: "frame " + (collapsed ? "collapsed" : "") + (phone ? (index === 0 ? " phone phone-learn" : " phone") : ""),
     children: [
-      (0, jsx_runtime_1.jsxs)("aside", {
+      desktop && (0, jsx_runtime_1.jsxs)("aside", {
         className: "side",
         onClick:drawer ? e=>{if(e.target.closest("a"))setDrawerOpen(false)} : undefined,
         onBlur:drawer ? e=>{if(e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))setDrawerOpen(false)} : undefined,
         children: [
-        desktop ? react_1.createElement("div",{className:"brandRow"},logo,
+        react_1.createElement("div",{className:"brandRow"},logo,
           react_1.createElement("button", {type:"button",className:"iconbtn navSwitch",
             ref:switchRef,onClick:()=>drawer ? setDrawerOpen(v=>!v) : setDesktopCollapsed(v=>!v),title:switchLabel,"aria-label":switchLabel,"aria-expanded":!collapsed},
-            react_1.createElement(lucide_1.PanelLeft,{size:21}))) : logo,
+            react_1.createElement(lucide_1.PanelLeft,{size:21}))),
         (0, jsx_runtime_1.jsx)("nav", {
           "aria-label": mn_1.t.navLabel,
           children: routes.slice(0, 6).map((url, i) => (0, jsx_runtime_1.jsxs)(router_1.NavLink, {
-            to: url, end: true, title: mn_1.t.nav[i],
+            to: url, end: true, title: mn_1.t.nav[i], "aria-label":mn_1.t.nav[i],
             children: [navigationIcon(i,32), i===5?react_1.createElement("span",{className:"navIdentity"},react_1.createElement("span",null,mn_1.t.nav[i]),react_1.createElement(require("src/real").Badge)):(0, jsx_runtime_1.jsx)("span", { children: mn_1.t.nav[i] })],
-          }, url)),
-        }),
-        (0, jsx_runtime_1.jsxs)("div", {
-          className: "sidebottom",
-          children: [
-            (0, jsx_runtime_1.jsxs)(router_1.NavLink, {
-              to: "/settings", title: mn_1.t.settings,
-              children: [navigationIcon(6,30), (0, jsx_runtime_1.jsx)("span", { children: mn_1.t.settings })],
-            }),
-            (0, jsx_runtime_1.jsxs)(router_1.Link, {
-              className: "person", to: "/profile", title: mn_1.t.account,
-              children: [
-                (0, jsx_runtime_1.jsx)("span", { className: "avatar", children: react_1.createElement(require("src/avatar").Mine,{size:42,fallback:react_1.createElement(UI_1.DinoMascot,{size:31})}) }),
-                (0, jsx_runtime_1.jsxs)("span", { children: [mn_1.t.account, (0, jsx_runtime_1.jsx)("small", { children: "Dinolingo" })] }),
-                (0, jsx_runtime_1.jsx)(lucide_1.ChevronRight, { size: 16, "aria-hidden": "true" }),
-              ],
-            }),
-          ],
+          }, url)).concat(react_1.createElement(More,{key:"more",active:index===6})),
         }),
       ]}),
       (0, jsx_runtime_1.jsxs)("div", {
@@ -23713,17 +23754,7 @@ function Frame() {
         children: [
           !desktop && (0, jsx_runtime_1.jsxs)("header", {
             className: "topbar",
-            children: [phone ? react_1.createElement(PhoneProfile,{settings:index===6}) : (0,jsx_runtime_1.jsx)("img",{className:"pocketlogo",alt:"Dinolingo",src:"./assets/625e75feb2ead58de160.png"}),
-              !phone && (0,jsx_runtime_1.jsx)(require("src/real").Toggle,{plain:true}),
-              (0, jsx_runtime_1.jsxs)("div", {
-                className: "crumb",
-                children: [
-                  (0, jsx_runtime_1.jsx)("button", { type: "button", className: "iconbtn", onClick: () => setCompactCollapsed(!collapsed), "aria-label": mn_1.t.navLabel, "aria-expanded": !collapsed, children: (0, jsx_runtime_1.jsx)(lucide_1.PanelLeft, { size: 21 }) }),
-                  (0, jsx_runtime_1.jsx)("span", { children: mn_1.t.workspace }),
-                  (0, jsx_runtime_1.jsx)(lucide_1.ChevronRight, { size: 15, "aria-hidden": "true" }),
-                  (0, jsx_runtime_1.jsx)("b", { children: mn_1.t.nav[index] || mn_1.t.nav[0] }),
-                ],
-              }),
+            children: [react_1.createElement(PhoneProfile,{settings:index===6}),
               (0, jsx_runtime_1.jsx)(StatsBar, { phone }),
             ],
           }),
@@ -23741,12 +23772,12 @@ function Frame() {
           }),
         ],
       }),
-      (0, jsx_runtime_1.jsx)("nav", {
+      phone && (0, jsx_runtime_1.jsx)("nav", {
         className: "bottomnav", "aria-label": mn_1.t.bottomNavLabel,
-        children: (phone ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5]).map((i) => (0, jsx_runtime_1.jsxs)(router_1.NavLink, {
+        children: [0, 1, 2, 3, 4].map((i) => (0, jsx_runtime_1.jsxs)(router_1.NavLink, {
           end: true, to: routes[i], "aria-label":mn_1.t.nav[i],
-          children: [navigationIcon(i,phone ? 44 : 25), !phone && (0, jsx_runtime_1.jsx)("span", { children: mn_1.t.nav[i] })],
-        }, i)),
+          children: navigationIcon(i,44),
+        }, i)).concat(react_1.createElement(More,{key:"more",phone,active:index===6})),
       }),
     ],
   });
@@ -23856,10 +23887,16 @@ const questions_1 = require("src/content/questions");
 const prog_1 = require("src/engine/progression");
 
 const sec_1 = require("src/sections");
-function layout(unit){
+function layout(unit,classic){
  const slot=unit.lessonIds.map((_,i)=>i);
  if(slot.length>2)slot.splice(2,0,null);
  const nodeKinds=slot.map(i=>i===null?"chest":unit.lessonIds[i].endsWith("-review")?"checkpoint":"lesson");
+ if(classic){
+  const unitRoadHeight=116+slot.length*88
+  return {slot,nodeKinds,unitRoadHeight,
+   pathOffsets:slot.map((_,i)=>Math.round(-73*Math.sin(i*Math.PI/4))),
+   pathPositions:slot.map((_,i)=>100*(110+i*88)/unitRoadHeight)}
+ }
  const pathOffsets=slot.map((_,i)=>Math.round(65*Math.sin(i*1.7)));
  const unitRoadHeight=Math.max(320,slot.length*110+100);
  const pathPositions=slot.map((_,i)=>slot.length===1?50:100*(110+110*i)/unitRoadHeight);
@@ -24127,7 +24164,8 @@ function Learn() {
   const motionOff=useMapVisibility(refs,sec.id,blocked);
   const last=p.lessons[p.lessons.length-1];
   const justFinished=last&&Date.now()-Date.parse(last.finishedAt)<60000?last.lessonId:null;
-  const paths=sec.units.map(layout);
+  const classic=!slayer&&!crimson&&!heavenly
+  const paths=sec.units.map(unit=>layout(unit,classic));
   const streets=crimson&&CB.plan(paths,sec.number);
   const trails=slayer&&paths.map(Slayer.plan);
   const lessonAt = (u, i) => lessons_1.lessons.find((l) => l.id === sec.units[u].lessonIds[paths[u].slot[i]]);
@@ -24164,6 +24202,19 @@ function Learn() {
         })),
       H("p", { className: "chapter-overall" }, "Нийт ахиц: " + allDone + "/" + lessons_1.lessons.length + " хичээл"));
   const next = lessons_1.lessons.find((l) => real(l) === "available");
+  // Run after the router resets the page, once per active lesson.
+  react_1.useEffect(()=>{
+    if(!next||next.section!==sec.id)return;
+    const frame=requestAnimationFrame(()=>{
+      const current=document.querySelector(".mapscene .node[aria-current=step]");
+      if(!current)return;
+      const rect=current.getBoundingClientRect();
+      const nav=document.querySelector(".bottomnav");
+      if(rect.bottom+14>(nav?.getBoundingClientRect().top??innerHeight))
+        current.scrollIntoView({block:"center",behavior:"instant"});
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[sec.id,next?.id]);
   const state = (u, i) => {
     
     if (paths[u].slot[i] === null) return real(lessonAt(u, 1)) === "completed" ? "available" : "locked";
@@ -24211,7 +24262,7 @@ function Learn() {
     if(i===5)shape=H("g",{transform:"rotate(38 20 20)"},box(13,1,14,7),path("M13 10H27V29L21 38Q20 39 19 38L13 29Z"),path("M16 29H24L20 34Z",{fill:"var(--tile)"}));
     if(i===1)shape=H("g",null,path("M2 9Q2 5 6 5Q14 5 18.5 9V35Q14 31 5 31Q2 31 2 28ZM38 9Q38 5 34 5Q26 5 21.5 9V35Q26 31 35 31Q38 31 38 28Z"),path("M26 7V20L29 17L32 19V5Z",{fill:"var(--tile)"}));
     if(checkpoint)shape=H("g",null,path("M9 5Q9 2 12 3Q20 6 28 3Q31 2 31 5V13Q31 24 23 26V30H26Q30 30 30 35H10Q10 30 14 30H17V26Q9 24 9 13Z"),line("M10 9H4Q4 20 13 20M30 9H36Q36 20 27 20",3),path("M1 22Q7 23 8 29Q2 28 1 22M4 30Q10 29 11 34Q6 35 4 30M39 22Q33 23 32 29Q38 28 39 22M36 30Q30 29 29 34Q34 35 36 30"));
-    if(status==="completed"&&!checkpoint)shape=line("M7 20L16 29 33 11",7);
+    if(status==="completed"&&(!checkpoint||classic))shape=line("M7 20L16 29 33 11",7);
     return H("svg",{className:"trailMark",viewBox:"0 0 40 40","aria-hidden":true},shape);
   }
   function lockedLesson(u,i){
@@ -24291,24 +24342,27 @@ function Learn() {
       }),
       H(UnitHeader,{crimson,key:sec.id,section:sec,counts:completedCounts,openGuide:setGuide,chaptersOpen,openChapters:()=>setChaptersOpen(true)}),
       selector,
-      H("div",{className:"mapscene map-biome-"+biome},
+      H("div",{className:classic?"mapscene classicRoad":"mapscene map-biome-"+biome},
         sec.units.map((su,u)=>H("section",{
           key:sec.id+"-"+u,ref:el=>{refs.current[u]=el},className:phone && paths[u].slot.length===1 ? "unit single-lesson" : "unit",style:slayer?trails[u].style:crimson?undefined:{height:paths[u].unitRoadHeight},"aria-labelledby":"unit-"+su.lessonIds[0]
         },
-          slayer?H(Slayer.Trail,trails[u]):crimson?H(CB.Street,{panels:streets[u].panels,last:u===paths.length-1}):heavenly?H(Sky,{map:true}):!(phone && biome==="meadow") && H("div",{className:biome==="meadow"?"path-meadow":"path-biome-art","aria-hidden":true}),
-          !slayer&&!crimson&&!heavenly&&H(MemoHabitat,{biome,phone}),
-          !slayer&&!crimson&&H(UnitRoad,paths[u]),
+          slayer?H(Slayer.Trail,trails[u]):crimson?H(CB.Street,{panels:streets[u].panels,last:u===paths.length-1}):heavenly&&H(Sky,{map:true}),
+          
+          heavenly&&H(UnitRoad,paths[u]),
           H("h3",{className:"unit-divider",id:"unit-"+su.lessonIds[0]},
             H("button",{type:"button","aria-haspopup":"dialog",onClick:()=>setGuide(u)},phone ? mn_1.t.unit+" "+(u+1) : su.title)),
                 paths[u].pathOffsets.map((offset, i) => {
                   const status = state(u, i), locked = status === "locked", chest = paths[u].nodeKinds[i] === "chest";
+                  const lesson=chest?null:lessonAt(u,i)
+                  const remaining=lesson?p.sessions?.[lesson.id]?.queue?.length:null
+                  const fraction=remaining!=null&&lesson.questionIds.length?Math.max(0,1-remaining/lesson.questionIds.length):0
                   return (0, jsx_runtime_1.jsxs)("div", {
                     className: "nodepos " + status + (chest&&p.collected.includes(ck(u,i))?" claimed":"") +
                       (!chest&&status==="completed"&&lessonAt(u,i).id===justFinished?" recent-win":""),
-                    style: slayer?trails[u].anchors[i]:crimson?streets[u].anchors[i]:{ "--path-offset": offset, "--path-position": paths[u].pathPositions[i] + "%" },
+                    style: slayer?trails[u].anchors[i]:crimson?streets[u].anchors[i]:{ "--path-offset": offset, "--path-position": paths[u].pathPositions[i] + "%", "--progress":fraction+"turn" },
                     children: [
                       heavenly&&!chest&&status==="completed"&&H(Regalia),
-                      !slayer&&!crimson&&status === "current" && (0, jsx_runtime_1.jsx)("span", { className: "startflag"+(offset>0?" west":" east"), children: phone && p.sessions?.[lessonAt(u,i).id] ? "Үргэлжлэх" : mn_1.t.start.toUpperCase() }),
+                      !slayer&&!crimson&&status === "current" && (0, jsx_runtime_1.jsx)("span", { className: "startflag"+(classic&&i===0?" above":offset>0?" west":" east"), children: remaining!=null ? "Үргэлжлэх" : mn_1.t.start }),
                       (0, jsx_runtime_1.jsx)("button", {
                         type: "button",
                         

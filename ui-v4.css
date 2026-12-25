@@ -1,0 +1,129 @@
+/* Shared geometry. Frame uses the same 768 / short-landscape and 1200
+   boundaries. Only the resource rail changes at 860. */
+:root{
+ --v4-side:272px;--v4-nav:56px;--v4-space:6px;--v4-icon:32px;
+ --v4-max:1204px;--v4-rail:386px;--v4-gap:52px;--v4-pad:22px;
+ --v4-edge:2px;--v4-radius:20px;--v4-control:14px;--v4-touch:44px;--v4-time:150ms;
+ --navigation:750 1rem/1.4 var(--font-ui);
+ --screen-title:800 1.75rem/1.2 var(--font-ui);
+ --section-title:750 1.3125rem/1.3 var(--font-ui);
+ --v4-active:var(--blue);--v4-label:var(--ink);--v4-locked:#e5eaec;--v4-depth:#b9c5cc;--v4-mark:#94a6af;
+ --v4-leaf:#60bf00;--v4-start:#478900
+}
+:root[data-theme=dark]{
+ --bg:#0c161d;--surface:#0c161d;--soft:#202f36;--selected:#172932;--line:#37464f;
+ --ink:#f7fbfe;--muted:#afbdc5;--blue:#70cff9;--green:#58cc02;
+ --v4-label:var(--blue);--v4-locked:#425560;--v4-depth:#2d3c46;--v4-mark:#97acb8;--v4-start:#82df24
+}
+:root[data-theme=angel]{--v4-active:var(--rose)}
+:root[data-theme=crimson-butterfly]{--v4-active:var(--cb-pink)}
+:root[data-theme=butter_chicken_slayer]{--v4-active:var(--sl-mint)}
+@media(width<1440px){:root{--v4-rail:320px;--v4-gap:28px;--v4-pad:18px}}
+@media(width<1200px){:root{--v4-rail:268px;--v4-gap:16px;--v4-pad:15px}}
+@media(width<768px){:root{--screen-title:800 1.5rem/1.2 var(--font-ui);--section-title:750 1.1875rem/1.3 var(--font-ui)}}
+
+.frame[data-desktop]:not(.collapsed){--sidebar:var(--v4-side)}
+.frame[data-desktop] .side{padding:26px 16px 18px 20px;border-right-width:var(--v4-edge);z-index:12;scrollbar-width:thin}
+.frame[data-desktop] .brandRow{margin-bottom:20px;flex:none}
+.frame[data-desktop] .brandRow .logo{width:171px}
+.frame[data-desktop] .navSwitch{opacity:.6}
+.frame[data-desktop] .navSwitch:is(:hover,:focus-visible){opacity:1}
+.frame .side nav{gap:var(--v4-space);flex:none}
+.frame .side nav>:is(a,.moreTrigger){
+ display:flex;align-items:center;justify-content:flex-start;gap:19px;min-height:var(--v4-nav);width:100%;
+ padding:6px 14px;border:var(--v4-edge) solid transparent;border-radius:var(--v4-control);
+ font:var(--navigation);letter-spacing:.02em;color:var(--ink);background:transparent;
+ transition:background-color var(--v4-time),border-color var(--v4-time)
+}
+.frame .side nav>a:has(.navIdentity){padding-right:2px}
+.frame .side nav>:is(a,button)>:first-child{flex:none;width:var(--v4-icon);height:var(--v4-icon)}
+.frame .side nav>:is(a,button):hover{background:var(--soft)}
+.frame .side nav>:is(.active,[aria-expanded=true]),.frame.phone .bottomnav .moreTrigger:is(.active,[aria-expanded=true]){
+ border-color:var(--v4-active);color:var(--v4-label);background:var(--selected)
+}
+.frame.collapsed .side nav>:is(a,button){padding-inline:0;justify-content:center;gap:0}
+.frame.collapsed .side nav>:is(a,button)>span:not(:first-child){display:none}
+.frame.phone .bottomnav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding-inline:max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right))}
+.frame.phone .bottomnav>:is(a,.moreTrigger){
+ display:grid;place-items:center;min-width:0;width:100%;max-width:60px;height:48px;justify-self:center;
+ padding:0;border-radius:var(--v4-control)
+}
+.moreTrigger{background:transparent;border:2px solid transparent;cursor:pointer}
+.moreMenu{
+ position:fixed;z-index:30;width:min(264px,100% - 16px);padding:6px;
+ background:var(--surface);border:var(--v4-edge) solid var(--line);border-radius:16px;
+ box-shadow:0 6px 16px #0002;transform-origin:left top
+}
+.bottomnav .moreMenu{transform-origin:right bottom}
+.frame :is(.side,.bottomnav) .moreMenu [role=menuitem]{
+ display:flex;align-items:center;justify-content:flex-start;height:auto;min-height:46px;width:100%;max-width:none;
+ padding:6px 16px;border:none;box-shadow:none;border-radius:10px;color:var(--ink);background:transparent;
+ font:800 .9375rem/1.4 var(--font-ui);letter-spacing:.045em;cursor:pointer
+}
+.frame :is(.side,.bottomnav) .moreMenu [role=menuitem]:is(:hover,:focus-visible){background:var(--soft)}
+.frame :is(.moreTrigger,[role=menuitem]):focus-visible{outline:2px solid var(--v4-active);outline-offset:-3px}
+@keyframes menuIn{from{opacity:0;scale:.97}}
+@media(prefers-reduced-motion:no-preference){:root:not([data-motion=off]) .moreMenu{animation:menuIn var(--v4-time) ease-out}}
+@media(width>=1200px){
+ .frame[data-desktop] .mainwrap .bodygrid{max-width:var(--v4-max);padding:20px 24px 64px;gap:var(--v4-gap);grid-template-columns:minmax(0,1fr) var(--v4-rail)}
+ .frame[data-desktop=learn] main{padding-top:14px}
+}
+.frame[data-desktop] .mainwrap .resourceRail{gap:16px}
+.frame[data-desktop] .mainwrap .statsbar{min-height:44px}
+.frame[data-desktop] .mainwrap .dashboard{gap:18px}
+.frame .dashboard .card{padding:var(--v4-pad);border-width:var(--v4-edge);border-radius:var(--v4-radius)}
+.frame .dashboard .card h3{font:var(--section-title)}
+.frame .dashboard .minimeter .meter{height:10px}
+.frame .dashboard .questmini strong{font:700 .9375rem/1.5 var(--font-ui)}
+.frame[data-desktop=learn] .map-dock{margin:0 0 16px}
+.frame[data-desktop=learn] .map-dock .unitbanner{min-height:107px;padding:14px 18px}
+:root:is([data-theme=light],[data-theme=dark]) .frame .map-dock .unitbanner{background:var(--v4-leaf);border-radius:18px;box-shadow:none;border:0}
+.frame[data-desktop=learn] .map-dock:has(+.classicRoad){margin-bottom:0}
+.frame .mapscene.classicRoad{border:0;box-shadow:none;background:transparent;--path-width:min(300px,100cqi)}
+.classicRoad .unit:first-child .unit-divider:not(:focus-within){clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.frame .classicRoad .nodepos:is(.available,.current){--tile:#65cf00;--rim:#51a100;--mark:white}
+.frame .classicRoad .nodepos.locked{--tile:var(--v4-locked);--rim:var(--v4-depth);--mark:var(--v4-mark)}
+:root .frame .mapscene.classicRoad .unit .nodepos .node:not(.chestnode){
+ width:74px;height:61px;border:0;border-radius:50%;color:var(--mark);background:var(--tile);box-shadow:0 var(--depth) var(--rim);
+ transition:translate var(--v4-time),box-shadow var(--v4-time)
+}
+.frame .classicRoad .nodepos .node .trailMark{width:37px;height:37px;filter:none}
+.classicRoad .nodepos.current .node:before,.classicRoad .world-lock{display:none}
+.classicRoad .nodepos.current:before{
+ content:"";position:absolute;pointer-events:none;top:calc(50% - 49px);left:calc(50% - 52px);
+ width:104px;height:104px;border-radius:50%;background:conic-gradient(#68c900 var(--progress),var(--line) 0);
+ mask:radial-gradient(circle,transparent 43px,#000 44px)
+}
+.frame .classicRoad .nodepos.current .startflag{
+ background:var(--surface);color:var(--v4-start);border-color:var(--line);box-shadow:none;animation:none;letter-spacing:normal
+}
+.frame .classicRoad .nodepos.current .startflag.above{bottom:calc(100% + 2px);padding:10px 16px;font:800 1.125rem/1.4 var(--font-ui)}
+.classicRoad .nodepos.current .startflag:after{background:var(--surface);border-color:var(--line)}
+.classicRoad .nodepos.locked .chestnode{filter:grayscale(1);opacity:.65}
+.frame .classicRoad .unit:not(:first-child) .unit-divider{color:var(--muted)}
+/* Shared panels and actions outside the navigation shell. */
+:root :is(.prefsV2 section,.pbox,.rankBoard,.studyTile,.qgroup,.cosStore,.sheet,.rankProfile,.avTool,#login article,.refill,.tile,.resultgrid>div){
+ border-radius:var(--v4-radius);border-width:var(--v4-edge)
+}
+:root :is(.primary,.secondary,.listbtn,.profilelinks a,.avSave,.prefgrid button,#login button,#maintenance button,.victory button,.theme button){
+ border-radius:var(--v4-control);min-height:var(--v4-touch);font:var(--button)
+}
+:root :is(input:not([type]),input:is([type=text],[type=email],[type=password]),textarea,select){
+ font:500 1rem/1.5 var(--font-ui);border-radius:var(--v4-control);border-width:var(--v4-edge)
+}
+:root :is(.pageheading,.prefsV2,.studyHub,.questsV2,.nshop,.victory,#login,#maintenance) h1{font:var(--screen-title)}
+:root :is(.sheet,.rankProfile,.avTool,.qgroup,.prefsV2 section,.pbox,.studyTile) h2{font:var(--section-title)}
+:root :is(.meter,.meter i){border-radius:999px}
+@media(prefers-reduced-motion:reduce){:root{--v4-time:0ms}}
+:root[data-motion=off]{--v4-time:0ms}
+.classicRoad .nodepos.locked .chestnode{background:var(--tile);border-radius:50%;box-shadow:0 7px var(--rim)}
+:root:is([data-theme=light],[data-theme=dark]) .unitbanner:before,
+:root:is([data-theme=light],[data-theme=dark]) .unitbanner:after{display:none}
+.frame[data-desktop=learn] .map-dock .guidebtn{font-size:1.0625rem;padding-inline:13px;min-height:44px}
+@media(width>=1440px){
+ .frame .dashboard .card{padding-block:24px}
+ .frame .dashboard .questmini strong{font-size:1rem}
+ .frame .dashboard .questmini .iconplate{width:46px;height:46px}
+ .frame .dashboard .minimeter small{font-size:.875rem}
+ .frame .side nav>:is(a,.moreTrigger){font-size:1.0625rem}
+}

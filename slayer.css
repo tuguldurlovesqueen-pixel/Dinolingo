@@ -92,7 +92,6 @@ img.slayerBadge {
  & .slIcon{color:var(--ink)}
  & .brandRow .navSwitch{color:var(--ink)}
  & .side{background:var(--sl-side) url('./assets/slayer/border.svg') left bottom / 112% auto no-repeat}
- & .sidebottom .person{border-top-color:#45616b}
  & .side .avatar{background:var(--soft)}
  & .side :is(.ownerBadge,.navIdentity .ownerBadge),& .pidentity .ownerBadge,
  & .badgeChoices .ownerBadge,& .rankIdentity .ownerBadge,& .rankProfile .ownerBadge{color:var(--sl-mint);border-color:var(--sl-mint);background:#062625}
@@ -111,15 +110,6 @@ img.slayerBadge {
  & :is(.meter:not(.dl-lit) i,.pweek span){background:var(--sl-mint)}
  & :is(.textlink,.phead b,.phistory b,.pstart,.chapter-completed,.learnheading p,.prefrow:first-child svg,.sglist small){color:var(--sl-mint)}
  & .resourceRail{isolation:isolate}
- & .frame[data-desktop=learn] .bodygrid{padding-bottom:32px}
- & .frame[data-desktop=learn] .map-dock{margin-inline:0}
- & .frame:not(.phone) .map-dock .unitbanner{gap:14px}
- & .frame:not(.phone) .map-dock :is(.chapter-trigger,.guidebtn){height:46px}
- & .frame:not(.phone) .map-dock .chapter-trigger{width:46px}
- & .frame[data-desktop] .statsbar:not(:has([data-long])) button{font-size:1.37rem}
- & .dashboard .cardheading h3{font-size:1.16rem}
- & .dashboard .minimeter .meter{height:9px}
- & .dashboard .minimeter small{font-size:.82rem}
  & .map-dock .unitsteps i{height:6px;width:26px}
  & .map-dock .unitbanner{background:var(--sl-banner);border:1.5px solid #94e0c9;box-shadow:0 3px 8px #07151c30}
  & .map-dock .unitbanner:before,& .map-dock .unitbanner:after{display:none}
@@ -129,7 +119,6 @@ img.slayerBadge {
  & .unitsteps i.filled{background:var(--sl-mint)}
  & .frame .mapscene{background:#0b2836;border:1px solid var(--sl-edge);border-radius:22px}
  & .frame .mapscene .unit{height:var(--sl-height);min-height:var(--sl-height)}
- & .frame[data-desktop=learn] .mapscene .unit:only-child{height:max(var(--sl-height),calc(100svh - 224px))}
  & .frame .mapscene .unit:not(:first-of-type) .slScene{mask-image:linear-gradient(transparent,#000 74px)}
  & .frame .mapscene .unit .unit-divider{color:var(--ink);text-shadow:0 2px 4px #071820;gap:24px;z-index:1}
  & .frame .mapscene .unit:first-of-type .unit-divider{top:32px}
@@ -200,15 +189,14 @@ img.slayerBadge {
  :root[data-theme=butter_chicken_slayer] .victory{background-size:28% auto,27% auto,cover}
 }
 @media(min-height:720px) and (min-width:768px){
- [data-theme=butter_chicken_slayer] .frame .sidebottom{padding-bottom:64px}
 }
 @media(max-height:719px),(max-width:767px){
  [data-theme=butter_chicken_slayer] .frame .side{background-image:none}
 }
-@media(min-width:860px) and (min-height:641px){
+@media(min-width:1200px) and (min-height:641px){
  [data-theme=butter_chicken_slayer] .frame[data-desktop=learn] .resourceRail:after{
   content:"";position:fixed;pointer-events:none;z-index:-1;right:0;bottom:0;
-  width:calc(clamp(282px,20.5vw,350px) + 2vw + max(0px,(100vw - var(--sidebar) - 1480px)/2));
+  width:var(--v4-rail);
   height:min(30vh,325px);
   background:url('./assets/slayer/border.svg') left bottom/82% auto no-repeat,
    url('./assets/slayer/rail.svg') left bottom/contain no-repeat;

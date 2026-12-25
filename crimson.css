@@ -67,7 +67,7 @@
 @container(max-width:720px){[data-theme=crimson-butterfly] .map-dock .unitbanner{grid-template-columns:auto minmax(0,1fr) 28% auto}}
 @container(max-width:490px){
  [data-theme=crimson-butterfly] .map-dock .unitbanner{grid-template-columns:auto minmax(0,1fr) auto}
- .map-dock .cbSignal{position:absolute;right:25%;bottom:5%;width:18%;height:40%;opacity:.8;z-index:-1}
+ .map-dock .cbSignal{position:absolute;right:23%;bottom:24%;width:14%;height:30%;opacity:.32;z-index:-1}
  .cbSignal b{display:none}
 }
 @media(max-width:900px){.myprofile .cbSignal{width:30%;bottom:10px;opacity:.19}}
@@ -76,7 +76,7 @@ html[data-theme=crimson-butterfly] .frame .mapscene .unit{height:auto;flex:none}
 [data-theme=crimson-butterfly] .frame .mapscene .unit .unit-divider{width:max-content;max-width:80%;padding:0 10px;top:8px;transform:none;margin:auto;font-size:13px;text-shadow:none;border-radius:10px;background:#211c30;color:#f7ecff;border:1px solid #a87ac270;z-index:1}
 [data-theme=crimson-butterfly] .frame .mapscene .unit-divider button{min-height:24px;max-width:100%}
 [data-theme=crimson-butterfly] .unit-divider:before,[data-theme=crimson-butterfly] .unit-divider:after{display:none}
-.cbPanel{position:relative;aspect-ratio:1.72;min-height:415px;overflow:hidden;isolation:isolate;contain:paint;
+.cbPanel{position:relative;width:100%;aspect-ratio:1.72;min-height:415px;overflow:hidden;isolation:isolate;contain:paint;
  background:radial-gradient(ellipse at 22% 43%,#70082c77,transparent 45%),radial-gradient(ellipse at 80% 43%,#6622a880,transparent 44%),#0b061c}
 .cbPortraits,.cbPanel canvas,.cbGleam{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .cbPanel[data-near] .cbPortraits{background:url('./assets/crimson-butterfly/silhouettes.webp') center 60% / 100% 113% no-repeat;mask-image:linear-gradient(transparent,black 9% 87%,transparent)}
