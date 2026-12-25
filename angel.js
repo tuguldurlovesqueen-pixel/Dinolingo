@@ -17,6 +17,8 @@ window.DinoAngel=function(R){
     {className:'aWing',stroke:badge?'#ffcfde':'#ff8fb0',strokeWidth:badge ? .85 : 2,fill:'#fff',strokeLinejoin:'round'}))
  }
  function Badge({kind,compact}){
+  if(kind==='butter_chicken_slayer')return h('img',{className:'slayerBadge'+(compact?' compact':''),
+   src:'./assets/badges/butter-chicken-slayer.webp',width:88,height:36,alt:'Butter Chicken Slayer',draggable:false})
   if(kind==='developer')return h('small',{className:'ownerBadge'},'Developer')
   if(kind!=='angel')return null
   return h('span',{className:'angelBadge'+(compact?' compact':''),role:'img','aria-label':'Angel'},

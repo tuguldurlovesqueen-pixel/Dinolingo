@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 355 108">
+ <defs>
+  <pattern id="squares" width="68" height="65" patternTransform="skewX(13) skewY(3)" patternUnits="userSpaceOnUse">
+   <path fill="#06131a" d="M0 0h34v32.5H0zm34 32.5h34V65H34z"/>
+   <path fill="#064139" d="M34 0h34v32.5H34zM0 32.5h34V65H0z"/>
+  </pattern>
+  <linearGradient id="gold"><stop stop-color="#997c48"/><stop offset=".34" stop-color="#ffe4a1"/><stop offset="1" stop-color="#876940" stop-opacity=".15"/></linearGradient>
+ </defs>
+ <path fill="url(#squares)" stroke="url(#gold)" stroke-width="3" d="M-3 17C149-8 174 75 361 114H-3Z"/>
+</svg>

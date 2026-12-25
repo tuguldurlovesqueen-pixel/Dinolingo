@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 260">
+ <defs>
+  <radialGradient id="glow" cx=".62" cy=".81" r=".66"><stop stop-color="#266365"/><stop offset="1" stop-color="#215467" stop-opacity="0"/></radialGradient>
+  <linearGradient id="fade" x1="0" y1="0" x2=".3" y2=".73"><stop offset=".35" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white"/></linearGradient>
+  <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(39)"><circle cx="6" cy="6" r="3.2" fill="#061820"/></pattern>
+  <mask id="sky"><path fill="url(#fade)" d="M0 0h460v260H0Z"/></mask>
+ </defs>
+ <g transform="translate(460 0) scale(-1 1)"><path fill="url(#glow)" d="M0 0h460v260H0Z"/>
+ <path fill="url(#dots)" mask="url(#sky)" d="M0 0h460v260H0Z"/>
+ <path fill="#071820" d="M0 216h26v-23h39v16h26v-40h26v17h24v-26h31v19h20v-49h45v47h13v-14h25v11h16v-10h37v11h18v-31h18v8h24v-9h21v-18h41v-18h10v160H0Z"/>
+ <path fill="#d9b780" d="M100 181h4v7h-4Zm9 0h4v7h-4Zm-9 13h4v7h-4Zm9 0h4v7h-4Zm40-13h4v8h-4Zm9-9h4v8h-4Zm0 13h4v8h-4Zm50-37h5v8h-5Zm0 13h5v8h-5Zm0 13h5v8h-5Zm217-36h4v8h-4Zm9 0h4v8h-4Z"/>
+ <path fill="#7feaca" d="M257 149 390 74 381 99 463 49 351 134 366 103Z"/>
+ <path d="M0 246Q64 211 150 243T327 241" stroke="#274749" stroke-width="3" fill="none"/>
+</g></svg>
