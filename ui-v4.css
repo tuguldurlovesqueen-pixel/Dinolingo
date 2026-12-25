@@ -1,5 +1,4 @@
-/* Shared geometry. Frame uses the same 768 / short-landscape and 1200
-   boundaries. Only the resource rail changes at 860. */
+/* Shared geometry. Device mode stays fixed while available space varies. */
 :root{
  --v4-side:272px;--v4-nav:56px;--v4-space:6px;--v4-icon:32px;
  --v4-max:1204px;--v4-rail:386px;--v4-gap:52px;--v4-pad:22px;
@@ -11,7 +10,7 @@
  --v4-leaf:#60bf00;--v4-start:#478900
 }
 :root[data-theme=dark]{
- --bg:#0c161d;--surface:#0c161d;--soft:#202f36;--selected:#172932;--line:#37464f;
+ --soft:#202f36;--selected:#172932;--line:#37464f;
  --ink:#f7fbfe;--muted:#afbdc5;--blue:#70cff9;--green:#58cc02;
  --v4-label:var(--blue);--v4-locked:#425560;--v4-depth:#2d3c46;--v4-mark:#97acb8;--v4-start:#82df24
 }
@@ -22,12 +21,10 @@
 @media(width<1200px){:root{--v4-rail:268px;--v4-gap:16px;--v4-pad:15px}}
 @media(width<768px){:root{--screen-title:800 1.5rem/1.2 var(--font-ui);--section-title:750 1.1875rem/1.3 var(--font-ui)}}
 
-.frame[data-desktop]:not(.collapsed){--sidebar:var(--v4-side)}
+.frame[data-desktop]{--sidebar:var(--v4-side)}
 .frame[data-desktop] .side{padding:26px 16px 18px 20px;border-right-width:var(--v4-edge);z-index:12;scrollbar-width:thin}
 .frame[data-desktop] .brandRow{margin-bottom:20px;flex:none}
-.frame[data-desktop] .brandRow .logo{width:171px}
-.frame[data-desktop] .navSwitch{opacity:.6}
-.frame[data-desktop] .navSwitch:is(:hover,:focus-visible){opacity:1}
+.frame[data-desktop] .brandRow .logo{width:136px;margin:0 0 0 10px}
 .frame .side nav{gap:var(--v4-space);flex:none}
 .frame .side nav>:is(a,.moreTrigger){
  display:flex;align-items:center;justify-content:flex-start;gap:19px;min-height:var(--v4-nav);width:100%;
@@ -38,13 +35,11 @@
 .frame .side nav>a:has(.navIdentity){padding-right:2px}
 .frame .side nav>:is(a,button)>:first-child{flex:none;width:var(--v4-icon);height:var(--v4-icon)}
 .frame .side nav>:is(a,button):hover{background:var(--soft)}
-.frame .side nav>:is(.active,[aria-expanded=true]),.frame.phone .bottomnav .moreTrigger:is(.active,[aria-expanded=true]){
+.frame .side nav>:is(.active,[aria-expanded=true]){
  border-color:var(--v4-active);color:var(--v4-label);background:var(--selected)
 }
-.frame.collapsed .side nav>:is(a,button){padding-inline:0;justify-content:center;gap:0}
-.frame.collapsed .side nav>:is(a,button)>span:not(:first-child){display:none}
-.frame.phone .bottomnav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding-inline:max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right))}
-.frame.phone .bottomnav>:is(a,.moreTrigger){
+.frame.phone .bottomnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding-inline:max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right))}
+.frame.phone .bottomnav>a{
  display:grid;place-items:center;min-width:0;width:100%;max-width:60px;height:48px;justify-self:center;
  padding:0;border-radius:var(--v4-control)
 }
@@ -54,13 +49,12 @@
  background:var(--surface);border:var(--v4-edge) solid var(--line);border-radius:16px;
  box-shadow:0 6px 16px #0002;transform-origin:left top
 }
-.bottomnav .moreMenu{transform-origin:right bottom}
-.frame :is(.side,.bottomnav) .moreMenu [role=menuitem]{
+.frame .side .moreMenu [role=menuitem]{
  display:flex;align-items:center;justify-content:flex-start;height:auto;min-height:46px;width:100%;max-width:none;
  padding:6px 16px;border:none;box-shadow:none;border-radius:10px;color:var(--ink);background:transparent;
  font:800 .9375rem/1.4 var(--font-ui);letter-spacing:.045em;cursor:pointer
 }
-.frame :is(.side,.bottomnav) .moreMenu [role=menuitem]:is(:hover,:focus-visible){background:var(--soft)}
+.frame .side .moreMenu [role=menuitem]:is(:hover,:focus-visible){background:var(--soft)}
 .frame :is(.moreTrigger,[role=menuitem]):focus-visible{outline:2px solid var(--v4-active);outline-offset:-3px}
 @keyframes menuIn{from{opacity:0;scale:.97}}
 @media(prefers-reduced-motion:no-preference){:root:not([data-motion=off]) .moreMenu{animation:menuIn var(--v4-time) ease-out}}
@@ -127,3 +121,119 @@
  .frame .dashboard .minimeter small{font-size:.875rem}
  .frame .side nav>:is(a,.moreTrigger){font-size:1.0625rem}
 }
+
+/* V5. Screen width changes the available space within a device layout. */
+:root[data-theme=dark] :is(body,#root,.frame,.mainwrap,.bodygrid,.classicRoad,.resourceRail){background-color:var(--app-background)}
+@media(width<640px){
+ .frame[data-desktop] .mainwrap{overflow-x:auto;height:100dvh}
+ .frame[data-desktop] .mainwrap .bodygrid{min-width:350px}
+}
+.frame.phone .topbar{
+ padding-inline:max(env(safe-area-inset-left),2%,(100% - 720px)/2) max(env(safe-area-inset-right),2%,(100% - 720px)/2);
+ grid-template-columns:1fr 3fr;flex:none
+}
+.frame.phone .phone-profile{width:clamp(52px,14.8vw,60px)}
+.frame.phone .statsbar button[data-stat]{min-width:0}
+.frame.phone .statsbar button[data-stat] span{white-space:nowrap}
+.frame.phone .statsbar button[data-digits="4"]{font-size:clamp(.8rem,4vw,1.25rem);gap:2px}
+.frame.phone .bottomnav{padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--phone-line)}
+.frame.phone .bottomnav>a{min-height:44px;min-width:44px}
+.frame.phone .bottomnav>a>:is(.nav-art,.slIcon){width:clamp(36px,10.8vw,44px);height:auto}
+.frame.phone-learn .bodygrid{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+.frame.phone-learn .map-dock{margin-inline:0}
+.frame.phone[data-device=tablet] .bodygrid{max-width:768px;width:100%;margin-inline:auto}
+.frame.phone[data-device=tablet] .dashboard{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.frame.phone[data-device=tablet] .map-dock .unitbanner{gap:16px;padding:12px 18px}
+.frame.phone[data-device=tablet] .bottomnav{padding-inline:max(env(safe-area-inset-left),(100% - 760px)/2) max(env(safe-area-inset-right),(100% - 760px)/2)}
+.frame.phone[data-device=tablet] .statsbar{width:100%}
+.frame.phone-account[data-device] .bodygrid{margin:0;padding:0;max-width:none}
+.phone-account .myprofile{
+ --band:calc(58px + env(safe-area-inset-top));
+ --gutter:max(clamp(14px,4.8vw,24px),env(safe-area-inset-left),env(safe-area-inset-right),(100% - 630px)/2);
+ display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:none;padding:0 0 22px
+}
+.phone-account .myprofile>:not(header){margin-inline:var(--gutter);min-width:0}
+.frame.phone-account .myprofile>header{padding:0;border-radius:0;border:0;box-shadow:none;background:none;display:block}
+.frame.phone-account .myprofile .avCover{
+ width:100%;height:calc(var(--band) + clamp(154px,44vw,244px));margin:0;background-image:none
+}
+.phone-account .myprofile .avCover>.avLive{height:calc(100% - var(--band));width:100%;top:auto;bottom:0}
+.phone-account .avCover .aScene{top:var(--band)}
+.phone-account .avCover .aFigure{top:0;height:100%}
+.phone-account .accountBar{
+ display:grid;align-items:center;grid-template-columns:44px minmax(0,1fr) 44px;position:absolute;top:0;
+ inset-inline:max(8px,env(safe-area-inset-left),(100% - 720px)/2) max(8px,env(safe-area-inset-right),(100% - 720px)/2);
+ padding-top:env(safe-area-inset-top);height:var(--band);border-bottom:1px solid #ffffff99;color:#fff;z-index:2
+}
+.accountBar h1{max-height:100%;font:800 clamp(1.18rem,5.6vw,1.55rem)/1.25 var(--font-ui);text-align:center;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.avCover[data-custom-color] .accountBar{background:#18243188;inset-inline:0;padding-inline:max(8px,env(safe-area-inset-left),(100% - 720px)/2) max(8px,env(safe-area-inset-right),(100% - 720px)/2)}
+.accountBar a{display:grid;place-items:center;height:44px;color:inherit}
+.frame.phone-account .myprofile .avCover>.avEdit{
+ top:auto;bottom:8px;right:max(10px,env(safe-area-inset-right),(100% - 705px)/2);width:44px;height:44px;
+ padding:0;display:grid;place-items:center;color:#34393c;background:white;border-radius:12px;box-shadow:none
+}
+.accountBalance,.accountActions,.accountBalance>span,.accountStats>div{display:flex;align-items:center}
+.accountBalance{justify-content:space-between;gap:8px;font:800 clamp(1rem,4.5vw,1.25rem)/1.25 var(--font-ui);font-variant-numeric:tabular-nums}
+.accountBalance>div{min-width:0}
+.accountBalance>span{gap:6px;min-width:0;overflow-wrap:anywhere}
+.accountBalance>span:last-child{flex:none;white-space:nowrap}
+.accountBalance>span>*:first-child,.accountStats>div>*:first-child{flex:none}
+.phone-account .accountBalance .ownerBadge{
+ display:inline-flex;justify-content:center;align-items:center;font:750 clamp(.82rem,3.9vw,1.08rem)/1.2 var(--font-ui);
+ padding:5px 10px;border:1.5px solid currentColor;border-radius:11px
+}
+[data-theme=dark] .phone-account .accountBalance .ownerBadge{background:none;color:#c5f647}
+.accountBalance :is(.angelBadge,.slayerBadge){display:block;width:clamp(78px,24vw,106px);height:auto}
+.accountActions{gap:10px;flex-wrap:wrap}
+.accountActions>*{flex:1;min-width:0}
+.accountActions form{flex-basis:100%}
+.phone-account .accountActions>button{
+ min-height:44px;font:750 clamp(.87rem,3.8vw,1rem)/1.2 var(--font-ui);border:1.5px solid color-mix(in srgb,var(--line),var(--ink) 24%);
+ border-radius:12px;padding:6px;background:none;box-shadow:none
+}
+.phone-account .accountActions .ownerToggle{justify-content:center}
+.phone-account .accountActions .ownerToggle[aria-pressed=true]{border-color:var(--brandtext);color:var(--brandtext)}
+.accountStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.accountStats h2{grid-column:1/-1;font:800 .85rem/1.35 var(--font-ui);color:var(--muted);letter-spacing:.065em}
+.accountStats>div{gap:9px;font:700 clamp(.87rem,4vw,1.08rem)/1.38 var(--font-ui);overflow-wrap:anywhere}
+.accountWeek{margin-top:8px}
+.accountWeek .phead{flex-wrap:wrap;gap:6px}
+.accountWeek .phead :is(h2,b){font:800 clamp(1rem,4.6vw,1.25rem)/1.35 var(--font-ui)}
+.accountWeek .phead b{padding:0;background:none;color:var(--blue);white-space:normal;overflow-wrap:anywhere}
+[data-theme=dark] .accountWeek .phead b{color:#52e4ee}
+.weekBars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(6px,2.6vw,18px);padding:16px 6px 0;text-align:center}
+.weekBars i{display:flex;align-items:end;height:clamp(68px,10dvh,118px)}
+.weekBars i span{display:block;width:100%;border-radius:7px;background:var(--blue)}
+[data-theme=dark] .weekBars i span{background:#1fa9f5}
+.weekBars i[data-empty]:after{content:"";width:100%;height:3px;background:var(--line);border-radius:4px}
+.phone-account .weekBars small{margin-top:5px;font:600 .92rem/1.4 var(--font-ui)}
+.weekBars [aria-current] small{color:var(--brandtext)}
+[data-theme=dark] .weekBars [aria-current] small{color:#e0ed42}
+.accountHistory{margin-top:16px;border-top:1px solid var(--line)}
+.accountHistory summary{padding:14px 0;font:var(--caption);color:var(--muted);cursor:pointer}
+.accountHistory .plower{margin-bottom:14px}
+@media(width<360px){
+ .accountBalance{gap:5px}
+ .accountBalance>span{gap:3px}
+ .accountStats>div{gap:5px}
+ .phone-account .accountBalance .ownerBadge{padding-inline:6px}
+ .frame.phone .statsbar button[data-digits="4"] .stat-icon{width:21px}
+}
+@media(max-height:500px){
+ .frame.phone{--phone-nav:54px;--phone-bar:58px}
+ .phone-account .myprofile .avCover{height:calc(var(--band) + 144px)}
+ .frame.phone .phone-profile{width:48px}
+}
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-motion=off]) .phone-account .weekBars i span{transition:height .18s ease-out}
+ :root:not([data-motion=off]) .phone-account :is(.accountActions button,.avEdit,.accountBar a){transition:transform .14s}
+ :root:not([data-motion=off]) .phone-account :is(.accountActions button,.avEdit,.accountBar a):active{transform:scale(.96)}
+}
+
+@media(width<700px){
+ .frame[data-desktop] .pweek{grid-template-columns:repeat(6,minmax(0,1fr)) minmax(max-content,1.6fr)}
+}
+@media(prefers-reduced-motion:reduce){
+ .phone :is(.bottomnav a,.phone-profile){transition:none}
+}
+:root[data-motion=off] .phone :is(.bottomnav a,.phone-profile){transition:none}

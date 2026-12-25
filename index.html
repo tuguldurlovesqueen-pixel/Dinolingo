@@ -41,8 +41,9 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #131f24;
-  --surface: #202f36;
+  --app-background: #141E24;
+  --bg: var(--app-background);
+  --surface: var(--app-background);
   --ink: #f0f6f1;
   --muted: #b0c2bb;
   --line: #37464f;
@@ -205,14 +206,12 @@ option {
 .side nav .navIdentity .angelBadge{width:78px}
 .side nav .navIdentity .ownerBadge{display:inline-flex;align-items:center;justify-content:center;width:72px;height:23px;padding:0;border-width:1.5px;border-radius:9px;font:700 11px var(--font-ui);color:#346807;background:#e4ffd0}
 [data-theme=dark] .side nav .navIdentity .ownerBadge{background:#203c32;color:#bcff90}
-@media(min-width:1280px){.frame:not(.collapsed) .side nav .navIdentity{display:inline-flex}}
 @media(min-width:1280px) and (max-width:1420px),(min-width:768px) and (max-width:1279px){
  .side nav a:has(.navIdentity>:is(.angelBadge,.ownerBadge)){gap:8px;padding-inline:6px}
  .side nav .navIdentity{gap:5px}
  .side nav .navIdentity .angelBadge{width:65px}
  .side nav .navIdentity .ownerBadge{width:63px;font-size:10px}
 }
-@media(min-width:768px) and (max-width:1279px){.frame.collapsed:where(:not([data-desktop])) .side nav .navIdentity{display:inline-flex}}
 .sidebottom {
   margin-top: auto;
 }
@@ -1183,22 +1182,6 @@ dialog::backdrop {
   height: 14px;
   animation: fall 4s infinite;
 }
-.collapsed {
-  --sidebar: 80px;
-}
-.collapsed .side {
-  padding: 26px 9px;
-}
-.collapsed .side span,
-.collapsed .logo,
-.collapsed .person {
-  display: none;
-}
-.collapsed .side a {
-  justify-content: center;
-  padding: 9px;
-}
-
 /* Character system & speech bubbles */
 .char-wrap {
   position: relative;
@@ -1479,39 +1462,6 @@ dialog::backdrop {
   }
 }
 @media (max-width: 1279px) and (min-width: 768px) {
-  .frame:where(:not([data-desktop])) {
-    --sidebar: 82px;
-  }
-  .frame:where(:not([data-desktop])) .side {
-    padding: 28px 10px;
-  }
-  .frame:where(:not([data-desktop])) .logo {
-    width: 62px;
-    margin: 0 auto 30px;
-  }
-  :where(.frame:not([data-desktop])) .side nav a,
-  :where(.frame:not([data-desktop])) .sidebottom > a {
-    justify-content: center;
-    padding: 8px;
-  }
-  :where(.frame:not([data-desktop])) .side nav span,
-  :where(.frame:not([data-desktop])) .sidebottom a > span:not(.avatar),
-  :where(.frame:not([data-desktop])) .person > svg {
-    display: none;
-  }
-  .frame:where(:not([data-desktop])).collapsed {
-    --sidebar: 205px;
-  }
-  .collapsed:where(:not([data-desktop])) .side span,
-  .collapsed:where(:not([data-desktop])) .logo {
-    display: block;
-  }
-  .collapsed:where(:not([data-desktop])) .logo {
-    width: 145px;
-  }
-  .collapsed:where(:not([data-desktop])) .side a {
-    justify-content: flex-start;
-  }
   .bodygrid {
     grid-template-columns: minmax(0, 1fr) 265px;
     gap: 20px;
@@ -1534,8 +1484,7 @@ dialog::backdrop {
   }
 }
 @media (max-width: 767px) {
-  .frame,
-  .frame.collapsed {
+  .frame.phone {
     --sidebar: 0px;
   }
   .side {
@@ -2613,9 +2562,6 @@ body #syncinfo{bottom:auto;top:calc(8px + env(safe-area-inset-top));left:50%;tra
 [data-theme=dark] .pidentity .ownerBadge{background:#203c32;color:#bcff90}
 button.ownerToggle[aria-pressed=false]{background:var(--surface);color:var(--muted);border-color:var(--line)}
 button.ownerToggle[aria-pressed=true]{background:color-mix(in srgb,#75da27 16%,var(--surface));color:var(--brandtext);border-color:#72c92f}
-@media(min-width:1280px){
-.frame:not(.collapsed) .topbar>.ownerToggle{position:fixed;z-index:7;left:195px;top:37px;font-size:9px;padding:6px 2px;letter-spacing:normal}
-}
 @media(max-width:767px){
 .topbar:has(.ownerToggle) .statsbar{gap:4px}
 .topbar:has(.ownerToggle) .statsbar button{gap:2px;padding-inline:1px;font-size:14px}
@@ -2626,7 +2572,6 @@ button.ownerToggle[aria-pressed=true]{background:color-mix(in srgb,#75da27 16%,v
 .topbar>button.ownerToggle[aria-pressed=true]{color:var(--brandtext)}
 .topbar>button.ownerToggle:hover{text-decoration:underline;text-underline-offset:3px}
 .topbar>button.ownerToggle:focus-visible{outline:2px solid currentColor;outline-offset:1px}
-@media(min-width:1280px){.frame:not(.collapsed) .topbar>button.ownerToggle{font-size:11px;letter-spacing:0;width:62px;top:35px}}
 </style><!-- Vercel Web Analytics -->
 
 <style id="dl-fun-v1-5-style">
@@ -3084,17 +3029,11 @@ main:has(.map-dock) .resume,main:has(.map-dock) .learnheading{margin-bottom:8px}
 }
 </style>
 <style>
-/* Shared desktop and tablet frame */
+/* Desktop frame */
 .frame[data-desktop] .side{overflow-y:auto;overflow-x:hidden;padding-inline:14px}
-.frame[data-desktop]:not(.collapsed) .side nav .navIdentity{display:inline-flex}
-.frame[data-desktop].collapsed .side{padding-inline:9px}
-.brandRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:32px}
-.frame[data-desktop] .brandRow .logo{min-width:0;margin:0;width:155px}
+.frame[data-desktop] .side nav .navIdentity{display:inline-flex}
+.brandRow{display:flex;align-items:center;height:40px}
 .brandRow img{display:block}
-.brandRow .navSwitch{flex:none;width:40px;height:40px}
-.brandRow .navSwitch:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-.collapsed .brandRow{justify-content:center}
-.frame[data-desktop] .sidebottom{padding-top:12px}
 .frame[data-desktop] .resourceRail{display:grid;gap:16px;min-width:0}
 .frame[data-desktop] .statsbar{width:100%;margin:0;justify-content:space-around;gap:4px;flex-wrap:nowrap}
 .frame[data-desktop] .statsbar button{font-size:clamp(18px,1.3vw,22px);gap:8px;padding:4px;font-weight:800;white-space:nowrap}
@@ -3125,19 +3064,14 @@ body:has(.frame[data-desktop=standard]){overflow-x:clip}
 .frame[data-desktop=shop] .cosStore>.cosEdit{min-height:50px;font-size:20px}
 /* Compact desktop keeps the same route tree and resource controls. */
 @media (width < 1200px) {
-  .frame[data-desktop] .bottomnav {display:none}
-  .frame[data-desktop] .side {display:flex;padding-block:16px}
-  .frame[data-desktop].collapsed {--sidebar:76px}
-  .frame[data-desktop] .mainwrap {margin-left:76px}
-  .frame[data-desktop] .brandRow {margin-bottom:16px}
-  .frame[data-desktop]:not(.collapsed) .side {box-shadow:8px 0 24px #0003}
+  .frame[data-desktop] .side {display:flex}
   .frame[data-desktop] .dashboard {grid-template-columns:minmax(0,1fr);margin:0}
   .frame[data-desktop] .mainwrap .bodygrid {display:grid;padding:20px 16px 48px;gap:var(--v4-gap);grid-template-columns:minmax(0,1fr) var(--v4-rail)}
   .frame[data-desktop=learn] main {padding-top:0}
   .frame[data-desktop] .statsbar {flex-wrap:wrap}
   .frame[data-desktop] .statsbar button {gap:4px}
 }
-@media (width < 860px) {
+@media (width < 1060px) {
   .frame[data-desktop] .mainwrap .bodygrid {grid-template-columns:minmax(0,1fr);padding:12px 14px 40px}
   .frame[data-desktop] .resourceRail {display:contents}
   .frame[data-desktop] .statsbar {grid-row:1;justify-content:space-evenly;max-width:440px;justify-self:center}
@@ -3145,11 +3079,6 @@ body:has(.frame[data-desktop=standard]){overflow-x:clip}
   .frame[data-desktop] .dashboard {grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
 }
 @media (width < 600px) {
-  .frame[data-desktop] .mainwrap {margin-left:0}
-  .frame[data-desktop] .side {position:relative;width:100%;border:0;border-bottom:1px solid var(--line);padding:6px 14px;max-height:85dvh}
-  .frame[data-desktop] .brandRow {margin:0;justify-content:space-between}
-  .frame[data-desktop] .brandRow .logo {display:block;width:126px}
-  .frame[data-desktop].collapsed .side :is(nav,.sidebottom) {display:none}
   .frame[data-desktop] .statsbar button {font-size:16px}
   .frame[data-desktop] .stat-icon {width:25px;height:25px}
   .frame[data-desktop=shop] .nlife span {width:17%}
@@ -3171,6 +3100,7 @@ body:has(.frame[data-desktop=standard]){overflow-x:clip}
 #login{--sky:#dff8ec;--cloud:#fff;--shade:#eff8fc;--hill:#b4e6cc;--near:#9cd8bd;--lime:#acd913;--leaf:#78bb15;--darkleaf:#52a225;--grass:#b2e322;--grassShadow:#91c717;--paper:#fff;--title:#253026;--subtitle:#616968;--rim:#d0edab;--action:#60a700;--toggle:#c5e8b6;--base:#529500;--btn:#6cbb01;
 position:relative;isolation:isolate;overflow:hidden;min-height:100vh;min-height:100svh;box-sizing:border-box;display:grid;grid-template-columns:100%;place-items:center;background:var(--sky);color:var(--title);padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));font-family:var(--font-ui);transition:background .3s}
 :root[data-theme=dark] #login{--sky:#12334a;--cloud:#24516a;--shade:#1b435e;--hill:#205467;--near:#17605d;--lime:#289566;--leaf:#147355;--darkleaf:#0b5145;--grass:#1b7956;--grassShadow:#126545;--paper:#172b36;--title:#f6fffa;--subtitle:#d4e6e4;--rim:#486962;--action:#9ae845;--toggle:#295167;--btn:#599f03;--base:#386800}
+:root[data-theme=dark] #login:not([data-state=signedOut]){background:var(--app-background)}
 #login[hidden],#syncinfo[hidden],#login:not([data-state=signedOut]) :is(article,.meadow,.daySelect),#login[data-state=signedOut] .restore,#login-status:empty{display:none}
 .meadow{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .meadow path,.meadow g{transition:fill .35s,opacity .35s}
@@ -3902,11 +3832,6 @@ dialog.giftDialog{animation:none;margin:auto;padding:28px 22px 34px;box-sizing:b
   background:var(--phone-page);
   padding-bottom:0;
 }
-[data-theme=dark] .frame.phone{
-  --phone-page:var(--bg);
-  --phone-header:var(--surface);
-  --phone-line:var(--line);
-}
 body:has(.frame.phone){padding-inline:0}
 .phone :is(.side,.crumb){display:none}
 .phone .studyPair{grid-template-columns:minmax(0,1fr)}
@@ -4586,7 +4511,7 @@ dialog.cosConfirm{animation:none;font:inherit;font-weight:650;padding:22px;text-
 }
 </style>
 <link rel="stylesheet" href="./slayer.css?v=2">
-<link rel="stylesheet" href="./ui-v4.css?v=1">
+<link rel="stylesheet" href="./ui-v4.css?v=2">
 <script src="./slayer.js?v=1"></script>
 <script src="./crimson.js?v=2"></script>
 <script src="./angel.js?v=2"></script>
@@ -21912,7 +21837,6 @@ const defs = {
   GripVertical: [C(9, 12, 1), C(9, 5, 1), C(9, 19, 1), C(15, 12, 1), C(15, 5, 1), C(15, 19, 1)],
   ArrowUp: [P("m5 12 7-7 7 7"), P("M12 19V5")],
   ArrowDown: [P("M12 5v14"), P("m19 12-7 7-7-7")],
-  PanelLeft: [R(3, 3, 18, 18, 2), P("M9 3v18")],
   Compass: [C(12, 12, 10), ["polygon", { points: "16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" }]],
   ArrowUpRight: [P("M7 7h10v10"), P("M7 17 17 7")],
   Star: [["polygon", { points: "12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" }]],
@@ -23539,16 +23463,22 @@ function NavArt({name, size}) {
   }
 }
 
-// Keep portrait and short landscape phones on the same navigation tree.
-const narrowQuery = matchMedia("(width < 1200px)");
-function subscribeLayout(update) {
-  const queries = [narrowQuery, phoneQuery];
-  queries.forEach(q => q.addEventListener("change",update));
-  return () => queries.forEach(q => q.removeEventListener("change",update));
+// Pick the navigation tree once. Rotation, zoom and a soft keyboard
+// should only change available space, never replace a screen in progress.
+function deviceLayout(){
+ const ua=navigator.userAgent
+ if(/iPad/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return 'tablet'
+ if(/iPhone|iPod|Windows Phone/i.test(ua))return 'mobile'
+ if(/Android/i.test(ua))return /Mobile/i.test(ua)?'mobile':'tablet'
+ if(navigator.userAgentData?.mobile)return 'mobile'
+ if(navigator.maxTouchPoints&&matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-hover:hover)').matches)
+   return Math.min(screen.width,screen.height)>=600?'tablet':'mobile'
+ return 'desktop'
 }
-const phoneQuery = matchMedia("(max-width:767px), (orientation:landscape) and (max-width:960px) and (max-height:500px)");
-const usePhone = () => react_1.useSyncExternalStore(subscribeLayout, () => phoneQuery.matches);
-exports.usePhone = usePhone;
+const layoutMode=deviceLayout()
+const usePhone=()=>layoutMode!=='desktop'
+exports.usePhone=usePhone
+const ProfileState=exports.ProfileState=react_1.createContext(null)
 
 function usePhoneChrome(phone) {
   react_1.useEffect(() => {
@@ -23558,7 +23488,7 @@ function usePhoneChrome(phone) {
     const original = meta.content;
     const update = () => {
       meta.content = root.hidden ? original :
-        document.documentElement.dataset.theme === require("src/slayer").id ? "#091b23" : document.documentElement.dataset.theme === "dark" ? "#0c161d" : document.documentElement.dataset.theme==="crimson-butterfly"?"#10111b":document.documentElement.dataset.theme==="angel"?"#fff6fa":"#ffffff";
+        document.documentElement.dataset.theme === require("src/slayer").id ? "#091b23" : document.documentElement.dataset.theme === "dark" ? "#141E24" : document.documentElement.dataset.theme==="crimson-butterfly"?"#10111b":document.documentElement.dataset.theme==="angel"?"#fff6fa":"#ffffff";
     };
     // Maintenance can temporarily hide an already mounted app.
     const observer = new MutationObserver(update);
@@ -23627,16 +23557,15 @@ function ShopPortrait(){
     src:shopArtwork, alt:"Нандиа дэлгүүрт"});
 }
 
-// A fixed popup stays anchored when the navigation scrolls. The menu lives
-// inside the same focus boundary as the compact sidebar drawer.
-function More({phone,active}){
+// Anchor the desktop menu to the scrolling sidebar.
+function More({active}){
  const R=react_1,h=R.createElement,button=R.useRef(null),panel=R.useRef(null)
  const [open,setOpen]=R.useState(false),last=R.useRef(false)
  const close=()=>{setOpen(false);button.current?.focus({preventScroll:true})}
  const show=end=>{last.current=end;setOpen(true)}
- const menuId=phone?'more-phone':'more-side'
+ const menuId='more-side'
  const route=router_1.useLocation()
- R.useLayoutEffect(()=>{setOpen(false)},[route.key])
+ R.useLayoutEffect(()=>{setOpen(false)},[route.pathname])
  R.useLayoutEffect(()=>{
   if(!open)return
   const anchor=button.current,box=panel.current
@@ -23686,7 +23615,7 @@ function More({phone,active}){
    h('svg',{viewBox:'0 0 32 32',width:32,height:32,'aria-hidden':true},
     h('circle',{cx:16,cy:16,r:15,fill:'#c077ed'}),
     [10,16,22].map(cx=>h('circle',{key:cx,cx,cy:16,r:1.8,fill:'white'}))),
-   !phone&&h('span',null,'Илүү')),
+   h('span',null,'Илүү')),
   open&&h('div',{className:'moreMenu',ref:panel,id:menuId,role:'menu','aria-label':'Илүү',onKeyDown:move},
    h(router_1.Link,{role:'menuitem',tabIndex:-1,to:'/settings',onClick:close},'SETTINGS'),
    h('button',{role:'menuitem',tabIndex:-1,type:'button',onClick:()=>{close();account.leave()}},'LOG OUT')))
@@ -23706,40 +23635,23 @@ function Frame() {
   const index = routes.indexOf(path);
   const demo = (0, game_1.useGame)((s) => s.demo);
   const desktop = !phone;
-  const narrow = react_1.useSyncExternalStore(subscribeLayout, () => narrowQuery.matches);
-  const [drawerOpen,setDrawerOpen] = react_1.useState(false);
-  const drawer = desktop && narrow;
-  const switchRef = react_1.useRef(null);
-  react_1.useEffect(()=>setDrawerOpen(false),[path,drawer]);
-  react_1.useEffect(()=>{
-    if (!drawer || !drawerOpen) return;
-    const close = e => {
-      if (e.key !== "Escape") return;
-      setDrawerOpen(false);
-      switchRef.current?.focus();
-    };
-    document.addEventListener("keydown",close);
-    return ()=>document.removeEventListener("keydown",close);
-  },[drawer,drawerOpen]);
+  const profile=phone&&path==="/profile"
+  const visit=react_1.useRef({back:"/"})
+  react_1.useLayoutEffect(()=>{
+    if(phone&&!profile&&path!=="/settings")visit.current={back:path}
+  },[path])
   const variant = path === "/" ? "learn" : path === "/shop" ? "shop" : "standard";
-  const [desktopCollapsed, setDesktopCollapsed] = react_1.useState(false);
-  const collapsed = desktop && (drawer ? !drawerOpen : desktopCollapsed);
-  const switchLabel = collapsed ? "Цэсийг дэлгэх" : "Цэсийг хураах";
   const logo = react_1.createElement(router_1.Link, {to:"/",className:"logo",title:"Dinolingo"},
     react_1.createElement("img",{alt:"Dinolingo",src:"./assets/625e75feb2ead58de160.png"}));
   return (0, jsx_runtime_1.jsxs)("div", {
     "data-desktop": desktop ? variant : undefined,
-    className: "frame " + (collapsed ? "collapsed" : "") + (phone ? (index === 0 ? " phone phone-learn" : " phone") : ""),
+    "data-device":layoutMode,
+    className: "frame"+(phone?" phone":"")+(phone&&index===0?" phone-learn":"")+(profile?" phone-account":""),
     children: [
       desktop && (0, jsx_runtime_1.jsxs)("aside", {
         className: "side",
-        onClick:drawer ? e=>{if(e.target.closest("a"))setDrawerOpen(false)} : undefined,
-        onBlur:drawer ? e=>{if(e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))setDrawerOpen(false)} : undefined,
         children: [
-        react_1.createElement("div",{className:"brandRow"},logo,
-          react_1.createElement("button", {type:"button",className:"iconbtn navSwitch",
-            ref:switchRef,onClick:()=>drawer ? setDrawerOpen(v=>!v) : setDesktopCollapsed(v=>!v),title:switchLabel,"aria-label":switchLabel,"aria-expanded":!collapsed},
-            react_1.createElement(lucide_1.PanelLeft,{size:21}))),
+        react_1.createElement("div",{className:"brandRow"},logo),
         (0, jsx_runtime_1.jsx)("nav", {
           "aria-label": mn_1.t.navLabel,
           children: routes.slice(0, 6).map((url, i) => (0, jsx_runtime_1.jsxs)(router_1.NavLink, {
@@ -23750,9 +23662,8 @@ function Frame() {
       ]}),
       (0, jsx_runtime_1.jsxs)("div", {
         className: "mainwrap",
-          onPointerDown:drawer && drawerOpen ? ()=>setDrawerOpen(false) : undefined,
         children: [
-          !desktop && (0, jsx_runtime_1.jsxs)("header", {
+          phone && !profile && (0, jsx_runtime_1.jsxs)("header", {
             className: "topbar",
             children: [react_1.createElement(PhoneProfile,{settings:index===6}),
               (0, jsx_runtime_1.jsx)(StatsBar, { phone }),
@@ -23762,12 +23673,12 @@ function Frame() {
           (0, jsx_runtime_1.jsxs)("div", {
             className: "bodygrid",
             children: [
-              (0, jsx_runtime_1.jsx)("main", { "aria-label": desktop ? (mn_1.t.nav[index] || mn_1.t.workspace) : undefined, children: react_1.createElement(DesktopLayout.Provider,{value:desktop},react_1.createElement(router_1.Outlet)) }, path),
+              (0, jsx_runtime_1.jsx)("main", { "aria-label": desktop ? (mn_1.t.nav[index] || mn_1.t.workspace) : undefined, children: react_1.createElement(DesktopLayout.Provider,{value:desktop},react_1.createElement(ProfileState.Provider,{value:visit.current},react_1.createElement(router_1.Outlet))) }, path),
               desktop ? react_1.createElement("div",{className:"resourceRail"},
                 react_1.createElement(StatsBar,{desktop:true}),
                 variant==="shop" ? react_1.createElement(ShopPortrait) :
                   react_1.createElement(Dashboard,{dailyOnly:true,goalOnly:path==="/quests"})
-              ) : !(phone && index === 0) && (0, jsx_runtime_1.jsx)(Dashboard, {dailyOnly:phone}),
+              ) : !profile && index !== 0 && (0, jsx_runtime_1.jsx)(Dashboard, {dailyOnly:phone}),
             ],
           }),
         ],
@@ -23777,7 +23688,7 @@ function Frame() {
         children: [0, 1, 2, 3, 4].map((i) => (0, jsx_runtime_1.jsxs)(router_1.NavLink, {
           end: true, to: routes[i], "aria-label":mn_1.t.nav[i],
           children: navigationIcon(i,44),
-        }, i)).concat(react_1.createElement(More,{key:"more",phone,active:index===6})),
+        }, i)),
       }),
     ],
   });
@@ -24652,12 +24563,13 @@ const profileStatIcons = {
   "bolt": "./assets/618fa2c5005d8bc1e902.png",
   "medal": "./assets/550251eb28f5c9dea9f5.png"
 };
-function NameEditor() {
+function NameEditor({simple=false}) {
   const jx = jsx_runtime_1.jsx, jxs = jsx_runtime_1.jsxs;
-  const [, bump] = react_1.useState(0);
-  const [editing, setEditing] = react_1.useState(false);
-  const [val, setVal] = react_1.useState("");
-  react_1.useEffect(() => { const f = () => bump((x) => x + 1); addEventListener("dl-name", f); return () => removeEventListener("dl-name", f); }, []);
+  const visit=react_1.useContext(Frame_1.ProfileState)
+  const [editing, setEditing] = react_1.useState(visit?.editing||false);
+  const [val, setVal] = react_1.useState(visit?.val||"");
+  react_1.useEffect(()=>{if(simple)Object.assign(visit,{editing,val})},[simple,editing,val,visit]);
+  const currentName=react_1.useSyncExternalStore(subscribeName,()=>account.label);
   if (!account.isGoogle) {
     return jxs("div", { children: [jx("h2", { children: "Зочин" }), jx("small", { children: "Gmail-ээр нэвтэрвэл нэрээ солих боломжтой." })] });
   }
@@ -24673,18 +24585,58 @@ function NameEditor() {
       ],
     });
   }
+  if(simple)return jx("button",{type:"button",onClick:()=>{setVal(account.label);setEditing(true)},children:"Нэр солих"});
   return jxs("div", { children: [
-    jxs("h2", { style: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }, children: [jx("span",{children:account.label}), jx(require("src/real").Badge,{}), jx("button", { type: "button", className: "secondary", "aria-label": "Нэр солих", title: "Нэр солих", onClick: () => { setVal(account.label); setEditing(true); }, style: { fontSize: 14, minHeight: 36, padding: "6px 12px", cursor: "pointer" }, children: "Нэр солих" })] }),
+    jxs("h2", { style: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }, children: [jx("span",{children:currentName}), jx(require("src/real").Badge,{}), jx("button", { type: "button", className: "secondary", "aria-label": "Нэр солих", title: "Нэр солих", onClick: () => { setVal(account.label); setEditing(true); }, style: { fontSize: 14, minHeight: 36, padding: "6px 12px", cursor: "pointer" }, children: "Нэр солих" })] }),
   ] });
+}
+function AccountBar(){
+ const h=react_1.createElement,visit=react_1.useContext(Frame_1.ProfileState)
+ const name=react_1.useSyncExternalStore(subscribeName,()=>account.isGoogle?account.label:"Зочин")
+ return h("div",{className:"accountBar"},
+  h(router_1.Link,{to:visit.back,"aria-label":"Хаах"},h(lucide_1.X,{size:32})),
+  h("h1",null,name),
+  h(router_1.Link,{to:"/settings","aria-label":"Тохиргоо"},
+   h("svg",{width:26,height:26,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinejoin:"round","aria-hidden":true},
+    h("path",{d:"M10 2h4l.7 2.7 2 .9 2.5-1.1 2.1 3.6-2 1.9v4l2 1.9-2.1 3.6-2.5-1.1-2 .9L14 22h-4l-.7-2.7-2-.9-2.5 1.1-2.1-3.6 2-1.9v-4l-2-1.9 2.1-3.6 2.5 1.1 2-.9Z"}),
+    h("circle",{cx:12,cy:12,r:3.5}))))
+}
+function subscribeName(update){
+ addEventListener("dl-name",update)
+ return ()=>removeEventListener("dl-name",update)
 }
 function Profile(){
  const h=react_1.createElement,G=game_1,p=G.useGame(G.current),s=G.stats(p),goal=G.useGame(x=>x.settings.goal);
  const art=(name,size=32)=>h(Art_1.Art,{name,size});
- const [offset,move]=react_1.useState(0),[limit,more]=react_1.useState(5),[picked,select]=react_1.useState(null);
+ const phone=Frame_1.usePhone(),visit=react_1.useContext(Frame_1.ProfileState)
+ const [offset,move]=react_1.useState(visit?.offset??0),[limit,more]=react_1.useState(visit?.limit??5),[picked,select]=react_1.useState(visit?.picked??null)
+ react_1.useEffect(()=>{if(phone)Object.assign(visit,{offset,limit,picked})},[offset,limit,picked])
+ // Refresh the rolling week at local midnight even if the page stays open.
+ const [,refresh]=react_1.useState(0)
+ react_1.useEffect(()=>{
+  if(!phone)return
+  let timer
+  const schedule=()=>{
+   clearTimeout(timer)
+   const midnight=new Date()
+   midnight.setHours(24,0,0,0)
+   timer=setTimeout(update,Math.max(100,midnight-Date.now()))
+  }
+  function update(){refresh(x=>x+1);schedule()}
+  schedule();document.addEventListener("visibilitychange",update)
+  return ()=>{clearTimeout(timer);document.removeEventListener("visibilitychange",update)}
+ },[phone])
  const now=new Date(),month=new Date(now.getFullYear(),now.getMonth()+offset,1,12),year=month.getFullYear(),m=month.getMonth();
- const date=i=>fixtures_1.localDate(new Date(year,m,i,12)),today=fixtures_1.localDate(now),xp=d=>p.activity[d]||0;
+ const date=i=>fixtures_1.localDate(new Date(year,m,i,12)),today=fixtures_1.localDate(now),xp=d=>p.activity?.[d]||0;
  const days=Array.from({length:new Date(year,m+1,0).getDate()},(_,i)=>date(i+1));
- const week=Array.from({length:7},(_,i)=>fixtures_1.ago(6-i)),sum=week.reduce((n,d)=>n+xp(d),0),peak=Math.max(goal,...week.map(xp),1);
+ // Map each weekday to its most recent occurrence in the rolling window.
+ const weekday=(now.getDay()+6)%7
+ const week=Array.from({length:7},(_,i)=>{
+  const d=new Date(now)
+  d.setDate(d.getDate()-(phone?(weekday-i+7)%7:6-i))
+  return fixtures_1.localDate(d)
+ })
+ const sum=week.reduce((n,d)=>n+xp(d),0),peak=Math.max(phone?1:goal,...week.map(xp),1);
  const short=d=>Number(d.slice(5,7))+" сарын "+Number(d.slice(8));
  const history=[...p.lessons].sort((a,b)=>b.finishedAt.localeCompare(a.finishedAt));
  const link=(to,text)=>h(router_1.Link,{to,className:"secondary"},text);
@@ -24692,15 +24644,36 @@ function Profile(){
  const CB=require("src/crimson"),crimson=require("src/avatar").useTheme(G.useGame(x=>x.settings.theme))===CB.id
  const badgeValue=a=>a.metric==="xp"?s.total:history.length;
  const arrow=n=>h("button",{className:"iconbtn",disabled:n>0&&!offset,"aria-label":n<0?"Өмнөх сар":"Дараагийн сар",onClick:()=>{move(offset+n);select(null)}},h(lucide_1.ChevronRight,{size:20,style:{transform:n<0?"rotate(180deg)":undefined}}));
+ const Real=require("src/real")
+ const overview=phone&&h(react_1.Fragment,null,
+  h("header",null,h(require("src/avatar").Banner,{touch:true},h(AccountBar)),crimson&&h(CB.Signal)),
+  h("div",{className:"accountBalance"},
+    h("div",null,h(Real.Badge)),
+    h("span",null,art("gem",22),h("b",null,p.gems)),
+    h("span",null,art("heart",23),h("b",null,p.hearts+" / "+G.rules.maxHearts))),
+  h("div",{className:"accountActions"},h(NameEditor,{simple:true}),h(Real.Toggle)),
+  h(Real.Panel),
+  h("section",{className:"accountStats"},
+    h("h2",null,"ТОЙМ"),
+    metrics.map(([icon,n,label],i)=>h("div",{key:icon,"aria-label":label+" "+n},art(icon,24),
+     h("strong",null,[n+" өдөр",n+" XP","Рекорд "+n+" өдөр",n+" хичээл"][i])))))
  return h("div",{className:"myprofile"},
+ phone?overview:h(react_1.Fragment,null,
  h("header",null,h(require("src/avatar").Banner),crimson&&h(CB.Signal),
  h("div",{className:"pidentity"},h("h1",null,"МИНИЙ ПРОФАЙЛ"),h(NameEditor),h("div",{className:"ppurse"},art("gem",21),p.gems,art("heart",22),p.hearts+" / "+G.rules.maxHearts)),
  h(router_1.Link,{to:"/settings",className:"pgear","aria-label":"Тохиргоо"},art("settings",29))),
  h(require("src/real").Panel),
- h("div",{className:"pmetrics"},metrics.map(([icon,n,label])=>h("div",{key:icon},art(icon,36),h("div",null,h("strong",null,n),h("small",null,label))))),
- h("section",{className:"pbox"},h("div",{className:"phead"},h("h2",null,"Сүүлийн 7 хоног"),h("b",null,sum+" XP")),
- h("div",{className:"pweek"},week.map((d,i)=>h("div",{key:d,title:short(d)+" · "+xp(d)+" XP"},h("strong",null,xp(d)),h("i",null,h("span",{style:{height:xp(d)/peak*100+"%"}})),h("small",null,i===6?"Өнөөдөр":mn_1.t.week[(new Date(d+"T12:00").getDay()+6)%7])))),
- !sum&&h(router_1.Link,{to:"/",className:"pstart"},"Хичээлээ эхлүүлж XP цуглуулах →")),
+ h("div",{className:"pmetrics"},metrics.map(([icon,n,label])=>h("div",{key:icon},art(icon,36),h("div",null,h("strong",null,n),h("small",null,label)))))),
+ h("section",{className:phone?"accountWeek":"pbox"},h("div",{className:"phead"},h("h2",null,"Сүүлийн 7 хоног"),h("b",null,sum+" XP")),
+ h("div",{className:phone?"weekBars":"pweek"},week.map((d,i)=>{
+  const text=short(d)+" · "+xp(d)+" XP",weekday=mn_1.t.week[(new Date(d+"T12:00").getDay()+6)%7]
+  return h("div",{key:d,title:text,"aria-label":phone?text:undefined,"aria-current":phone&&d===today?"date":undefined},
+   !phone&&h("strong",null,xp(d)),h("i",{"data-empty":phone&&!xp(d)?"":undefined},h("span",{style:{height:xp(d)/peak*100+"%"}})),
+   h("small",null,!phone&&i===6?"Өнөөдөр":weekday))
+ })),
+ !phone&&!sum&&h(router_1.Link,{to:"/",className:"pstart"},"Хичээлээ эхлүүлж XP цуглуулах →")),
+ h(phone?"details":react_1.Fragment,phone?{className:"accountHistory",open:visit?.details||false,onToggle:e=>{visit.details=e.currentTarget.open}}:null,
+ phone&&h("summary",null,"Идэвхийн хуанли, амжилт, хичээлийн түүх"),
  h("div",{className:"plower"},
  h("section",{className:"pbox"},h("div",{className:"phead"},h("h2",null,"Идэвхийн хуанли"),h("div",null,arrow(-1),arrow(1))),
  h("p",{"aria-live":"polite"},year+" оны "+(m+1)+" сар · "+days.filter(xp).length+" идэвхтэй өдөр"),
@@ -24713,7 +24686,7 @@ function Profile(){
  h("section",{className:"pbox"},h("h2",null,"Хичээлийн түүх"),
  history.length?history.slice(0,limit).map((l,i)=>h("div",{className:"phistory",key:i},art("book",32),h("div",null,h("strong",null,require("src/real").title(l.lessonId)||"Хичээл"),h("small",null,new Date(l.finishedAt).toLocaleDateString("mn-MN")+" · "+l.seconds+" сек")),h("b",null,l.accuracy+"%"))):h("p",null,"Дуусгасан хичээлүүд энд харагдана."),
  history.length>limit&&h("button",{className:"secondary",onClick:()=>more(limit+10)},"Цааш үзэх")),
- h("footer",null,link("/shop","Дэлгүүр"),link("/settings","Тохиргоо"),h("button",{className:"secondary",onClick:account.leave},account.isGoogle?"Аккаунтаас гарах":"Аккаунт солих")));
+ ),h("footer",null,!phone&&link("/shop","Дэлгүүр"),!phone&&link("/settings","Тохиргоо"),h("button",{className:"secondary",onClick:account.leave},account.isGoogle?"Аккаунтаас гарах":"Аккаунт солих")));
 }
 function Settings() {
   const phone=Frame_1.usePhone();
@@ -26767,8 +26740,9 @@ exports.Panel=function(){
    Owner.update(x=>field==='xp'?{...x,founderOffset:value-(x.bonusXP||0)-Object.values(x.activity||{}).reduce((a,b)=>a+b,0)}:{...x,[field]:value,...(field==='hearts'?{heartTime:Date.now()}:{})});
    stage({field,value},names[field]+' → '+value)
  }
+ if(!desktop&&mode!==2)return null
  return h('section',{className:'pbox ownerPanel'},
-  row(h('strong',null,desktop?'Туршилтын горим':'Хөгжүүлэгч'),h(Toggle,{localized:desktop})),
+  desktop&&row(h('strong',null,desktop?'Туршилтын горим':'Хөгжүүлэгч'),h(Toggle,{localized:desktop})),
   mode===2&&h(R.Fragment,null,
    h('small',null,'Дуусгасан хичээл, авсан XP хадгалагдана. Доорх товчоор хийсэн өөрчлөлт түр зуурынх.'),
    row('Бүх хичээл',...locks(Ls)),
@@ -27441,15 +27415,17 @@ function Mine({size,fallback}){
  const {p}=useLook()
  return p?h(Portrait,{size,p}):fallback
 }
-function Banner(){
+function Banner({touch=false,children}){
  const {p,loading,error,background,backgrounds,saving}=useLook(),[editing,edit]=R.useState(false)
  const label=loading?'Уншиж байна…':error?'Дахин ачаалах':p?'Аватар засах':'Аватар үүсгэх'
  return h(R.Fragment,null,
- h('div',{className:'avCover',style:{backgroundColor:p?colors.bg[p[16]]:'#ccf2ff'}},
+ h('div',{className:'avCover','data-custom-color':touch&&p&&p[16]!==initial[16]?'':undefined,
+  style:{backgroundColor:touch&&(!p||p[16]===initial[16])?'#d94960':p?colors.bg[p[16]]:'#ccf2ff'}},
+ children,
  background==='angel-exclusive'?h(GiftPortrait,null,h(Portrait,{p,banner:true,size:'100%',paused:editing})):
  h(Portrait,{p,banner:true,size:'100%',paused:editing}),
- h('button',{className:'avEdit',disabled:loading||saving,onClick:error?load:()=>edit(true)},
- p&&!error?h('svg',{width:17,height:17,viewBox:'0 0 24 24','aria-hidden':true},path('currentColor','M3 17L16 4L21 9L8 22L2 23ZM17 3L19 1Q20 0 21 1L24 4L22 8Z')):null,label)),
+ h('button',{className:'avEdit',title:label,'aria-label':label,disabled:loading||saving,onClick:error?load:()=>edit(true)},
+ (touch||p&&!error)?h('svg',{width:touch?20:17,height:touch?20:17,viewBox:'0 0 24 24','aria-hidden':true},path('currentColor','M3 17L16 4L21 9L8 22L2 23ZM17 3L19 1Q20 0 21 1L24 4L22 8Z')):null,touch?null:label)),
  editing&&h(require('src/avatar/editor').Editor,{existing:!!p,start:p||initial,background,canGift:backgrounds?.includes("angel-exclusive"),close:()=>edit(false)}))
 }
 exports.Banner=Banner
